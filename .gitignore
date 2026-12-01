@@ -1,0 +1,46 @@
+# Python virtual environment & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Preprocessed datasets & model checkpoints (heavy binary files)
+data/
+checkpoints/
+
+# Large array / tensor / model binary formats anywhere in repo
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.npz
+*.npy
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# Large generated CSV outputs (keep small logs/reports such as train_log.csv & *.json)
+outputs/play_features.csv
+outputs/embeddings_2d.csv
+outputs/tulca_va/tulca_play_coordinates.csv
+*tracking*.csv
+
+# Uncomment below if you also want to exclude generated plot PNGs from Git
+# outputs/plots/
+# outputs/tulca_va/*.png
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

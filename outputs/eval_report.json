@@ -1,0 +1,47 @@
+{
+  "num_plays": 9985,
+  "feature_dim": 512,
+  "has_nan_or_inf": false,
+  "h_g_mean_std": 0.5499681830406189,
+  "h_t_mean_std": 0.08277362585067749,
+  "h_fused_mean_std": 0.3163709044456482,
+  "h_g_eff_rank_of_256": 16.41188621520996,
+  "h_t_eff_rank_of_256": 12.791476249694824,
+  "h_fused_eff_rank_of_512": 16.5623722076416,
+  "mean_cross_stream_cosine": 0.7625924348831177,
+  "downstream_linear_probe_5fold": {
+    "offenseFormation": {
+      "num_samples": 9891,
+      "num_classes": 5,
+      "majority_baseline_acc": 0.6166,
+      "h_g_256_acc": 0.8375,
+      "h_g_256_std": 0.0108,
+      "h_t_256_acc": 0.8142,
+      "h_t_256_std": 0.0058,
+      "h_fused_512_acc": 0.8656,
+      "h_fused_512_std": 0.0089
+    },
+    "passResult": {
+      "num_samples": 9981,
+      "num_classes": 4,
+      "majority_baseline_acc": 0.6066,
+      "h_g_256_acc": 0.8251,
+      "h_g_256_std": 0.0048,
+      "h_t_256_acc": 0.824,
+      "h_t_256_std": 0.0072,
+      "h_fused_512_acc": 0.8424,
+      "h_fused_512_std": 0.0047
+    },
+    "typeDropback": {
+      "num_samples": 9615,
+      "num_classes": 6,
+      "majority_baseline_acc": 0.8456,
+      "h_g_256_acc": 0.9116,
+      "h_g_256_std": 0.0066,
+      "h_t_256_acc": 0.9067,
+      "h_t_256_std": 0.0027,
+      "h_fused_512_acc": 0.9144,
+      "h_fused_512_std": 0.0032
+    }
+  }
+}
