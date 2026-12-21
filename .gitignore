@@ -30,7 +30,7 @@ checkpoints/
 # Large generated CSV outputs (keep small logs/reports such as train_log.csv & *.json)
 outputs/play_features.csv
 outputs/embeddings_2d.csv
-outputs/tulca_va/tulca_play_coordinates.csv
+outputs/**/tulca_play_coordinates.csv
 *tracking*.csv
 
 # Uncomment below if you also want to exclude generated plot PNGs from Git

@@ -76,13 +76,19 @@ def evaluate_tulca_cv(
         X_tr, X_te, scaler = standardize_mode0(X[tr_idx], X[te_idx])
         y_tr, y_te = y[tr_idx], y[te_idx]
 
+        # Scale-aware shrinkage: tulca's C_wi scatter matrices have trace ~ X_tr.size,
+        # so scale gamma_b proportionally to mean diagonal magnitude to prevent high-frequency
+        # temporal zig-zag / LayerNorm null-space overfitting.
+        gb_scaled = 0.30 * (X_tr.size / max(X_tr.shape[1:]))
+        ga_scaled = 1e-3 * gb_scaled
+
         tulca_model = TULCA(
             n_components=np.array(n_components),
             w_tg=np.array(w_tg),
             w_bg=np.array(w_bg),
             w_bw=np.array(w_bw),
-            gamma_a=1e-4,
-            gamma_b=1e-3,
+            gamma_a=float(ga_scaled),
+            gamma_b=float(gb_scaled),
         )
         Z_tr = tulca_model.fit_transform(X_tr, y_tr)
         Z_te = tulca_model.transform(X_te)
@@ -559,21 +565,29 @@ def main() -> None:
     X_geom_std, _ = standardize_mode0(X_geom)
     X_sem_std, _ = standardize_mode0(X_semantic)
 
-    tulca_geom = TULCA(n_components=np.array([3, 3, 3]), gamma_a=1e-4, gamma_b=1e-3)
+    gb_geom = float(0.30 * (X_geom_std.size / max(X_geom_std.shape[1:])))
+    tulca_geom = TULCA(n_components=np.array([3, 3, 3]), gamma_a=1e-3 * gb_geom, gamma_b=gb_geom)
     Z_geom_disc = tulca_geom.fit_transform(X_geom_std, y_breakdown)
     pts_geom_disc = project_core_to_2d(Z_geom_disc, y_breakdown)
 
-    tulca_geom.fit_with_new_weights(w_tg=np.array([0.0, 1.0]), w_bg=np.array([1.0, 0.0]), w_bw=np.array([1.0, 1.0]))
+    tulca_geom.fit_with_new_weights(
+        w_tg=np.array([0.0, 1.0]), w_bg=np.array([1.0, 0.0]), w_bw=np.array([1.0, 1.0]),
+        gamma_a=1e-3 * gb_geom, gamma_b=gb_geom,
+    )
     Z_geom_cont = tulca_geom.transform(X_geom_std)
     pts_geom_cont = project_core_to_2d(Z_geom_cont, y_breakdown)
 
-    tulca_sem = TULCA(n_components=np.array([3, 3, 3]), gamma_a=1e-4, gamma_b=1e-3)
+    gb_sem = float(0.30 * (X_sem_std.size / max(X_sem_std.shape[1:])))
+    tulca_sem = TULCA(n_components=np.array([3, 3, 3]), gamma_a=1e-3 * gb_sem, gamma_b=gb_sem)
     Z_sem_disc = tulca_sem.fit_transform(X_sem_std, y_breakdown)
     pts_sem_disc = project_core_to_2d(Z_sem_disc, y_breakdown)
     Ms_sem_disc = [M.copy() for M in tulca_sem.Ms_]
     alphas_sem_disc = [float(a) for a in tulca_sem.alphas_]
 
-    tulca_sem.fit_with_new_weights(w_tg=np.array([0.0, 1.0]), w_bg=np.array([1.0, 0.0]), w_bw=np.array([1.0, 1.0]))
+    tulca_sem.fit_with_new_weights(
+        w_tg=np.array([0.0, 1.0]), w_bg=np.array([1.0, 0.0]), w_bw=np.array([1.0, 1.0]),
+        gamma_a=1e-3 * gb_sem, gamma_b=gb_sem,
+    )
     Z_sem_cont = tulca_sem.transform(X_sem_std)
     pts_sem_cont = project_core_to_2d(Z_sem_cont, y_breakdown)
 
