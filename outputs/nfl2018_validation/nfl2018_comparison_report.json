@@ -1,0 +1,282 @@
+{
+  "official_2018_dataset": {
+    "regular_season_games": 256,
+    "postseason_games": 11,
+    "super_bowl_LIII_champion": "NE (defeated LA 13-3)",
+    "top_scoring_offenses": [
+      "KC (565 PF)",
+      "LA (527 PF)",
+      "NO (504 PF)",
+      "NE (436 PF)"
+    ],
+    "top_scoring_defenses": [
+      "CHI (283 PA)",
+      "BAL (287 PA)",
+      "TEN (303 PA)",
+      "HOU/JAX (316 PA)"
+    ]
+  },
+  "play_level_nflfastR_validation_N1602": {
+    "full_14": {
+      "air_epa": {
+        "n": 1602,
+        "ai_r": 0.641,
+        "ai_p": 4.213175194717014e-186,
+        "raw_r": 0.6015,
+        "raw_p": 2.953289997866241e-158
+      },
+      "air_yards": {
+        "n": 1602,
+        "ai_r": 0.6574,
+        "ai_p": 6.50313132287863e-199,
+        "raw_r": 0.6699,
+        "raw_p": 3.8352577922367184e-209
+      },
+      "yac_epa": {
+        "n": 1602,
+        "ai_r": -0.368,
+        "ai_p": 1.4553979916605317e-52,
+        "raw_r": -0.3162,
+        "raw_p": 1.5404194282391574e-38
+      },
+      "xyac_epa": {
+        "n": 1566,
+        "ai_r": -0.1551,
+        "ai_p": 6.759635957883505e-10,
+        "raw_r": -0.134,
+        "raw_p": 1.0261113941814735e-07
+      },
+      "cpoe": {
+        "n": 1594,
+        "ai_r": -0.0346,
+        "ai_p": 0.16703454514858193,
+        "raw_r": 0.0215,
+        "raw_p": 0.3913031704620543
+      },
+      "epa": {
+        "n": 1602,
+        "ai_r": 0.091,
+        "ai_p": 0.0002665923480643266,
+        "raw_r": 0.1088,
+        "raw_p": 1.2756320095954804e-05
+      },
+      "wpa": {
+        "n": 1602,
+        "ai_r": 0.0669,
+        "ai_p": 0.007403825675602891,
+        "raw_r": 0.0865,
+        "raw_p": 0.0005273611986342308
+      }
+    },
+    "noball_13": {
+      "air_epa": {
+        "n": 1602,
+        "ai_r": 0.4544,
+        "ai_p": 2.0294745512634942e-82,
+        "raw_r": 0.4081,
+        "raw_p": 2.41418580002031e-65
+      },
+      "air_yards": {
+        "n": 1602,
+        "ai_r": 0.5077,
+        "ai_p": 1.0975890784836254e-105,
+        "raw_r": 0.4714,
+        "raw_p": 1.9738916143472994e-89
+      },
+      "yac_epa": {
+        "n": 1602,
+        "ai_r": -0.2881,
+        "ai_p": 5.392216695629231e-32,
+        "raw_r": -0.2283,
+        "raw_p": 2.144274872371148e-20
+      },
+      "xyac_epa": {
+        "n": 1566,
+        "ai_r": 0.0384,
+        "ai_p": 0.12915957173111736,
+        "raw_r": 0.0237,
+        "raw_p": 0.34912774165072075
+      },
+      "cpoe": {
+        "n": 1594,
+        "ai_r": -0.0804,
+        "ai_p": 0.001311835322635977,
+        "raw_r": 0.0073,
+        "raw_p": 0.7709191598787575
+      },
+      "epa": {
+        "n": 1602,
+        "ai_r": 0.0413,
+        "ai_p": 0.09851359242615547,
+        "raw_r": 0.0625,
+        "raw_p": 0.012339011164283665
+      },
+      "wpa": {
+        "n": 1602,
+        "ai_r": 0.0334,
+        "ai_p": 0.1812669607012653,
+        "raw_r": 0.051,
+        "raw_p": 0.04112743056576609
+      }
+    },
+    "prethrow_14": {
+      "air_epa": {
+        "n": 1602,
+        "ai_r": 0.2279,
+        "ai_p": 2.5914081330187084e-20,
+        "raw_r": 0.094,
+        "raw_p": 0.00016372462904040136
+      },
+      "air_yards": {
+        "n": 1602,
+        "ai_r": 0.2004,
+        "ai_p": 5.574277956014608e-16,
+        "raw_r": 0.0895,
+        "raw_p": 0.0003369125243925291
+      },
+      "yac_epa": {
+        "n": 1602,
+        "ai_r": -0.1373,
+        "ai_p": 3.482552146730012e-08,
+        "raw_r": -0.0219,
+        "raw_p": 0.3821182698467443
+      },
+      "xyac_epa": {
+        "n": 1566,
+        "ai_r": 0.0087,
+        "ai_p": 0.7315821117438591,
+        "raw_r": -0.0074,
+        "raw_p": 0.7695955346799047
+      },
+      "cpoe": {
+        "n": 1594,
+        "ai_r": -0.07,
+        "ai_p": 0.005155286114647944,
+        "raw_r": 0.0228,
+        "raw_p": 0.3627021506299266
+      },
+      "epa": {
+        "n": 1602,
+        "ai_r": 0.0426,
+        "ai_p": 0.08806433167349546,
+        "raw_r": 0.0479,
+        "raw_p": 0.05535242319354924
+      },
+      "wpa": {
+        "n": 1602,
+        "ai_r": 0.0246,
+        "ai_p": 0.3250417082426495,
+        "raw_r": 0.0344,
+        "raw_p": 0.16915832448679366
+      }
+    }
+  },
+  "defense_discoveries_N24": {
+    "wins_2018_vs_observed_sample_bd": {
+      "pearson_r": -0.0069,
+      "pearson_p": 0.9744970689511878,
+      "spearman_rho": -0.0524,
+      "spearman_p": 0.807866149727139
+    },
+    "wins_2018_vs_raw_tulca_oof_all": {
+      "pearson_r": -0.3309,
+      "pearson_p": 0.11428411882700287,
+      "spearman_rho": -0.3262,
+      "spearman_p": 0.11978853244586385
+    },
+    "wins_2018_vs_proposed_ai_oof_all": {
+      "pearson_r": -0.4872,
+      "pearson_p": 0.01575577401957023,
+      "spearman_rho": -0.5528,
+      "spearman_p": 0.005082161947916844
+    },
+    "wins_2018_vs_proposed_ai_0yd_incomplete_hidden_bust": {
+      "pearson_r": -0.5447,
+      "pearson_p": 0.005915735058355729,
+      "spearman_rho": -0.5275,
+      "spearman_p": 0.008071035605815666
+    },
+    "playoff_team_vs_observed_sample_bd": {
+      "pearson_r": 0.036,
+      "pearson_p": 0.8672490364384337,
+      "spearman_rho": 0.0366,
+      "spearman_p": 0.8650750155497167
+    },
+    "playoff_team_vs_raw_tulca_0yd_incomplete": {
+      "pearson_r": -0.2608,
+      "pearson_p": 0.2184275679124022,
+      "spearman_rho": -0.1831,
+      "spearman_p": 0.39167512263885607
+    },
+    "playoff_team_vs_proposed_ai_0yd_incomplete_hidden_bust": {
+      "pearson_r": -0.4274,
+      "pearson_p": 0.03722228456050596,
+      "spearman_rho": -0.4273,
+      "spearman_p": 0.037269261175915745
+    },
+    "points_allowed_2018_vs_proposed_contrastive_axis": {
+      "pearson_r": 0.4316,
+      "pearson_p": 0.03519161051923935,
+      "spearman_rho": 0.4831,
+      "spearman_p": 0.01677387128289714
+    },
+    "points_allowed_2018_vs_raw_tulca_axis": {
+      "pearson_r": 0.3031,
+      "pearson_p": 0.14989703701027188,
+      "spearman_rho": 0.2053,
+      "spearman_p": 0.3359535125332704
+    },
+    "cpoe_allowed_2018_vs_proposed_contrastive_axis": {
+      "pearson_r": 0.4029,
+      "pearson_p": 0.05091679277316807,
+      "spearman_rho": 0.3513,
+      "spearman_p": 0.09231725461010792
+    },
+    "playoff_wins_2018_vs_dime_6db_usage": {
+      "pearson_r": 0.5183,
+      "pearson_p": 0.007944423828454873,
+      "spearman_rho": 0.6194,
+      "spearman_p": 0.0009610461649012335
+    }
+  },
+  "offense_discoveries_N32": {
+    "playoff_team_vs_static_11personnel_rate_paradox": {
+      "pearson_r": -0.4117,
+      "pearson_p": 0.0192127717563911,
+      "spearman_rho": -0.3496,
+      "spearman_p": 0.04984721839873902
+    },
+    "wins_2018_vs_static_early_spacing": {
+      "pearson_r": -0.0561,
+      "pearson_p": 0.7603749094205277,
+      "spearman_rho": 0.0918,
+      "spearman_p": 0.6171412689213417
+    },
+    "wins_2018_vs_dynamic_route_expansion_yd": {
+      "pearson_r": 0.4279,
+      "pearson_p": 0.01455746765977883,
+      "spearman_rho": 0.4244,
+      "spearman_p": 0.01547846926655172
+    },
+    "playoff_team_vs_mid_route_spacing_yd": {
+      "pearson_r": 0.3852,
+      "pearson_p": 0.02948379997853576,
+      "spearman_rho": 0.4055,
+      "spearman_p": 0.021311873243430122
+    },
+    "pf_2018_vs_developing_pass_breakdown_rate": {
+      "pearson_r": 0.5162,
+      "pearson_p": 0.0024934661888295975,
+      "spearman_rho": 0.4884,
+      "spearman_p": 0.004567235103886146
+    },
+    "off_pass_epa_2018_vs_developing_pass_breakdown_rate": {
+      "pearson_r": 0.6143,
+      "pearson_p": 0.0001839502408225943,
+      "spearman_rho": 0.5382,
+      "spearman_p": 0.0014854333627760707
+    },
+    "multivariate_r2_off_pass_epa_from_scheme_plus_cpoe": 0.6444,
+    "multivariate_r2_points_scored_from_scheme_plus_cpoe": 0.4398
+  }
+}

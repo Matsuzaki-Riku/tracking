@@ -1,0 +1,102 @@
+{
+  "1_Defensive_Breakdown": {
+    "n_plays": 2492,
+    "n_pos": 429,
+    "Raw_TULCA": {
+      "roc_auc_mean": 0.7054,
+      "roc_auc_std": 0.0203,
+      "pr_auc_mean": 0.3208,
+      "pr_auc_std": 0.0233,
+      "fisher_2d_mean": 0.1196
+    },
+    "Rule_TULCA": {
+      "roc_auc_mean": 0.706,
+      "roc_auc_std": 0.0309,
+      "pr_auc_mean": 0.3462,
+      "pr_auc_std": 0.0377,
+      "fisher_2d_mean": 0.1104
+    },
+    "Semantic_AI_TULCA": {
+      "roc_auc_mean": 0.7107,
+      "roc_auc_std": 0.0227,
+      "pr_auc_mean": 0.3269,
+      "pr_auc_std": 0.0313,
+      "fisher_2d_mean": 0.1472
+    }
+  },
+  "2_Strict_20yd_Explosive": {
+    "n_plays": 2492,
+    "n_pos": 258,
+    "Raw_TULCA": {
+      "roc_auc_mean": 0.8014,
+      "roc_auc_std": 0.037,
+      "pr_auc_mean": 0.3204,
+      "pr_auc_std": 0.0482,
+      "fisher_2d_mean": 0.3182
+    },
+    "Rule_TULCA": {
+      "roc_auc_mean": 0.8116,
+      "roc_auc_std": 0.0277,
+      "pr_auc_mean": 0.3546,
+      "pr_auc_std": 0.0737,
+      "fisher_2d_mean": 0.3249
+    },
+    "Semantic_AI_TULCA": {
+      "roc_auc_mean": 0.8028,
+      "roc_auc_std": 0.0218,
+      "pr_auc_mean": 0.3074,
+      "pr_auc_std": 0.0547,
+      "fisher_2d_mean": 0.4259
+    }
+  },
+  "3_PressMan_vs_SoftZone_Scheme": {
+    "n_plays": 615,
+    "n_pos": 117,
+    "Raw_TULCA": {
+      "roc_auc_mean": 0.7138,
+      "roc_auc_std": 0.0588,
+      "pr_auc_mean": 0.3774,
+      "pr_auc_std": 0.0907,
+      "fisher_2d_mean": 0.1044
+    },
+    "Rule_TULCA": {
+      "roc_auc_mean": 0.7671,
+      "roc_auc_std": 0.0673,
+      "pr_auc_mean": 0.4859,
+      "pr_auc_std": 0.1048,
+      "fisher_2d_mean": 0.5268
+    },
+    "Semantic_AI_TULCA": {
+      "roc_auc_mean": 0.7917,
+      "roc_auc_std": 0.0413,
+      "pr_auc_mean": 0.4874,
+      "pr_auc_std": 0.0469,
+      "fisher_2d_mean": 0.6744
+    }
+  },
+  "4_3rdLong_vs_1stDown_Situation": {
+    "n_plays": 1404,
+    "n_pos": 368,
+    "Raw_TULCA": {
+      "roc_auc_mean": 0.7592,
+      "roc_auc_std": 0.0151,
+      "pr_auc_mean": 0.5075,
+      "pr_auc_std": 0.0343,
+      "fisher_2d_mean": 0.1902
+    },
+    "Rule_TULCA": {
+      "roc_auc_mean": 0.7275,
+      "roc_auc_std": 0.0525,
+      "pr_auc_mean": 0.4954,
+      "pr_auc_std": 0.0733,
+      "fisher_2d_mean": 0.2621
+    },
+    "Semantic_AI_TULCA": {
+      "roc_auc_mean": 0.7458,
+      "roc_auc_std": 0.0378,
+      "pr_auc_mean": 0.5045,
+      "pr_auc_std": 0.0451,
+      "fisher_2d_mean": 0.3927
+    }
+  }
+}

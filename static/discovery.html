@@ -1,0 +1,2803 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SA-TDGFormer × TULCA 総合発見・検証スタジオ</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #151f32;
+    --surface-2: #1e2b45;
+    --border: #2d3f5e;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: #070b16;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .brand .tag {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .nav-tab {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-tab:hover { color: var(--text); border-color: var(--accent); }
+  .nav-tab.active {
+    background: #0284c7;
+    color: #fff;
+    border-color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  }
+
+  .app-shell {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .main-stage {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .tab-pane {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    padding: 10px;
+    overflow-y: auto;
+  }
+  .tab-pane.active {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Right Permanent Field Trajectory Dock */
+  .field-dock {
+    width: 430px;
+    flex-shrink: 0;
+    background: #0e1626;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .dock-header {
+    padding: 8px 12px;
+    background: #131d31;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dock-controls {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    background: #111a2c;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field-canvas-wrap {
+    flex: 1;
+    min-height: 240px;
+    position: relative;
+  }
+  .play-meta-box {
+    padding: 8px 10px;
+    background: #111a2c;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .play-desc-text {
+    color: #cbd5e1;
+    font-size: 11px;
+    line-height: 1.35;
+    max-height: 46px;
+    overflow-y: auto;
+  }
+
+  /* Shared UI Elements */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .card-hdr {
+    padding: 7px 11px;
+    background: #19253d;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .card-hdr .sub { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .card-body { flex: 1; position: relative; min-height: 0; min-width: 0; }
+  canvas.cv { width: 100%; height: 100%; display: block; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.12s;
+  }
+  .btn:hover { border-color: var(--accent); background: #263757; }
+  .btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+  .btn.finding {
+    background: #1b2842;
+    border-color: #3b5278;
+    padding: 5px 10px;
+    font-weight: 600;
+  }
+  .btn.finding.active {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: #7dd3fc;
+  }
+
+  select, input[type="number"] {
+    background: #0b1120;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 7px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+
+  .finding-banner {
+    background: rgba(2, 132, 199, 0.13);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .kpi-strip {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+  .kpi strong { color: var(--accent); font-size: 13px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .kpi.good strong { color: var(--green); }
+  .kpi.warn strong { color: var(--amber); }
+
+  /* Grids inside tabs */
+  .grid-tab1 {
+    flex: 1;
+    min-height: 460px;
+    display: grid;
+    grid-template-columns: 1.15fr 1.15fr 1fr;
+    grid-template-rows: 1.1fr 0.9fr;
+    gap: 10px;
+  }
+  .lab-layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 10px;
+  }
+  .lab-sidebar {
+    width: 300px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lab-ctrl {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px;
+    font-size: 11.5px;
+  }
+  .lab-ctrl h3 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+  }
+  .lab-grid {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-rows: 1.1fr 0.9fr;
+    gap: 10px;
+  }
+  .slider-line {
+    display: grid;
+    grid-template-columns: 95px 1fr 38px;
+    align-items: center;
+    gap: 5px;
+    margin: 3px 0;
+  }
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+  .chip {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    border: 1px solid var(--border);
+    background: #0b1120;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip.on { background: #1d4ed8; border-color: #60a5fa; color: #fff; font-weight: 600; }
+
+  /* Tab 3 Team Explorer */
+  .grid-tab3 {
+    flex: 1;
+    min-height: 460px;
+    display: grid;
+    grid-template-columns: 1.15fr 1.15fr 0.9fr;
+    grid-template-rows: 1.05fr 0.95fr;
+    gap: 10px;
+  }
+  .play-list {
+    overflow-y: auto;
+    height: 100%;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .play-item {
+    padding: 6px 8px;
+    border-radius: 5px;
+    background: #10192b;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .play-item:hover { border-color: var(--accent); background: #1a2742; }
+  .play-item.bd { border-left: 3px solid var(--red); }
+
+  /* Tab 4 Master Table */
+  table.bench-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.bench-tbl th, table.bench-tbl td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  table.bench-tbl th {
+    background: #19253d;
+    color: var(--accent);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  table.bench-tbl th:first-child, table.bench-tbl td:first-child,
+  table.bench-tbl th:nth-child(2), table.bench-tbl td:nth-child(2) {
+    text-align: left;
+  }
+  table.bench-tbl tr:hover { background: #1e2d4a; cursor: pointer; }
+  .best-cell { color: #34d399; font-weight: 700; }
+
+  /* Tab 5: 2018 NFL Official Stats & Strict 11p-vs-Nickel */
+  .subpane { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 10px; }
+  .subpane.active { display: flex; }
+  .grid-t5-main {
+    flex: 1;
+    min-height: 440px;
+    display: grid;
+    grid-template-columns: 1.35fr 0.95fr 0.95fr;
+    grid-template-rows: 1.15fr 0.85fr;
+    gap: 10px;
+  }
+  .grid-t5-w1 {
+    flex: 1;
+    min-height: 430px;
+    display: grid;
+    grid-template-columns: 1.1fr 1.2fr;
+    gap: 10px;
+  }
+  .grid-t5-strict {
+    flex: 1;
+    min-height: 440px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+  }
+  .caveat-box {
+    background: rgba(245, 158, 11, 0.11);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #fde68a;
+    line-height: 1.45;
+  }
+  table.corr-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.corr-tbl th, table.corr-tbl td {
+    padding: 5px 6px;
+    border: 1px solid #1e293b;
+    text-align: center;
+  }
+  table.corr-tbl th { background: #19253d; color: var(--accent); position: sticky; top: 0; z-index: 2; }
+  table.corr-tbl td:first-child { text-align: left; font-weight: 600; background: #121c30; white-space: nowrap; }
+  table.corr-tbl td.corr-cell { cursor: pointer; transition: outline 0.1s; }
+  table.corr-tbl td.corr-cell:hover { outline: 2px solid #facc15; z-index: 3; position: relative; }
+  .fig-preview {
+    width: 100%;
+    height: auto;
+    max-height: 62vh;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 6px;
+  }
+
+  #tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: rgba(11, 17, 32, 0.96);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    color: #f8fafc;
+    z-index: 9999;
+    display: none;
+    max-width: 290px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>SA-TDGFormer × 4階TULCA 総合発見・検証スタジオ</h1>
+    <span class="tag">No-Blitz 16実験 &amp; 11p×Nickel &amp; 2018実成績</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchMainTab('tab1', this)">1. 新発見＆13モデル比較検証</button>
+    <button class="nav-tab" onclick="switchMainTab('tab2', this)">2. ライブTULCA＆比較ラベル切替ラボ</button>
+    <button class="nav-tab" onclick="switchMainTab('tab3', this)">3. NFL 32チーム戦術＆時間波形</button>
+    <button class="nav-tab" onclick="switchMainTab('tab4', this)">4. 全実験横断ベンチマーク表</button>
+    <button class="nav-tab" onclick="switchMainTab('tab5', this)">5. 2018年NFL実成績＆11p厳密統制</button>
+  </div>
+</header>
+
+<div class="app-shell">
+  <div class="main-stage">
+
+    <!-- ==================== TAB 1: NOVEL FINDINGS & 13 MODELS EXPLORER ==================== -->
+    <section id="tab1" class="tab-pane active">
+      <div class="btn-row">
+        <span style="font-size:11.5px;color:var(--muted);font-weight:600;">ワンクリック新発見ガイド:</span>
+        <button class="btn finding active" onclick="loadFindingPreset(1, this)">発見① マスク vs 簡易DAE (解釈性の乖離)</button>
+        <button class="btn finding" onclick="loadFindingPreset(2, this)">発見② 投球前2.7秒のみ (純度100%戦術軸)</button>
+        <button class="btn finding" onclick="loadFindingPreset(3, this)">発見②-B ボール完全除外 (選手13名のみ)</button>
+        <button class="btn finding" onclick="loadFindingPreset(4, this)">発見③ インサイド主戦場 vs アウトサイド</button>
+        <button class="btn finding" onclick="loadFindingPreset(5, this)">発見④ 守備+球のみ vs フル14体</button>
+        <button class="btn finding" onclick="loadFindingPreset(6, this)">削減③ パス成功限定 (ROC 0.808)</button>
+        <button class="btn finding" onclick="loadFindingPreset(7, this)">削減④ 高次指標隠し (創発相関)</button>
+      </div>
+
+      <div class="finding-banner">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+            <strong style="color:#7dd3fc;">主表示モデル (A):</strong>
+            <select id="sel-exp-a" onchange="onSelectExpChange()"></select>
+            <strong style="color:#fcd34d;margin-left:8px;">相関比較対象 (B):</strong>
+            <select id="sel-exp-b" onchange="onSelectExpChange()"></select>
+            <select id="sel-t1-mode" onchange="drawTab1All()">
+              <option value="disc" selected>判別 TULCA (2群分離)</option>
+              <option value="cont">対照 TULCA (崩壊多様性)</option>
+            </select>
+          </div>
+          <div id="txt-exp-note" style="color:#e2e8f0;">-</div>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi">対象プレー数:<strong id="k1-n">-</strong></div>
+        <div class="kpi good">提案AI 5-Fold ROC:<strong id="k1-roc">-</strong></div>
+        <div class="kpi good">位置ノイズ時 ROC:<strong id="k1-noisy">-</strong></div>
+        <div class="kpi warn">生座標ノイズ時 ROC:<strong id="k1-rawnoisy">-</strong></div>
+        <div class="kpi good">提案 未知2D Fisher:<strong id="k1-fish">-</strong></div>
+        <div class="kpi">生座標 未知2D Fisher:<strong id="k1-rawfish">-</strong></div>
+      </div>
+
+      <div class="grid-tab1">
+        <div class="card">
+          <div class="card-hdr">
+            <span>1A. 提案 Semantic AI + TULCA 2D空間 (点クリックで右欄再生)</span>
+            <span class="sub" id="lbl-t1-semfish">-</span>
+          </div>
+          <div class="card-body"><canvas id="cv-t1-sem" class="cv"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <span>1B. 比較: 生座標 [x,y,s] + TULCA 2D空間 (同一条件)</span>
+            <span class="sub" id="lbl-t1-rawfish">-</span>
+          </div>
+          <div class="card-body"><canvas id="cv-t1-raw" class="cv"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <span>1C. TULCA第1軸と物理・戦術指標の相関 r (モデルA vs モデルB)</span>
+            <span class="sub">赤=モデルA / 黄=比較モデルB</span>
+          </div>
+          <div class="card-body"><canvas id="cv-t1-corr" class="cv"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <span>1D. 位置・役割ノード寄与度 M_pos (モデルA)</span>
+            <span class="sub">Comp 1〜3 射影重み</span>
+          </div>
+          <div class="card-body"><canvas id="cv-t1-mpos" class="cv"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <span>1E. 時間フェーズ寄与度曲線 M_time (T1〜T16)</span>
+            <span class="sub">モデルAの時間重み推移</span>
+          </div>
+          <div class="card-body"><canvas id="cv-t1-mtime" class="cv"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <span>1F. 4階テンソルTULCA vs 1ベクトル平坦化比較</span>
+            <span class="sub">多重線形構造保持の効果</span>
+          </div>
+          <div class="card-body"><canvas id="cv-t1-flat" class="cv"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LIVE 4D SUBTENSOR TULCA & LABEL SWITCHING LAB ==================== -->
+    <section id="tab2" class="tab-pane">
+      <div class="kpi-strip">
+        <div class="kpi">サブテンソル:<strong id="k2-shape">-</strong></div>
+        <div class="kpi">クラス件数 (0 vs 1):<strong id="k2-counts">-</strong></div>
+        <div class="kpi good">2D Fisher分離度:<strong id="k2-fish">-</strong></div>
+        <div class="kpi good">コア線形判別 ROC-AUC:<strong id="k2-roc">-</strong></div>
+        <div class="kpi">計算時間:<strong id="k2-ms">-</strong></div>
+        <div class="btn-row" style="margin-left:auto;">
+          <span style="font-size:11px;color:var(--muted);">検証ショートカット:</span>
+          <button class="btn" onclick="applyLabQuickPreset('scheme_sem')">発見⑤ マンvsゾーン守備 (提案AI: 6.5倍分離!)</button>
+          <button class="btn" onclick="applyLabQuickPreset('scheme_raw')">同・生座標TULCA (比較用)</button>
+          <button class="btn" onclick="applyLabQuickPreset('3rd_sem')">3rd&amp;6+ vs 1stDown (提案AI)</button>
+          <button class="btn" onclick="applyLabQuickPreset('la_off')">LAラムズ攻撃 vs 他31チーム</button>
+        </div>
+      </div>
+
+      <div class="lab-layout">
+        <div class="lab-sidebar">
+          <div class="lab-ctrl">
+            <h3>1. 母集団・テンソル表現・比較ラベル切替</h3>
+            <div>母集団データセット</div>
+            <select id="lab-ds" style="width:100%;margin:3px 0 6px;" onchange="onLabDatasetChange()"></select>
+
+            <div>特徴テンソル (Mode 3)</div>
+            <select id="lab-tensor" style="width:100%;margin:3px 0 6px;" onchange="runLiveTulca()">
+              <option value="semantic" selected>提案: Semantic AI (32次元)</option>
+              <option value="tactical">中間: ルール戦術指標 (8次元)</option>
+              <option value="raw">比較用: 生座標 [x,y,s] (3次元)</option>
+            </select>
+
+            <div>比較ターゲットラベル (y=1 vs y=0)</div>
+            <select id="lab-target" style="width:100%;margin:3px 0 6px;" onchange="onLabTargetChange()">
+              <option value="breakdown" selected>1. 守備崩壊 (EPA≧1.5 or 20yd+)</option>
+              <option value="yards20">2. 厳密20yd以上爆発ゲイン</option>
+              <option value="scheme_man_vs_zone">3. マンカバー軍(NE/DEN/KC) vs ソフトゾーン軍(IND/LAC/PHI)</option>
+              <option value="sit_3rd_vs_1st">4. 3rd &amp; 6+ パス警戒 vs 1st Down</option>
+              <option value="off_team_vs_rest">5. 特定【攻撃チーム】vs 他31チーム</option>
+              <option value="def_team_vs_rest">6. 特定【守備チーム】vs 他チーム</option>
+              <option value="complete">7. パス成否 (Complete vs 不成功)</option>
+            </select>
+
+            <div id="wrap-focus-team" style="display:none;margin-bottom:6px;">
+              <div>比較対象フォーカスチーム</div>
+              <select id="lab-focus-team" style="width:100%;margin-top:2px;" onchange="runLiveTulca()"></select>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+              <div>
+                <div>2D射影</div>
+                <select id="lab-proj" style="width:100%;" onchange="runLiveTulca()">
+                  <option value="cp" selected>CP分解 (Rank-2)</option>
+                  <option value="pca">コアPCA</option>
+                  <option value="core01">コア先頭2軸</option>
+                </select>
+              </div>
+              <div>
+                <div>パス成功限定</div>
+                <select id="lab-comp-only" style="width:100%;" onchange="runLiveTulca()">
+                  <option value="0" selected>全プレー</option>
+                  <option value="1">成功(C)のみ</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-ctrl">
+            <h3>2. TULCA 重み (判別 ↔ 対照)</h3>
+            <div class="btn-row" style="margin-bottom:5px;">
+              <button class="btn active" onclick="setLabWeights(0,0,1,1, this)">判別TULCA</button>
+              <button class="btn" onclick="setLabWeights(0,1,1,0, this)">対照(y=1強調)</button>
+              <button class="btn" onclick="setLabWeights(1,0,0,1, this)">対照(y=0強調)</button>
+            </div>
+            <div class="slider-line"><span>w_tg[0]</span><input type="range" id="lw-tg0" min="0" max="2" step="0.1" value="0" oninput="onLabWeightSlide()"><span id="lv-tg0">0.0</span></div>
+            <div class="slider-line"><span>w_tg[1]</span><input type="range" id="lw-tg1" min="0" max="2" step="0.1" value="0" oninput="onLabWeightSlide()"><span id="lv-tg1">0.0</span></div>
+            <div class="slider-line"><span>w_bg[0]</span><input type="range" id="lw-bg0" min="0" max="2" step="0.1" value="1" oninput="onLabWeightSlide()"><span id="lv-bg0">1.0</span></div>
+            <div class="slider-line"><span>w_bg[1]</span><input type="range" id="lw-bg1" min="0" max="2" step="0.1" value="1" oninput="onLabWeightSlide()"><span id="lv-bg1">1.0</span></div>
+            <div class="slider-line"><span>γ_b 正則化</span><input type="range" id="lw-gb" min="0.04" max="0.90" step="0.02" value="0.30" oninput="onLabWeightSlide()"><span id="lv-gb">0.30</span></div>
+          </div>
+
+          <div class="lab-ctrl">
+            <h3>3. サブテンソル切り出し (Mode 0, 1, 2)</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:4px;margin-bottom:6px;">
+              <select id="lab-off-filter" onchange="runLiveTulca()"><option value="ALL">全攻撃Team</option></select>
+              <select id="lab-def-filter" onchange="runLiveTulca()"><option value="ALL">全守備Team</option></select>
+              <select id="lab-down" onchange="runLiveTulca()">
+                <option value="0">全Down</option>
+                <option value="1">1st</option>
+                <option value="2">2nd</option>
+                <option value="3">3rd</option>
+              </select>
+            </div>
+
+            <div>位置ノード選択 (Mode 1)</div>
+            <div class="btn-row" style="margin:3px 0;">
+              <button class="btn" onclick="setLabNodes([0,1,2,3,4,5,6,7,8,9,10,11,12,13])">全14</button>
+              <button class="btn" onclick="setLabNodes([1,2,3,4,5,6,7,8,9,10,11,12,13])">球なし13</button>
+              <button class="btn" onclick="setLabNodes([1,3,4,5,8,9,10,11,12])">内側9</button>
+              <button class="btn" onclick="setLabNodes([1,2,6,7,13])">大外5</button>
+              <button class="btn" onclick="setLabNodes([0,7,8,9,10,11,12,13])">守+球8</button>
+            </div>
+            <div id="lab-node-chips" class="chip-wrap"></div>
+
+            <div style="margin-top:7px;">時間区間 (Mode 2: T1〜T16)</div>
+            <div class="btn-row" style="margin:3px 0;">
+              <button class="btn" onclick="setLabTime(1,16)">全域(1-16)</button>
+              <button class="btn" onclick="setLabTime(1,7)">前半(1-7)</button>
+              <button class="btn" onclick="setLabTime(6,12)">中盤(6-12)</button>
+              <button class="btn" onclick="setLabTime(10,16)">終盤(10-16)</button>
+            </div>
+            <div class="slider-line"><span>開始</span><input type="range" id="lab-ts" min="1" max="15" value="1" oninput="onLabTimeSlide()"><span id="lv-ts">T1</span></div>
+            <div class="slider-line"><span>終了</span><input type="range" id="lab-te" min="2" max="16" value="16" oninput="onLabTimeSlide()"><span id="lv-te">T16</span></div>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <div class="card">
+            <div class="card-hdr">
+              <span id="lbl-lab-title">ライブTULCA 2D潜在空間 (点クリックで右欄再生)</span>
+              <span class="sub" id="lbl-lab-sub">-</span>
+            </div>
+            <div class="card-body"><canvas id="cv-lab-scatter" class="cv"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <span>抽出されたTULCA第1軸と物理8指標の相関 r</span>
+              <span class="sub">リアルタイム多重線形重み付き相関</span>
+            </div>
+            <div class="card-body"><canvas id="cv-lab-corr" class="cv"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <span>サブテンソル時空間差分ヒートマップ Δ(y=1 − y=0)</span>
+              <span class="sub">どの位置・時間帯で2群が分かれたか</span>
+            </div>
+            <div class="card-body"><canvas id="cv-lab-heat" class="cv"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <span>時間モード重み M_time &amp; 位置モード重み M_pos[Comp1]</span>
+              <span class="sub">時間推移曲線</span>
+            </div>
+            <div class="card-body"><canvas id="cv-lab-time" class="cv"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: NFL 32 OFFENSE & 25 DEFENSE TEAM EXPLORER ==================== -->
+    <section id="tab3" class="tab-pane">
+      <div class="btn-row">
+        <button class="btn active" id="btn-tm-def" onclick="setTeamPerspective('defense')">守備 25チーム分析 (4-DL主体, N≧30)</button>
+        <button class="btn" id="btn-tm-off" onclick="setTeamPerspective('offense')">攻撃 全32チーム分析</button>
+        <span style="margin-left:10px;font-size:11.5px;color:var(--muted);">散布図 X軸:</span>
+        <select id="sel-tm-x" onchange="drawTab3All()"></select>
+        <span style="font-size:11.5px;color:var(--muted);">Y軸:</span>
+        <select id="sel-tm-y" onchange="drawTab3All()"></select>
+        <span style="margin-left:10px;font-size:11.5px;color:var(--muted);">時間波形指標:</span>
+        <select id="sel-tm-curve" onchange="drawTab3All()">
+          <option value="pressure" selected>レシーバー空間プレッシャー推移 (T1〜T16)</option>
+          <option value="cushion_yd">最近傍敵クッション距離 [yd] (T1〜T16)</option>
+          <option value="occlusion">パスコース遮蔽度推移 (T1〜T16)</option>
+          <option value="spacing_yd">味方レシーバー間隔 [yd] (T1〜T16)</option>
+        </select>
+      </div>
+
+      <div class="grid-tab3">
+        <div class="card">
+          <div class="card-hdr">
+            <span>3A. チーム戦術マップ (チーム点クリックで波形追加＆プレー一覧表示)</span>
+            <span class="sub">戦術クラスタ色分け</span>
+          </div>
+          <div class="card-body"><canvas id="cv-tm-scatter" class="cv"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <span>3B. 選択チームの T1〜T16 時空間フェーズ波形比較</span>
+            <span class="sub" id="lbl-tm-selected">-</span>
+          </div>
+          <div class="card-body"><canvas id="cv-tm-curves" class="cv"></canvas></div>
+        </div>
+
+        <div class="card" style="grid-row: span 2;">
+          <div class="card-hdr">
+            <span id="lbl-tm-playhdr">選択チームのプレー一覧 (クリックで再生)</span>
+          </div>
+          <div class="card-body">
+            <div id="tm-play-list" class="play-list"></div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column: span 2;">
+          <div class="card-hdr">
+            <span>3C. 【新発見⑤】結果(Outcome) vs 戦術過程(Process)・AI軸のチーム間分散説明率 η² (%)</span>
+            <span class="sub">赤=提案Semantic AI+TULCA / 灰=生座標TULCAおよび非有意(n.s.)な結果指標</span>
+          </div>
+          <div class="card-body"><canvas id="cv-tm-anova" class="cv"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MASTER 16-EXPERIMENT BENCHMARK TABLE ==================== -->
+    <section id="tab4" class="tab-pane">
+      <div class="finding-banner">
+        <div>
+          <strong>非ブリッツ統制母集団 (N=2,492) 全実験定量ベンチマーク一覧</strong> — 任意の行をクリックすると「タブ1: モデル比較検証」でその実験の散布図・物理相関・プレー軌跡を即座に確認できます。
+        </div>
+      </div>
+      <div class="card" style="flex:1;overflow:auto;">
+        <table class="bench-tbl" id="tbl-master">
+          <thead>
+            <tr>
+              <th>区分</th>
+              <th>実験モデル / 条件</th>
+              <th>ノードV</th>
+              <th>生座標 ROC</th>
+              <th>提案AI ROC</th>
+              <th>生座標 ノイズ時ROC</th>
+              <th>提案AI ノイズ時ROC</th>
+              <th>生座標 未知2D Fisher</th>
+              <th>提案AI 未知2D Fisher</th>
+              <th>相関: 遮蔽度 r</th>
+              <th>相関: 空間圧力 r</th>
+              <th>相関: クッション r</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-master"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 2018 NFL OFFICIAL STATS & STRICT 11P-VS-NICKEL ==================== -->
+    <section id="tab5" class="tab-pane">
+      <div class="btn-row" style="justify-content:space-between;">
+        <div class="btn-row">
+          <button class="btn finding active" id="t5-subbtn-disc" onclick="switchTab5Sub('disc', this)">5-1. 提案手法×2018公式成績 散布図＆発見プリセット</button>
+          <button class="btn finding" id="t5-subbtn-w1" onclick="switchTab5Sub('w1', this)">5-2. 前半戦(W1-8)→後半戦(W9-17) 将来予測＆厳密再検証</button>
+          <button class="btn finding" id="t5-subbtn-strict" onclick="switchTab5Sub('strict', this)">5-3. 11p×Nickel厳密統制(N=1,602)＆0yd隠れ守備崩壊</button>
+          <button class="btn finding" id="t5-subbtn-mat" onclick="switchTab5Sub('mat', this)">5-4. 全指標×2018成績 相関マトリクス＆検証図表ギャラリー</button>
+        </div>
+      </div>
+
+      <!-- SUBPANE 5-1: PROPOSED METHOD x 2018 OFFICIAL STATS -->
+      <div id="t5-pane-disc" class="subpane active">
+        <div class="btn-row" id="t5-preset-row"></div>
+
+        <div class="btn-row">
+          <button class="btn active" id="t5-p-def" onclick="setT5Persp('defense')">守備 24チーム</button>
+          <button class="btn" id="t5-p-off" onclick="setT5Persp('offense')">攻撃 全32チーム</button>
+          <span style="margin-left:8px;font-size:11.5px;color:var(--muted);">X軸 (提案/生座標指標):</span>
+          <select id="t5-sel-x" onchange="drawTab5Disc()"></select>
+          <span style="font-size:11.5px;color:var(--muted);">Y軸 (2018公式成績):</span>
+          <select id="t5-sel-y" onchange="drawTab5Disc()"></select>
+        </div>
+
+        <div class="finding-banner" id="t5-disc-banner">
+          <div id="t5-disc-note">2018年NFL公式成績データを読み込み中...</div>
+          <div class="kpi-strip" id="t5-disc-kpis"></div>
+        </div>
+
+        <div class="grid-t5-main">
+          <div class="card" style="grid-row: span 2;">
+            <div class="card-hdr">
+              <span id="t5-scatter-title">2018年NFLチーム散布図 (点クリックで右にそのチームのプレー一覧を表示)</span>
+              <span class="sub">赤=2018プレーオフ進出 / 灰=敗退</span>
+            </div>
+            <div class="card-body"><canvas id="cv-t5-scatter" class="cv"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <span>提案AI vs 生座標TULCA vs 実測崩壊率 (|r|直接比較)</span>
+              <span class="sub">破線=p&lt;0.05目安</span>
+            </div>
+            <div class="card-body"><canvas id="cv-t5-bars" class="cv"></canvas></div>
+          </div>
+
+          <div class="card" style="grid-row: span 2;">
+            <div class="card-hdr">
+              <span id="t5-play-hdr">選択チームのプレー一覧 (クリックで1:1軌跡再生)</span>
+              <select id="t5-play-filter" onchange="renderT5PlayList()" style="font-size:11px;padding:2px 5px;">
+                <option value="all">全プレー (AIリスク順)</option>
+                <option value="inc" selected>0yd不成功パスのみ (隠れ崩壊順)</option>
+                <option value="bd">実測崩壊プレーのみ</option>
+              </select>
+            </div>
+            <div class="card-body">
+              <div id="t5-play-list" class="play-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <span>統計的留意事項 (小標本・多重検定補正 q値)</span>
+            </div>
+            <div class="card-body" style="padding:8px;overflow-y:auto;">
+              <div class="caveat-box" id="t5-caveats"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBPANE 5-2: WEEKS 1-8 -> WEEKS 9-17 FUTURE PREDICTION -->
+      <div id="t5-pane-w1" class="subpane">
+        <div class="finding-banner">
+          <div>
+            <strong>前半戦(Weeks 1–8)スコアによる後半戦(Weeks 9–17)将来勝数＆プレーオフ進出の予測検証 (N=22守備チーム)</strong><br>
+            <span style="color:var(--muted);font-size:11.5px;">全シーズン学習TULCAの旧集計だけでなく、<strong>Weeks 1–8のプレーのみでTULCA・分類器を学習した厳密アウトオブタイム版</strong>も並べて比較できます。</span>
+          </div>
+          <div class="btn-row">
+            <span style="font-size:11.5px;color:var(--muted);">散布図スコア:</span>
+            <select id="t5-w1-sel" onchange="drawTab5W1()">
+              <option value="insample_ai_w1">提案AI (全シーズンTULCA・旧集計)</option>
+              <option value="oot_ai_w1">提案AI (W1–8のみでTULCA学習・厳密版)</option>
+              <option value="insample_cont_w1">提案 対照TULCA軸 (W1–8平均)</option>
+              <option value="wins_w1_8">参考: 前半戦(W1–8)の実際の勝数</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-t5-w1">
+          <div class="card">
+            <div class="card-hdr">
+              <span>前半戦(W1–8)各指標 → 後半戦(W9–17)将来勝数の予測力 (|r|)</span>
+              <span class="sub">赤=提案(旧) / 橙=提案(W1-8厳密版) / 青=生座標</span>
+            </div>
+            <div class="card-body"><canvas id="cv-t5-w1-bars" class="cv"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <span id="t5-w1-scatter-title">W1–8スコア vs 後半戦(W9–17)公式勝数 (IND/DAL/CHIの急浮上 vs CIN/CARの失速)</span>
+              <span class="sub">赤=最終PO進出</span>
+            </div>
+            <div class="card-body"><canvas id="cv-t5-w1-scatter" class="cv"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBPANE 5-3: STRICT 11P-VS-NICKEL (N=1,602) & HIDDEN BREAKDOWNS -->
+      <div id="t5-pane-strict" class="subpane">
+        <div class="finding-banner">
+          <div id="t5-strict-summary">11パーソネル × 4-2-5 Nickel × 非ブリッツ (N=1,602) 厳密統制検証</div>
+          <div class="kpi-strip" id="t5-strict-kpis"></div>
+        </div>
+
+        <div class="grid-t5-strict">
+          <div class="card">
+            <div class="card-hdr">
+              <span>5モデル 5-Fold 未知テスト精度＆ノイズ耐性 (11p×Nickel, N=1,602)</span>
+              <span class="sub">人員差 0%・ブリッツ差 0%</span>
+            </div>
+            <div class="card-body" style="overflow:auto;">
+              <table class="bench-tbl" id="tbl-strict-models">
+                <thead>
+                  <tr>
+                    <th>厳密統制モデル</th>
+                    <th>V</th>
+                    <th>生座標 ROC</th>
+                    <th>ルール ROC</th>
+                    <th>提案AI ROC</th>
+                    <th>生座標 ノイズ</th>
+                    <th>提案AI ノイズ</th>
+                    <th>生座標 Fisher</th>
+                    <th>提案AI Fisher</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-strict-models"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <span>ノードスロット(y昇順) → 実NFLポジション純度 (%)</span>
+              <span class="sub">QB 100% / 外WR 91-92% / 外CB 96-98%</span>
+            </div>
+            <div class="card-body" style="overflow:auto;">
+              <table class="bench-tbl" id="tbl-strict-slots">
+                <thead>
+                  <tr><th>ノードスロット</th><th>最多実ポジション構成 (上位)</th></tr>
+                </thead>
+                <tbody id="tbody-strict-slots"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 2;">
+            <div class="card-hdr">
+              <span>【妥当性証明】0ヤード不成功パス(N=475)に潜む「隠れ守備崩壊」実プレー (クリックで右の1:1フィールドに即再生！)</span>
+              <span class="sub" id="t5-hb-stats">-</span>
+            </div>
+            <div class="card-body" style="overflow:auto;">
+              <div id="t5-hb-list" class="play-list" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBPANE 5-4: FULL CORRELATION MATRIX & FIGURE GALLERY -->
+      <div id="t5-pane-mat" class="subpane">
+        <div class="btn-row" style="justify-content:space-between;">
+          <div class="btn-row">
+            <button class="btn active" id="t5-mat-def" onclick="setT5MatPersp('defense')">守備24チーム 全相関マトリクス</button>
+            <button class="btn" id="t5-mat-off" onclick="setT5MatPersp('offense')">攻撃32チーム 全相関マトリクス</button>
+            <span style="font-size:11px;color:var(--muted);margin-left:8px;">任意のセルをクリックすると 5-1 散布図へジャンプします（* は単一検定 p&lt;0.05、ホバーで BH 補正 q 値を表示）</span>
+          </div>
+        </div>
+
+        <div class="card" style="max-height:42vh;overflow:auto;">
+          <table class="corr-tbl" id="tbl-t5-corr"></table>
+        </div>
+
+        <div class="card" style="flex:1;min-height:260px;">
+          <div class="card-hdr">
+            <span>生成済みレポート高解像度図表ギャラリー (7種)</span>
+            <div class="btn-row" id="t5-fig-btns"></div>
+          </div>
+          <div class="card-body" style="padding:8px;overflow:auto;display:flex;flex-direction:column;align-items:center;">
+            <div id="t5-fig-caption" style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px;">-</div>
+            <img id="t5-fig-img" class="fig-preview" alt="Report Figure" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== PERMANENT RIGHT DOCK: 1:1 NFL FIELD TRAJECTORY VIEWER ==================== -->
+  <aside class="field-dock">
+    <div class="dock-header">
+      <span>1:1 NFL フィールド軌跡ビューア</span>
+      <span id="lbl-dock-badge" style="font-size:11px;color:var(--accent);">散布図の点をクリック</span>
+    </div>
+
+    <div class="dock-controls">
+      <div class="btn-row">
+        <span style="font-size:11px;color:var(--muted);">表示対象:</span>
+        <button class="btn active" id="vis-all" onclick="setFieldMaskMode('all')">全14体</button>
+        <button class="btn" id="vis-exp" onclick="setFieldMaskMode('exp')">実験連動マスク</button>
+        <button class="btn" id="vis-noball" onclick="setFieldMaskMode('noball')">選手13(球なし)</button>
+        <button class="btn" id="vis-def" onclick="setFieldMaskMode('def')">守+球8</button>
+        <button class="btn" id="vis-off" onclick="setFieldMaskMode('off')">攻+球7</button>
+      </div>
+      <div class="btn-row">
+        <span style="font-size:11px;color:var(--muted);">時間窓:</span>
+        <button class="btn active" id="tmode-arrived" onclick="switchTrajWindow('arrived')">スナップ→パス到達</button>
+        <button class="btn" id="tmode-prethrow" onclick="switchTrajWindow('prethrow')">スナップ→投球瞬間のみ</button>
+      </div>
+    </div>
+
+    <div class="field-canvas-wrap">
+      <canvas id="cv-field" class="cv"></canvas>
+    </div>
+
+    <div class="play-meta-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="lbl-play-teams" style="color:#f8fafc;">プレー未選択</strong>
+        <span id="lbl-play-outcome" style="font-weight:700;">-</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="btn" id="btn-anim" onclick="toggleAnim()">▶ 再生</button>
+        <input type="range" id="sl-frame" min="0" max="63" value="63" style="flex:1;" oninput="onFrameScrub()" />
+        <span id="lbl-frame" style="font-size:11px;width:62px;text-align:right;font-variant-numeric:tabular-nums;">F64/64</span>
+      </div>
+      <div class="play-desc-text" id="lbl-play-desc">左側の散布図の点、またはチーム別プレー一覧をクリックすると、そのプレーの選手・ボール軌跡を1:1等方スケールで再生します。</div>
+    </div>
+  </aside>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+let OVERVIEW = null;
+let EXP_CACHE = {};
+let TEAM_DATA = null;
+let NFL2018 = null;
+
+// Current UI States
+let curTab = "tab1";
+let curT5Sub = "disc";
+let t5Persp = "defense";
+let t5MatPersp = "defense";
+let t5SelectedTeam = "IND";
+let hitPointsT5 = [];
+let hitPointsT5W1 = [];
+let curExpA = "full_14";
+let curExpB = "no_mask_dae_14";
+let hitPointsTab1Sem = [];
+let hitPointsTab1Raw = [];
+let hitPointsLab = [];
+let hitPointsTeams = [];
+
+// Live Lab State
+let labRes = null;
+let labPosSelected = new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13]);
+let labDebounce = null;
+
+// Team Explorer State
+let teamPersp = "defense";
+let selectedTeams = ["NE", "IND", "PHI", "LAC"];
+let activeListTeam = "NE";
+
+// Field Playback State
+let curPlay = null;
+let curPlayDataset = "noblitz";
+let curPlayRowIdx = 0;
+let curTrajWindow = "arrived";
+let fieldMaskMode = "exp";
+let activeExpVisibleNodes = new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13]);
+let curFrame = 63;
+let animTimer = null;
+
+const PALETTE = ["#ef4444", "#38bdf8", "#10b981", "#f59e0b", "#a855f7", "#ec4899"];
+
+// ==================== CANVAS HELPERS ====================
+function setupCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(20, Math.floor(rect.width));
+  const h = Math.max(20, Math.floor(rect.height));
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function showTooltip(ev, html) {
+  const tt = document.getElementById("tooltip");
+  tt.innerHTML = html;
+  tt.style.display = "block";
+  const x = Math.min(window.innerWidth - 300, ev.clientX + 14);
+  const y = Math.min(window.innerHeight - 130, ev.clientY + 14);
+  tt.style.left = x + "px";
+  tt.style.top = y + "px";
+}
+function hideTooltip() {
+  document.getElementById("tooltip").style.display = "none";
+}
+
+// ==================== INITIALIZATION ====================
+async function initApp() {
+  const res = await fetch("/api/overview");
+  OVERVIEW = await res.json();
+
+  // Populate Tab 1 dropdowns
+  const selA = document.getElementById("sel-exp-a");
+  const selB = document.getElementById("sel-exp-b");
+  OVERVIEW.experiments_catalog.forEach(item => {
+    selA.add(new Option(item.title, item.id));
+    selB.add(new Option(item.title, item.id));
+  });
+  selA.value = "full_14";
+  selB.value = "no_mask_dae_14";
+
+  // Populate Tab 2 dataset & chips
+  const labDs = document.getElementById("lab-ds");
+  Object.entries(OVERVIEW.populations).forEach(([k, v]) => {
+    labDs.add(new Option(v.label, k));
+  });
+  labDs.value = "noblitz";
+  populateLabFilters();
+  renderLabNodeChips();
+
+  // Build Tab 4 master table
+  buildMasterTable();
+
+  // Load initial Finding 1 (full_14 vs no_mask_dae_14)
+  await ensureExpLoaded("full_14");
+  await ensureExpLoaded("no_mask_dae_14");
+  updateTab1UI();
+
+  // Load first breakdown play into field viewer automatically
+  const d0 = EXP_CACHE["full_14"];
+  const firstBd = d0.y_breakdown.findIndex(v => v === 1);
+  if (firstBd >= 0) {
+    await loadPlay("noblitz", d0.nb_row_indices[firstBd], "arrived");
+  }
+
+  // Preload Team Explorer data
+  const tres = await fetch("/api/teams");
+  TEAM_DATA = await tres.json();
+  initTeamAxes();
+
+  // Preload 2018 NFL Official Stats & Strict 11p-vs-Nickel data
+  const nres = await fetch("/api/nfl2018");
+  if (nres.ok) {
+    NFL2018 = await nres.json();
+    initTab5();
+  }
+
+  window.addEventListener("resize", () => redrawActiveTab());
+}
+
+async function ensureExpLoaded(expId) {
+  if (!EXP_CACHE[expId]) {
+    const r = await fetch(`/api/experiment/${expId}`);
+    EXP_CACHE[expId] = await r.json();
+  }
+  return EXP_CACHE[expId];
+}
+
+function switchMainTab(tabId, btn) {
+  curTab = tabId;
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+
+  if (tabId === "tab2" && !labRes) {
+    runLiveTulca();
+  } else {
+    requestAnimationFrame(() => redrawActiveTab());
+  }
+}
+
+function redrawActiveTab() {
+  if (curTab === "tab1") drawTab1All();
+  else if (curTab === "tab2" && labRes) drawLabAll();
+  else if (curTab === "tab3" && TEAM_DATA) drawTab3All();
+  else if (curTab === "tab5" && NFL2018) drawTab5Active();
+  drawField();
+}
+
+// ==================== TAB 1: NOVEL FINDINGS & 13 MODELS ====================
+async function loadFindingPreset(num, btn) {
+  document.querySelectorAll(".btn.finding").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+
+  const map = {
+    1: ["no_mask_dae_14", "full_14", "disc"],
+    2: ["prethrow_14", "full_14", "disc"],
+    3: ["players_only_13", "full_14", "disc"],
+    4: ["inside_9", "outside_5", "disc"],
+    5: ["defense_ball_8", "offense_ball_7", "disc"],
+    6: ["completions_14", "full_14", "disc"],
+    7: ["primitive_14", "full_14", "disc"],
+  };
+  const [a, b, mode] = map[num];
+  document.getElementById("sel-exp-a").value = a;
+  document.getElementById("sel-exp-b").value = b;
+  document.getElementById("sel-t1-mode").value = mode;
+  await onSelectExpChange();
+}
+
+async function onSelectExpChange() {
+  curExpA = document.getElementById("sel-exp-a").value;
+  curExpB = document.getElementById("sel-exp-b").value;
+  await Promise.all([ensureExpLoaded(curExpA), ensureExpLoaded(curExpB)]);
+  updateTab1UI();
+}
+
+function updateTab1UI() {
+  const dA = EXP_CACHE[curExpA];
+  if (!dA) return;
+  const rep = dA.report;
+  const cvSem = rep.breakdown_cv5["Semantic AI(32d) + TULCA"];
+  const cvRaw = rep.breakdown_cv5["Raw (x,y,s) + TULCA"];
+
+  document.getElementById("txt-exp-note").textContent = dA.meta.note;
+  document.getElementById("k1-n").textContent = `${rep.num_plays.toLocaleString()} (崩壊 ${rep.num_breakdowns})`;
+  document.getElementById("k1-roc").textContent = cvSem.roc_auc_mean.toFixed(4);
+  document.getElementById("k1-noisy").textContent = cvSem.noisy_shift_roc_auc_mean.toFixed(4);
+  document.getElementById("k1-rawnoisy").textContent = cvRaw.noisy_shift_roc_auc_mean.toFixed(4);
+  document.getElementById("k1-fish").textContent = cvSem.fisher_2d_mean.toFixed(4);
+  document.getElementById("k1-rawfish").textContent = cvRaw.fisher_2d_mean.toFixed(4);
+
+  // Sync field viewer active mask & time window with Model A!
+  activeExpVisibleNodes = new Set(dA.meta.visible_nodes);
+  if (fieldMaskMode === "exp") drawField();
+  const targetWindow = dA.meta.traj_source === "prethrow" ? "prethrow" : "arrived";
+  if (curPlayDataset === "noblitz" && curTrajWindow !== targetWindow) {
+    switchTrajWindow(targetWindow);
+  }
+
+  drawTab1All();
+}
+
+function drawTab1All() {
+  const dA = EXP_CACHE[curExpA];
+  const dB = EXP_CACHE[curExpB];
+  if (!dA || !dB) return;
+
+  const isCont = document.getElementById("sel-t1-mode").value === "cont";
+  const sx = isCont ? dA.pts_sem_cont_x : dA.pts_sem_disc_x;
+  const sy = isCont ? dA.pts_sem_cont_y : dA.pts_sem_disc_y;
+  const semFish = isCont ? dA.report.full_2d_fisher.sem_cont : dA.report.full_2d_fisher.sem_disc;
+  const rawFish = dA.report.full_2d_fisher.raw_disc;
+
+  document.getElementById("lbl-t1-semfish").textContent = `全体2D Fisher = ${semFish.toFixed(4)}`;
+  document.getElementById("lbl-t1-rawfish").textContent = `判別2D Fisher = ${rawFish.toFixed(4)}`;
+
+  hitPointsTab1Sem = draw2DScatter(
+    document.getElementById("cv-t1-sem"),
+    sx, sy, dA.y_breakdown, dA.nb_row_indices,
+    dA.off_teams, dA.def_teams, dA.yards, dA.epa,
+    ["通常守備", "守備崩壊"]
+  );
+  hitPointsTab1Raw = draw2DScatter(
+    document.getElementById("cv-t1-raw"),
+    dA.pts_geom_disc_x, dA.pts_geom_disc_y, dA.y_breakdown, dA.nb_row_indices,
+    dA.off_teams, dA.def_teams, dA.yards, dA.epa,
+    ["通常守備", "守備崩壊"]
+  );
+
+  drawDualCorrelationBars(
+    document.getElementById("cv-t1-corr"),
+    dA.report.top_axis_physical_correlations,
+    dB.report.top_axis_physical_correlations,
+    curExpA, curExpB
+  );
+  drawHeatmapMatrix(document.getElementById("cv-t1-mpos"), dA.M_pos, dA.node_names, ["Comp1", "Comp2", "Comp3"]);
+  drawTimeCurves(document.getElementById("cv-t1-mtime"), dA.M_time);
+  drawFlatVsTulcaChart(document.getElementById("cv-t1-flat"));
+}
+
+// ==================== SHARED PLOTTING ROUTINES ====================
+function draw2DScatter(canvas, xs, ys, targets, rowIndices, offTeams, defTeams, yards, epas, classNames) {
+  const { ctx, w, h } = setupCanvas(canvas);
+  const pad = { l: 38, r: 14, t: 14, b: 28 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+  if (pw <= 10 || ph <= 10 || !xs.length) return [];
+
+  const sortedX = [...xs].sort((a, b) => a - b);
+  const sortedY = [...ys].sort((a, b) => a - b);
+  const qLo = Math.floor(xs.length * 0.005);
+  const qHi = Math.min(xs.length - 1, Math.ceil(xs.length * 0.995));
+  const minX = sortedX[qLo] - 0.35, maxX = sortedX[qHi] + 0.35;
+  const minY = sortedY[qLo] - 0.35, maxY = sortedY[qHi] + 0.35;
+
+  const mapX = v => pad.l + ((v - minX) / (maxX - minX + 1e-9)) * pw;
+  const mapY = v => pad.t + ph - ((v - minY) / (maxY - minY + 1e-9)) * ph;
+
+  // Grid & Zero lines
+  ctx.strokeStyle = "#23324d";
+  ctx.lineWidth = 1;
+  for (let g = -2; g <= 3; g++) {
+    const gx = mapX(g), gy = mapY(g);
+    if (gx >= pad.l && gx <= w - pad.r) {
+      ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, h - pad.b); ctx.stroke();
+    }
+    if (gy >= pad.t && gy <= h - pad.b) {
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+    }
+  }
+
+  const hits = [];
+  let c0x = 0, c0y = 0, n0 = 0, c1x = 0, c1y = 0, n1 = 0;
+
+  // Draw class 0 then class 1 on top
+  for (let pass = 0; pass <= 1; pass++) {
+    for (let i = 0; i < xs.length; i++) {
+      const t = targets[i];
+      if (t !== pass) continue;
+      const px = mapX(xs[i]);
+      const py = mapY(ys[i]);
+      if (t === 0) { c0x += xs[i]; c0y += ys[i]; n0++; }
+      else { c1x += xs[i]; c1y += ys[i]; n1++; }
+
+      if (px < pad.l - 4 || px > w - pad.r + 4 || py < pad.t - 4 || py > h - pad.b + 4) continue;
+      ctx.beginPath();
+      ctx.arc(px, py, t === 1 ? 3.2 : 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = t === 1 ? "rgba(239, 68, 68, 0.78)" : "rgba(59, 130, 246, 0.34)";
+      ctx.fill();
+
+      if (rowIndices[i] === curPlayRowIdx) {
+        ctx.beginPath();
+        ctx.arc(px, py, 7, 0, Math.PI * 2);
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      }
+
+      hits.push({
+        px, py, rowIdx: rowIndices[i], t,
+        off: offTeams ? offTeams[i] : "",
+        def: defTeams ? defTeams[i] : "",
+        yds: yards ? yards[i] : 0,
+        epa: epas ? epas[i] : 0,
+      });
+    }
+  }
+
+  // Centroids
+  if (n0 > 0 && n1 > 0) {
+    const x0 = mapX(c0x / n0), y0 = mapY(c0y / n0);
+    const x1 = mapX(c1x / n1), y1 = mapY(c1y / n1);
+    ctx.strokeStyle = "#f8fafc";
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#1d4ed8";
+    ctx.beginPath(); ctx.arc(x0, y0, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.stroke();
+
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.arc(x1, y1, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.stroke();
+  }
+
+  // Legend
+  ctx.font = "11px sans-serif";
+  ctx.fillStyle = "#60a5fa";
+  ctx.fillText(`● ${classNames[0]} (${n0})`, pad.l + 6, pad.t + 14);
+  ctx.fillStyle = "#f87171";
+  ctx.fillText(`● ${classNames[1]} (${n1})`, pad.l + 6, pad.t + 29);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10.5px sans-serif";
+  ctx.fillText("TULCA Axis 1 →", w - 95, h - 7);
+  return hits;
+}
+
+function bindScatterInteraction(canvas, getHitsFn, getDatasetFn) {
+  canvas.addEventListener("mousemove", ev => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    const hits = getHitsFn();
+    let best = null, bestD = 81;
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const dx = hits[i].px - mx, dy = hits[i].py - my;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bestD) { bestD = d2; best = hits[i]; }
+    }
+    if (best) {
+      canvas.style.cursor = "pointer";
+      showTooltip(ev, `<strong>${best.off} vs ${best.def}</strong> (${best.t === 1 ? '<span style="color:#f87171">Target=1</span>' : 'Class=0'})<br>獲得: <b>${best.yds} yd</b> | EPA: <b>${best.epa}</b><br><span style="color:#38bdf8">クリックで軌跡アニメ再生</span>`);
+    } else {
+      canvas.style.cursor = "default";
+      hideTooltip();
+    }
+  });
+  canvas.addEventListener("mouseleave", hideTooltip);
+  canvas.addEventListener("click", async ev => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    const hits = getHitsFn();
+    let best = null, bestD = 100;
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const dx = hits[i].px - mx, dy = hits[i].py - my;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bestD) { bestD = d2; best = hits[i]; }
+    }
+    if (best) {
+      await loadPlay(getDatasetFn(), best.rowIdx, curTrajWindow);
+      redrawActiveTab();
+    }
+  });
+}
+
+function drawDualCorrelationBars(canvas, corrA, corrB, labelA, labelB) {
+  const { ctx, w, h } = setupCanvas(canvas);
+  const keys = Array.from(new Set([...Object.keys(corrA), ...Object.keys(corrB)]));
+  const shortNames = {
+    pass_lane_occlusion: "パスコース遮蔽度",
+    spatial_pressure: "空間プレッシャー",
+    nearest_opp_cushion: "敵クッション距離",
+    opp_closing_speed: "敵の詰め速度",
+    dist_from_qb: "QB距離(幾何)",
+    dist_from_ball: "球距離(幾何)",
+    vel_toward_ball: "球方向速度",
+    teammate_spacing: "味方間隔(幾何)",
+    flight_lane_occlusion: "飛行ライン遮蔽度",
+    defender_speed: "守備スプリント速",
+    ball_closing_speed: "球への詰め速度",
+    def_help_density: "味方守備ヘルプ密度",
+    nearest_def_spacing: "味方守備距離",
+    depth_from_snap_ball: "スナップ球深度",
+    teammate_density: "味方バンチ密度",
+    spacing_expand_speed: "散開スピード",
+    qb_ball_line_align: "投球ライン整列",
+    radial_vel_from_qb: "QBからの縦速度",
+  };
+
+  const pad = { l: 112, r: 18, t: 24, b: 22 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+  const rowH = ph / Math.max(1, keys.length);
+  const zeroX = pad.l + pw * 0.5;
+
+  ctx.strokeStyle = "#475569";
+  ctx.beginPath(); ctx.moveTo(zeroX, pad.t); ctx.lineTo(zeroX, h - pad.b); ctx.stroke();
+
+  ctx.font = "10.5px sans-serif";
+  ctx.fillStyle = "#f87171"; ctx.fillText(`■ A: ${labelA}`, pad.l, 14);
+  ctx.fillStyle = "#fbbf24"; ctx.fillText(`■ B: ${labelB}`, pad.l + 135, 14);
+
+  keys.forEach((k, i) => {
+    const yTop = pad.t + i * rowH;
+    const va = corrA[k] !== undefined ? corrA[k] : 0;
+    const vb = corrB[k] !== undefined ? corrB[k] : 0;
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "10.5px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(shortNames[k] || k, pad.l - 6, yTop + rowH * 0.58);
+
+    const wA = (va / 1.0) * (pw * 0.46);
+    const wB = (vb / 1.0) * (pw * 0.46);
+
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(wA >= 0 ? zeroX : zeroX + wA, yTop + 2, Math.abs(wA), Math.max(3, rowH * 0.38));
+
+    ctx.fillStyle = "rgba(251, 191, 36, 0.82)";
+    ctx.fillRect(wB >= 0 ? zeroX : zeroX + wB, yTop + 2 + rowH * 0.40, Math.abs(wB), Math.max(3, rowH * 0.38));
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "9.5px sans-serif";
+    ctx.fillText(va.toFixed(2), zeroX + (wA >= 0 ? wA + 3 : wA - 28), yTop + rowH * 0.36);
+  });
+  ctx.textAlign = "left";
+}
+
+function drawHeatmapMatrix(canvas, mat, rowLabels, colLabels) {
+  const { ctx, w, h } = setupCanvas(canvas);
+  if (!mat || !mat.length) return;
+  const R = mat.length, C = mat[0].length;
+  const pad = { l: 74, r: 12, t: 20, b: 14 };
+  const cw = (w - pad.l - pad.r) / C;
+  const ch = (h - pad.t - pad.b) / R;
+
+  let maxAbs = 0.01;
+  mat.forEach(r => r.forEach(v => { if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v); }));
+
+  ctx.font = "10px sans-serif";
+  colLabels.forEach((cl, j) => {
+    ctx.fillStyle = "#94a3b8";
+    ctx.textAlign = "center";
+    ctx.fillText(cl, pad.l + (j + 0.5) * cw, 14);
+  });
+
+  for (let i = 0; i < R; i++) {
+    ctx.fillStyle = "#cbd5e1";
+    ctx.textAlign = "right";
+    ctx.font = "10px sans-serif";
+    ctx.fillText(rowLabels[i] || "", pad.l - 5, pad.t + (i + 0.68) * ch);
+    for (let j = 0; j < C; j++) {
+      const v = mat[i][j];
+      const norm = Math.max(-1, Math.min(1, v / maxAbs));
+      if (norm >= 0) {
+        ctx.fillStyle = `rgba(239, 68, 68, ${0.12 + 0.78 * norm})`;
+      } else {
+        ctx.fillStyle = `rgba(59, 130, 246, ${0.12 + 0.78 * (-norm)})`;
+      }
+      ctx.fillRect(pad.l + j * cw + 1, pad.t + i * ch + 1, Math.max(1, cw - 2), Math.max(1, ch - 2));
+      if (C <= 4 && ch >= 12) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "center";
+        ctx.font = "9.5px sans-serif";
+        ctx.fillText(v.toFixed(2), pad.l + (j + 0.5) * cw, pad.t + (i + 0.68) * ch);
+      }
+    }
+  }
+  ctx.textAlign = "left";
+}
+
+function drawTimeCurves(canvas, M_time) {
+  const { ctx, w, h } = setupCanvas(canvas);
+  if (!M_time || !M_time.length) return;
+  const T = M_time.length, K = M_time[0].length;
+  const pad = { l: 36, r: 14, t: 18, b: 24 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+  let maxA = 0.55;
+  M_time.forEach(r => r.forEach(v => { if (Math.abs(v) > maxA) maxA = Math.abs(v) + 0.05; }));
+  const mapX = i => pad.l + (i / Math.max(1, T - 1)) * pw;
+  const mapY = v => pad.t + ph * 0.5 - (v / maxA) * (ph * 0.45);
+
+  ctx.strokeStyle = "#475569";
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(pad.l, mapY(0)); ctx.lineTo(w - pad.r, mapY(0)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const cols = ["#ef4444", "#38bdf8", "#10b981"];
+  for (let k = 0; k < Math.min(3, K); k++) {
+    ctx.strokeStyle = cols[k];
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    for (let i = 0; i < T; i++) {
+      const x = mapX(i), y = mapY(M_time[i][k]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = cols[k];
+    ctx.font = "10.5px sans-serif";
+    ctx.fillText(`● Comp ${k + 1}`, pad.l + k * 72, 13);
+  }
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10px sans-serif";
+  for (let i = 0; i < T; i += 3) {
+    ctx.fillText(`T${i + 1}`, mapX(i) - 6, h - 7);
+  }
+}
+
+function drawFlatVsTulcaChart(canvas) {
+  const { ctx, w, h } = setupCanvas(canvas);
+  const fl = OVERVIEW.master_summary.flattened_vs_4d_tulca;
+  const items = [
+    ["提案 4階TULCA (3×3×3)", fl.Proposed_4D_TULCA_27d.fisher_2d_mean, fl.Proposed_4D_TULCA_27d.roc_auc_mean, "#ef4444"],
+    ["平坦化 1D PCA(27d)", fl.Flattened_1D_PCA27_LogReg.fisher_2d_mean, fl.Flattened_1D_PCA27_LogReg.roc_auc_mean, "#64748b"],
+    ["平坦化 正則化LDA(7168d)", fl.Flattened_1D_Shrinkage_LDA_7168d.fisher_2d_mean, fl.Flattened_1D_Shrinkage_LDA_7168d.roc_auc_mean, "#475569"],
+  ];
+  const pad = { l: 145, r: 65, t: 24, b: 18 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const rh = ph / items.length;
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10.5px sans-serif";
+  ctx.fillText("未知5-Fold 2D Fisher分離度 (併記: ROC-AUC)", pad.l, 15);
+
+  items.forEach(([lbl, fsh, roc, col], i) => {
+    const y = pad.t + i * rh;
+    ctx.fillStyle = "#cbd5e1";
+    ctx.textAlign = "right";
+    ctx.font = "11px sans-serif";
+    ctx.fillText(lbl, pad.l - 8, y + rh * 0.56);
+
+    const bw = (fsh / 0.17) * pw;
+    ctx.fillStyle = col;
+    ctx.fillRect(pad.l, y + rh * 0.22, bw, rh * 0.52);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "10.5px sans-serif";
+    ctx.fillText(`${fsh.toFixed(4)} (ROC ${roc.toFixed(3)})`, pad.l + bw + 5, y + rh * 0.56);
+  });
+  ctx.textAlign = "left";
+}
+
+// ==================== TAB 2: LIVE TULCA LAB ====================
+function populateLabFilters() {
+  const ds = document.getElementById("lab-ds").value;
+  const pop = OVERVIEW.populations[ds];
+  const selOff = document.getElementById("lab-off-filter");
+  const selDef = document.getElementById("lab-def-filter");
+  selOff.innerHTML = '<option value="ALL">全攻撃Team</option>';
+  selDef.innerHTML = '<option value="ALL">全守備Team</option>';
+  pop.off_teams.forEach(t => selOff.add(new Option(`攻: ${t}`, t)));
+  pop.def_teams.forEach(t => selDef.add(new Option(`守: ${t}`, t)));
+  populateFocusTeamDropdown();
+}
+
+function populateFocusTeamDropdown() {
+  const ds = document.getElementById("lab-ds").value;
+  const pop = OVERVIEW.populations[ds];
+  const tMode = document.getElementById("lab-target").value;
+  const wrap = document.getElementById("wrap-focus-team");
+  const sel = document.getElementById("lab-focus-team");
+  if (tMode === "off_team_vs_rest" || tMode === "def_team_vs_rest") {
+    wrap.style.display = "block";
+    sel.innerHTML = "";
+    const list = tMode === "off_team_vs_rest" ? pop.off_teams : pop.def_teams;
+    list.forEach(t => sel.add(new Option(t, t)));
+    sel.value = tMode === "off_team_vs_rest" ? "LA" : "NE";
+  } else {
+    wrap.style.display = "none";
+  }
+}
+
+function onLabDatasetChange() {
+  populateLabFilters();
+  runLiveTulca();
+}
+
+function onLabTargetChange() {
+  populateFocusTeamDropdown();
+  runLiveTulca();
+}
+
+function renderLabNodeChips() {
+  const names = OVERVIEW.populations["noblitz"].node_names;
+  const box = document.getElementById("lab-node-chips");
+  box.innerHTML = "";
+  names.forEach((nm, idx) => {
+    const sp = document.createElement("span");
+    sp.className = "chip" + (labPosSelected.has(idx) ? " on" : "");
+    sp.textContent = nm;
+    sp.onclick = () => {
+      if (labPosSelected.has(idx) && labPosSelected.size > 2) labPosSelected.delete(idx);
+      else labPosSelected.add(idx);
+      renderLabNodeChips();
+      runLiveTulca();
+    };
+    box.appendChild(sp);
+  });
+}
+
+function setLabNodes(arr) {
+  labPosSelected = new Set(arr);
+  renderLabNodeChips();
+  runLiveTulca();
+}
+
+function setLabTime(ts, te) {
+  document.getElementById("lab-ts").value = ts;
+  document.getElementById("lab-te").value = te;
+  document.getElementById("lv-ts").textContent = "T" + ts;
+  document.getElementById("lv-te").textContent = "T" + te;
+  runLiveTulca();
+}
+
+function onLabTimeSlide() {
+  let ts = parseInt(document.getElementById("lab-ts").value, 10);
+  let te = parseInt(document.getElementById("lab-te").value, 10);
+  if (te <= ts) { te = Math.min(16, ts + 1); document.getElementById("lab-te").value = te; }
+  document.getElementById("lv-ts").textContent = "T" + ts;
+  document.getElementById("lv-te").textContent = "T" + te;
+  clearTimeout(labDebounce);
+  labDebounce = setTimeout(runLiveTulca, 120);
+}
+
+function setLabWeights(tg0, tg1, bg0, bg1, btn) {
+  if (btn) {
+    btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  document.getElementById("lw-tg0").value = tg0;
+  document.getElementById("lw-tg1").value = tg1;
+  document.getElementById("lw-bg0").value = bg0;
+  document.getElementById("lw-bg1").value = bg1;
+  onLabWeightSlide();
+}
+
+function onLabWeightSlide() {
+  ["tg0", "tg1", "bg0", "bg1", "gb"].forEach(k => {
+    document.getElementById("lv-" + k).textContent = parseFloat(document.getElementById("lw-" + k).value).toFixed(2);
+  });
+  clearTimeout(labDebounce);
+  labDebounce = setTimeout(runLiveTulca, 90);
+}
+
+function applyLabQuickPreset(kind) {
+  document.getElementById("lab-ds").value = "noblitz";
+  document.getElementById("lab-off-filter").value = "ALL";
+  document.getElementById("lab-def-filter").value = "ALL";
+  document.getElementById("lab-down").value = "0";
+  document.getElementById("lab-comp-only").value = "0";
+  labPosSelected = new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13]);
+  renderLabNodeChips();
+  document.getElementById("lab-ts").value = 1;
+  document.getElementById("lab-te").value = 16;
+
+  if (kind === "scheme_sem") {
+    document.getElementById("lab-tensor").value = "semantic";
+    document.getElementById("lab-target").value = "scheme_man_vs_zone";
+  } else if (kind === "scheme_raw") {
+    document.getElementById("lab-tensor").value = "raw";
+    document.getElementById("lab-target").value = "scheme_man_vs_zone";
+  } else if (kind === "3rd_sem") {
+    document.getElementById("lab-tensor").value = "semantic";
+    document.getElementById("lab-target").value = "sit_3rd_vs_1st";
+  } else if (kind === "la_off") {
+    document.getElementById("lab-tensor").value = "semantic";
+    document.getElementById("lab-target").value = "off_team_vs_rest";
+    populateFocusTeamDropdown();
+    document.getElementById("lab-focus-team").value = "LA";
+  }
+  populateFocusTeamDropdown();
+  runLiveTulca();
+}
+
+async function runLiveTulca() {
+  const payload = {
+    dataset: document.getElementById("lab-ds").value,
+    tensor_type: document.getElementById("lab-tensor").value,
+    target_mode: document.getElementById("lab-target").value,
+    focus_team: document.getElementById("lab-focus-team").value || "LA",
+    off_team_filter: document.getElementById("lab-off-filter").value,
+    def_team_filter: document.getElementById("lab-def-filter").value,
+    down_filter: parseInt(document.getElementById("lab-down").value, 10),
+    completions_only: document.getElementById("lab-comp-only").value === "1",
+    pos_indices: Array.from(labPosSelected),
+    time_start: parseInt(document.getElementById("lab-ts").value, 10),
+    time_end: parseInt(document.getElementById("lab-te").value, 10),
+    w_tg_0: parseFloat(document.getElementById("lw-tg0").value),
+    w_tg_1: parseFloat(document.getElementById("lw-tg1").value),
+    w_bg_0: parseFloat(document.getElementById("lw-bg0").value),
+    w_bg_1: parseFloat(document.getElementById("lw-bg1").value),
+    w_bw: 1.0,
+    gamma_b_frac: parseFloat(document.getElementById("lw-gb").value),
+    proj_method: document.getElementById("lab-proj").value,
+  };
+
+  const r = await fetch("/api/live_tulca", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!r.ok) {
+    const err = await r.json();
+    alert(err.detail || "TULCA計算エラー");
+    return;
+  }
+  labRes = await r.json();
+  activeExpVisibleNodes = new Set(payload.pos_indices);
+
+  document.getElementById("k2-shape").textContent = labRes.subtensor_shape.join(" × ");
+  document.getElementById("k2-counts").textContent = `${labRes.num_class0} vs ${labRes.num_class1}`;
+  document.getElementById("k2-fish").textContent = labRes.metrics.fisher_2d.toFixed(4);
+  document.getElementById("k2-roc").textContent = labRes.metrics.roc_auc.toFixed(4);
+  document.getElementById("k2-ms").textContent = `${labRes.elapsed_ms} ms`;
+  document.getElementById("lbl-lab-sub").textContent = `${labRes.class_names[0]} vs ${labRes.class_names[1]}`;
+
+  drawLabAll();
+}
+
+function drawLabAll() {
+  if (!labRes) return;
+  const sc = labRes.scatter;
+  hitPointsLab = draw2DScatter(
+    document.getElementById("cv-lab-scatter"),
+    sc.x, sc.y, sc.target, sc.play_row_idx,
+    sc.off_team, sc.def_team, sc.yards, sc.epa,
+    labRes.class_names
+  );
+
+  const corrObj = {};
+  labRes.factors.tactical_correlations.forEach(item => { corrObj[item.name] = item.r; });
+  drawSingleCorrBars(document.getElementById("cv-lab-corr"), corrObj);
+
+  drawHeatmapMatrix(
+    document.getElementById("cv-lab-heat"),
+    labRes.factors.st_diff_heatmap,
+    labRes.factors.pos_labels,
+    labRes.factors.time_labels
+  );
+  drawTimeCurves(document.getElementById("cv-lab-time"), labRes.factors.M_time);
+}
+
+function drawSingleCorrBars(canvas, corrObj) {
+  const { ctx, w, h } = setupCanvas(canvas);
+  const keys = Object.keys(corrObj);
+  const names = {
+    spatial_pressure: "空間プレッシャー",
+    nearest_opp_cushion: "最近傍敵クッション",
+    opp_closing_speed: "敵の詰め速度",
+    pass_lane_occlusion: "パスコース遮蔽度",
+    dist_from_qb: "QBからの距離(幾何)",
+    dist_from_ball: "球からの距離(幾何)",
+    vel_toward_ball: "球方向への速度",
+    teammate_spacing: "味方間隔(幾何)",
+  };
+  const pad = { l: 118, r: 28, t: 16, b: 18 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const rh = ph / Math.max(1, keys.length);
+  const zx = pad.l + pw * 0.5;
+
+  ctx.strokeStyle = "#475569";
+  ctx.beginPath(); ctx.moveTo(zx, pad.t); ctx.lineTo(zx, h - pad.b); ctx.stroke();
+
+  keys.forEach((k, i) => {
+    const v = corrObj[k];
+    const y = pad.t + i * rh;
+    ctx.fillStyle = "#cbd5e1";
+    ctx.textAlign = "right";
+    ctx.font = "11px sans-serif";
+    ctx.fillText(names[k] || k, pad.l - 6, y + rh * 0.62);
+
+    const bw = v * (pw * 0.45);
+    ctx.fillStyle = v >= 0 ? "#ef4444" : "#38bdf8";
+    ctx.fillRect(bw >= 0 ? zx : zx + bw, y + rh * 0.18, Math.abs(bw), rh * 0.60);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.textAlign = "left";
+    ctx.font = "10.5px sans-serif";
+    ctx.fillText(v.toFixed(3), zx + (bw >= 0 ? bw + 4 : bw - 36), y + rh * 0.62);
+  });
+  ctx.textAlign = "left";
+}
+
+// ==================== TAB 3: NFL TEAM EXPLORER ====================
+const TEAM_METRICS = [
+  ["sem_tulca_x", "提案AI 判別TULCA 第1軸"],
+  ["sem_contrastive_x", "提案AI 対照TULCA 第1軸"],
+  ["rec_cush_early_yd", "初期敵クッション距離 [yd] (T1-4)"],
+  ["rec_cush_late_yd", "終盤敵クッション距離 [yd] (T12-16)"],
+  ["rec_press_early", "初期空間プレッシャー (T1-5)"],
+  ["rec_press_drop", "中盤→終盤プレッシャー落差"],
+  ["rec_occlusion", "パスコース遮蔽度 (T7-15)"],
+  ["off_spacing_early_yd", "攻撃初期味方レシーバー間隔 [yd]"],
+  ["pers11_rate", "攻撃 11パーソネル率"],
+  ["dime_rate", "守備 Dime(6+DB) パッケージ率"],
+  ["blitz_rate", "ブリッツ率 (5人以上ラッシュ)"],
+  ["ttt_sec", "スナップ〜到達時間 [秒]"],
+  ["air_yards", "パス到達深度 Air Yards [yd]"],
+  ["breakdown_rate", "守備崩壊率 (結果)"],
+  ["mean_epa", "平均 EPA (結果)"],
+];
+
+function initTeamAxes() {
+  const sx = document.getElementById("sel-tm-x");
+  const sy = document.getElementById("sel-tm-y");
+  sx.innerHTML = ""; sy.innerHTML = "";
+  TEAM_METRICS.forEach(([k, lbl]) => {
+    sx.add(new Option(lbl, k));
+    sy.add(new Option(lbl, k));
+  });
+  sx.value = "rec_cush_early_yd";
+  sy.value = "rec_occlusion";
+  renderTeamPlayList();
+}
+
+function setTeamPerspective(p) {
+  teamPersp = p;
+  document.getElementById("btn-tm-def").classList.toggle("active", p === "defense");
+  document.getElementById("btn-tm-off").classList.toggle("active", p === "offense");
+  if (p === "defense") {
+    selectedTeams = ["NE", "DEN", "IND", "PHI", "LAC"];
+    activeListTeam = "NE";
+    document.getElementById("sel-tm-x").value = "rec_cush_early_yd";
+    document.getElementById("sel-tm-y").value = "rec_occlusion";
+    document.getElementById("sel-tm-curve").value = "pressure";
+  } else {
+    selectedTeams = ["LA", "TEN", "GB", "DAL", "KC"];
+    activeListTeam = "LA";
+    document.getElementById("sel-tm-x").value = "off_spacing_early_yd";
+    document.getElementById("sel-tm-y").value = "rec_press_drop";
+    document.getElementById("sel-tm-curve").value = "spacing_yd";
+  }
+  renderTeamPlayList();
+  drawTab3All();
+}
+
+function drawTab3All() {
+  if (!TEAM_DATA) return;
+  const rows = teamPersp === "defense" ? TEAM_DATA.defense_profiles : TEAM_DATA.offense_profiles;
+  const xk = document.getElementById("sel-tm-x").value;
+  const yk = document.getElementById("sel-tm-y").value;
+
+  // 3A: Team scatter
+  const cv = document.getElementById("cv-tm-scatter");
+  const { ctx, w, h } = setupCanvas(cv);
+  const pad = { l: 46, r: 22, t: 18, b: 30 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+  const xs = rows.map(r => r[xk]), ys = rows.map(r => r[yk]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const spanX = (maxX - minX) || 1, spanY = (maxY - minY) || 1;
+  const mapX = v => pad.l + ((v - (minX - spanX * 0.08)) / (spanX * 1.18)) * pw;
+  const mapY = v => pad.t + ph - ((v - (minY - spanY * 0.08)) / (spanY * 1.18)) * ph;
+
+  const archColors = {
+    "Press-Man / Heavy Blitz": "#ef4444",
+    "Deep Soft-Zone / Dime Shell": "#38bdf8",
+    "Balanced Match-Zone / Cover-3": "#10b981",
+    "Bunch / Condensed Separation": "#ef4444",
+    "Extended-Drop Deep Vertical": "#38bdf8",
+    "Spread 11-Pers Contest Window": "#f59e0b",
+    "Quick-Rhythm Open Cushion": "#10b981",
+  };
+
+  hitPointsTeams = [];
+  rows.forEach(r => {
+    const px = mapX(r[xk]), py = mapY(r[yk]);
+    const isSel = selectedTeams.includes(r.team);
+    ctx.beginPath();
+    ctx.arc(px, py, isSel ? 7.5 : 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = archColors[r.tactical_archetype] || "#94a3b8";
+    ctx.fill();
+    if (isSel) {
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+    ctx.fillStyle = isSel ? "#fef08a" : "#e2e8f0";
+    ctx.font = (isSel ? "bold 11px" : "10px") + " sans-serif";
+    ctx.fillText(r.team, px + 7, py + 3);
+    hitPointsTeams.push({ px, py, row: r });
+  });
+
+  // 3B: Selected team T1..T16 curves
+  drawSelectedTeamCurves();
+  // 3C: Outcome vs Process ANOVA bar chart
+  drawTeamAnovaBars();
+}
+
+function drawSelectedTeamCurves() {
+  const cv = document.getElementById("cv-tm-curves");
+  const { ctx, w, h } = setupCanvas(cv);
+  const cKey = document.getElementById("sel-tm-curve").value;
+  const curvesDict = teamPersp === "defense" ? TEAM_DATA.defense_curves : TEAM_DATA.offense_curves;
+  document.getElementById("lbl-tm-selected").textContent = "比較中: " + selectedTeams.join(", ");
+
+  const pad = { l: 42, r: 16, t: 24, b: 26 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+  let vals = [];
+  selectedTeams.forEach(t => { if (curvesDict[t]) vals.push(...curvesDict[t][cKey]); });
+  if (!vals.length) return;
+  const minV = Math.min(...vals) * 0.96, maxV = Math.max(...vals) * 1.04;
+  const mapX = i => pad.l + (i / 15) * pw;
+  const mapY = v => pad.t + ph - ((v - minV) / (maxV - minV + 1e-6)) * ph;
+
+  selectedTeams.forEach((tm, idx) => {
+    const cObj = curvesDict[tm];
+    if (!cObj) return;
+    const arr = cObj[cKey];
+    const col = PALETTE[idx % PALETTE.length];
+    ctx.strokeStyle = col;
+    ctx.lineWidth = tm === activeListTeam ? 3.0 : 2.0;
+    ctx.beginPath();
+    arr.forEach((v, i) => {
+      const x = mapX(i), y = mapY(v);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    ctx.fillStyle = col;
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(`● ${tm}`, pad.l + idx * 54, 15);
+  });
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10px sans-serif";
+  for (let i = 0; i < 16; i += 3) ctx.fillText(`T${i + 1}`, mapX(i) - 6, h - 8);
+  ctx.fillText(minV.toFixed(2), 4, h - pad.b);
+  ctx.fillText(maxV.toFixed(2), 4, pad.t + 8);
+}
+
+function drawTeamAnovaBars() {
+  const cv = document.getElementById("cv-tm-anova");
+  const { ctx, w, h } = setupCanvas(cv);
+  const src = TEAM_DATA.anova_developing;
+  const list = teamPersp === "defense"
+    ? [...src.defense_anova_top12.slice(0, 7), { label: "Raw (x,y,s) + TULCA-1", metric: "geom", eta2: 0.0118, p_anova: 0.017 }, ...src.defense_outcomes_anova.slice(0, 3)]
+    : [...src.offense_anova_top12.slice(0, 7), ...src.offense_outcomes_anova.slice(0, 3)];
+
+  const pad = { l: 215, r: 75, t: 12, b: 14 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const rh = ph / list.length;
+  const maxE = Math.max(...list.map(d => d.eta2 * 100));
+
+  list.forEach((d, i) => {
+    const y = pad.t + i * rh;
+    const pct = d.eta2 * 100;
+    const isNs = d.p_anova >= 0.05;
+    const isSem = d.metric.includes("sem_");
+
+    ctx.fillStyle = isNs ? "#94a3b8" : "#e2e8f0";
+    ctx.textAlign = "right";
+    ctx.font = "10.5px sans-serif";
+    ctx.fillText(d.label, pad.l - 8, y + rh * 0.68);
+
+    const bw = (pct / (maxE || 1)) * pw;
+    ctx.fillStyle = isNs ? "#475569" : (isSem ? "#ef4444" : "#0284c7");
+    ctx.fillRect(pad.l, y + rh * 0.18, Math.max(2, bw), rh * 0.62);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = isNs ? "#94a3b8" : "#f8fafc";
+    ctx.fillText(`${pct.toFixed(1)}% (${isNs ? "n.s." : "***"})`, pad.l + bw + 6, y + rh * 0.68);
+  });
+  ctx.textAlign = "left";
+}
+
+function renderTeamPlayList() {
+  if (!TEAM_DATA) return;
+  const curvesDict = teamPersp === "defense" ? TEAM_DATA.defense_curves : TEAM_DATA.offense_curves;
+  const info = curvesDict[activeListTeam];
+  document.getElementById("lbl-tm-playhdr").textContent = `${activeListTeam} (${teamPersp === "defense" ? "守備" : "攻撃"}) プレー一覧`;
+  const box = document.getElementById("tm-play-list");
+  box.innerHTML = "";
+  if (!info) return;
+  info.sample_plays.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "play-item" + (p.is_bd ? " bd" : "");
+    const opp = teamPersp === "defense" ? `vs ${p.off_team}攻` : `vs ${p.def_team}守`;
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>${opp}</strong><span style="color:${p.is_bd ? '#f87171' : '#93c5fd'}">${p.yards}yd (EPA ${p.epa})</span></div><div style="color:#94a3b8;margin-top:2px;">${p.desc}</div>`;
+    div.onclick = () => loadPlay("developing_all", p.row_idx, "arrived");
+    box.appendChild(div);
+  });
+}
+
+// ==================== TAB 4: MASTER BENCHMARK TABLE ====================
+function buildMasterTable() {
+  const tbody = document.getElementById("tbody-master");
+  tbody.innerHTML = "";
+  const reps = OVERVIEW.master_summary.experiments_reports;
+
+  OVERVIEW.experiments_catalog.forEach(item => {
+    const r = reps[item.id];
+    const raw = r.breakdown_cv5["Raw (x,y,s) + TULCA"];
+    const sem = r.breakdown_cv5["Semantic AI(32d) + TULCA"];
+    const c = r.top_axis_physical_correlations;
+    const occ = c.pass_lane_occlusion ?? c.flight_lane_occlusion ?? c.qb_ball_line_align ?? 0;
+    const prs = c.spatial_pressure ?? c.def_help_density ?? c.teammate_density ?? 0;
+    const csh = c.nearest_opp_cushion ?? c.nearest_def_spacing ?? c.teammate_spacing ?? 0;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td style="color:#94a3b8">${item.group}</td>
+      <td><strong>${item.title}</strong></td>
+      <td>${r.num_nodes}</td>
+      <td>${raw.roc_auc_mean.toFixed(4)}</td>
+      <td class="${sem.roc_auc_mean >= raw.roc_auc_mean ? 'best-cell' : ''}">${sem.roc_auc_mean.toFixed(4)}</td>
+      <td>${raw.noisy_shift_roc_auc_mean.toFixed(4)}</td>
+      <td class="best-cell">${sem.noisy_shift_roc_auc_mean.toFixed(4)}</td>
+      <td>${raw.fisher_2d_mean.toFixed(4)}</td>
+      <td class="best-cell">${sem.fisher_2d_mean.toFixed(4)}</td>
+      <td>${occ.toFixed(3)}</td>
+      <td>${prs.toFixed(3)}</td>
+      <td>${csh.toFixed(3)}</td>
+    `;
+    tr.onclick = async () => {
+      document.getElementById("sel-exp-a").value = item.id;
+      switchMainTab("tab1", document.querySelectorAll(".nav-tab")[0]);
+      await onSelectExpChange();
+    };
+    tbody.appendChild(tr);
+  });
+}
+
+// ==================== RIGHT DOCK: 1:1 NFL FIELD TRAJECTORY VIEWER ====================
+async function loadPlay(dataset, rowIdx, trajMode) {
+  curPlayDataset = dataset;
+  curPlayRowIdx = rowIdx;
+  const r = await fetch(`/api/play/${dataset}/${rowIdx}?traj_mode=${trajMode}`);
+  if (!r.ok) return;
+  curPlay = await r.json();
+  curTrajWindow = curPlay.traj_mode;
+
+  document.getElementById("tmode-arrived").classList.toggle("active", curTrajWindow === "arrived");
+  document.getElementById("tmode-prethrow").classList.toggle("active", curTrajWindow === "prethrow");
+
+  document.getElementById("lbl-dock-badge").textContent = `${curPlay.traj_mode === 'prethrow' ? '投球前2.7s系' : '到達まで'} (${curPlay.duration_sec}s)`;
+  document.getElementById("lbl-play-teams").textContent = `${curPlay.offTeam} 攻撃 vs ${curPlay.defTeam} 守備 (${curPlay.down}th & ${curPlay.yardsToGo})`;
+  const outEl = document.getElementById("lbl-play-outcome");
+  outEl.textContent = `${curPlay.passResult} | ${curPlay.yards} yd | EPA ${curPlay.epa}`;
+  outEl.style.color = curPlay.isBreakdown ? "#f87171" : "#60a5fa";
+  document.getElementById("lbl-play-desc").textContent = curPlay.description;
+
+  curFrame = 63;
+  document.getElementById("sl-frame").value = 63;
+  updateFrameLabel();
+  drawField();
+}
+
+function setFieldMaskMode(mode) {
+  fieldMaskMode = mode;
+  ["all", "exp", "noball", "def", "off"].forEach(m => {
+    document.getElementById("vis-" + m).classList.toggle("active", m === mode);
+  });
+  drawField();
+}
+
+async function switchTrajWindow(wMode) {
+  curTrajWindow = wMode;
+  if (curPlay) {
+    await loadPlay(curPlayDataset, curPlayRowIdx, wMode);
+  }
+}
+
+function getVisibleNodeSet() {
+  if (fieldMaskMode === "all") return new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13]);
+  if (fieldMaskMode === "noball") return new Set([1,2,3,4,5,6,7,8,9,10,11,12,13]);
+  if (fieldMaskMode === "def") return new Set([0,7,8,9,10,11,12,13]);
+  if (fieldMaskMode === "off") return new Set([0,1,2,3,4,5,6]);
+  return activeExpVisibleNodes;
+}
+
+function onFrameScrub() {
+  curFrame = parseInt(document.getElementById("sl-frame").value, 10);
+  updateFrameLabel();
+  drawField();
+}
+
+function updateFrameLabel() {
+  const phase = Math.min(16, Math.floor(curFrame / 4) + 1);
+  document.getElementById("lbl-frame").textContent = `T${phase} (${curFrame + 1}/64)`;
+}
+
+function toggleAnim() {
+  const btn = document.getElementById("btn-anim");
+  if (animTimer) {
+    clearInterval(animTimer);
+    animTimer = null;
+    btn.textContent = "▶ 再生";
+  } else {
+    if (curFrame >= 63) curFrame = 0;
+    btn.textContent = "⏸ 停止";
+    animTimer = setInterval(() => {
+      curFrame++;
+      if (curFrame >= 64) {
+        curFrame = 63;
+        clearInterval(animTimer);
+        animTimer = null;
+        btn.textContent = "▶ 再生";
+      }
+      document.getElementById("sl-frame").value = curFrame;
+      updateFrameLabel();
+      drawField();
+    }, 50);
+  }
+}
+
+function drawField() {
+  const cv = document.getElementById("cv-field");
+  const { ctx, w, h } = setupCanvas(cv);
+  ctx.fillStyle = "#0a2e1d";
+  ctx.fillRect(0, 0, w, h);
+
+  if (!curPlay) return;
+  const vis = getVisibleNodeSet();
+  const X = curPlay.x, Y = curPlay.y;
+
+  // Compute 1:1 isotropic bounding box in yards
+  let minX = -9, maxX = 24;
+  for (let t = 0; t < 64; t++) {
+    for (let v = 0; v < 14; v++) {
+      if (!vis.has(v)) continue;
+      if (X[t][v] - 3 < minX) minX = X[t][v] - 3;
+      if (X[t][v] + 4 > maxX) maxX = X[t][v] + 4;
+    }
+  }
+  const minY = curPlay.sideline_bottom_y - 2.0;
+  const maxY = curPlay.sideline_top_y + 2.0;
+
+  const spanX = maxX - minX, spanY = maxY - minY;
+  const scale = Math.min((w - 24) / spanX, (h - 24) / spanY);
+  const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5;
+  const toPX = x => w * 0.5 + (x - cx) * scale;
+  const toPY = y => h * 0.5 - (y - cy) * scale; // +y = Offense Left (top of screen)
+
+  // Sidelines & 5-yard vertical lines
+  const syTop = toPY(curPlay.sideline_top_y);
+  const syBot = toPY(curPlay.sideline_bottom_y);
+  ctx.fillStyle = "#0d3b26";
+  ctx.fillRect(0, syTop, w, syBot - syTop);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.14)";
+  ctx.lineWidth = 1;
+  for (let yv = Math.ceil(minX / 5) * 5; yv <= maxX; yv += 5) {
+    const px = toPX(yv);
+    ctx.beginPath(); ctx.moveTo(px, syTop); ctx.lineTo(px, syBot); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.font = "9px sans-serif";
+    ctx.fillText((yv >= 0 ? "+" : "") + yv + "yd", px + 2, syBot - 4);
+  }
+
+  // Sideline borders & LOS (x=0)
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, syTop); ctx.lineTo(w, syTop); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, syBot); ctx.lineTo(w, syBot); ctx.stroke();
+
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(toPX(0), syTop); ctx.lineTo(toPX(0), syBot); ctx.stroke();
+
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  ctx.font = "10px sans-serif";
+  ctx.fillText("↑ オフェンス左 (+y)", 8, syTop + 13);
+  ctx.fillText("↓ オフェンス右 (-y) | 攻撃方向 → (+x)", 8, syBot - 6);
+
+  const f = Math.min(63, Math.max(0, curFrame));
+
+  // Trajectories up to current frame f
+  for (let v = 13; v >= 0; v--) {
+    if (!vis.has(v)) continue;
+    const isBall = v === 0;
+    const isOff = v >= 1 && v <= 6;
+    ctx.strokeStyle = isBall ? "#fbbf24" : (isOff ? "rgba(248, 113, 113, 0.65)" : "rgba(56, 189, 248, 0.65)");
+    ctx.lineWidth = isBall ? 2.2 : 1.5;
+    if (isBall) ctx.setLineDash([3, 2]); else ctx.setLineDash([]);
+    ctx.beginPath();
+    for (let t = 0; t <= f; t++) {
+      const px = toPX(X[t][v]), py = toPY(Y[t][v]);
+      if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Entity markers at frame f
+  for (let v = 13; v >= 0; v--) {
+    if (!vis.has(v)) continue;
+    const px = toPX(X[f][v]), py = toPY(Y[f][v]);
+    if (v === 0) {
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath(); ctx.ellipse(px, py, 5.5, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.stroke();
+    } else {
+      const isOff = v <= 6;
+      ctx.fillStyle = v === 1 ? "#dc2626" : (isOff ? "#ef4444" : "#0284c7");
+      ctx.beginPath(); ctx.arc(px, py, 6.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.3; ctx.stroke();
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 8.5px sans-serif";
+      ctx.textAlign = "center";
+      const lbl = v === 1 ? "QB" : (isOff ? `O${v - 1}` : `D${v - 6}`);
+      ctx.fillText(lbl, px, py + 3);
+    }
+  }
+  ctx.textAlign = "left";
+
+  // Show pass_forward indicator when viewing arrived trajectory
+  if (curPlay.traj_mode === "arrived" && curPlay.throw_frame_idx < 63) {
+    const tf = curPlay.throw_frame_idx;
+    ctx.fillStyle = f >= tf ? "#fbbf24" : "#94a3b8";
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.fillText(f >= tf ? `★ 投球後・ボール飛行局面 (投球=F${tf + 1})` : `投球前ルート展開中 (投球=F${tf + 1})`, w - 205, syTop + 13);
+  } else if (curPlay.traj_mode === "prethrow") {
+    ctx.fillStyle = "#34d399";
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.fillText("★ 投球瞬間(pass_forward)までの軌跡のみ表示中", w - 245, syTop + 13);
+  }
+}
+
+// Bind interactive canvases
+window.addEventListener("DOMContentLoaded", () => {
+  bindScatterInteraction(document.getElementById("cv-t1-sem"), () => hitPointsTab1Sem, () => "noblitz");
+  bindScatterInteraction(document.getElementById("cv-t1-raw"), () => hitPointsTab1Raw, () => "noblitz");
+  bindScatterInteraction(document.getElementById("cv-lab-scatter"), () => hitPointsLab, () => document.getElementById("lab-ds").value);
+
+  const cvTm = document.getElementById("cv-tm-scatter");
+  cvTm.addEventListener("mousemove", ev => {
+    const rect = cvTm.getBoundingClientRect();
+    const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    let best = null, bd = 120;
+    hitPointsTeams.forEach(h => {
+      const d2 = (h.px - mx) ** 2 + (h.py - my) ** 2;
+      if (d2 < bd) { bd = d2; best = h.row; }
+    });
+    if (best) {
+      cvTm.style.cursor = "pointer";
+      showTooltip(ev, `<strong>${best.team}</strong> (${best.tactical_archetype})<br>プレー数: ${best.n_plays} | 崩壊率: ${(best.breakdown_rate * 100).toFixed(1)}% | EPA: ${best.mean_epa.toFixed(2)}<br><span style="color:#38bdf8">クリックで波形比較トグル＆プレー一覧表示</span>`);
+    } else {
+      cvTm.style.cursor = "default";
+      hideTooltip();
+    }
+  });
+  cvTm.addEventListener("mouseleave", hideTooltip);
+  cvTm.addEventListener("click", ev => {
+    const rect = cvTm.getBoundingClientRect();
+    const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    let best = null, bd = 140;
+    hitPointsTeams.forEach(h => {
+      const d2 = (h.px - mx) ** 2 + (h.py - my) ** 2;
+      if (d2 < bd) { bd = d2; best = h.row; }
+    });
+    if (best) {
+      activeListTeam = best.team;
+      if (selectedTeams.includes(best.team)) {
+        if (selectedTeams.length > 1) selectedTeams = selectedTeams.filter(t => t !== best.team);
+      } else {
+        selectedTeams.push(best.team);
+        if (selectedTeams.length > 6) selectedTeams.shift();
+      }
+      renderTeamPlayList();
+      drawTab3All();
+    }
+  });
+
+  // Bind Tab 5 interactive canvases
+  const cvT5 = document.getElementById("cv-t5-scatter");
+  cvT5.addEventListener("mousemove", ev => {
+    const rect = cvT5.getBoundingClientRect();
+    const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    let best = null, bd = 144;
+    hitPointsT5.forEach(h => {
+      const d2 = (h.px - mx) ** 2 + (h.py - my) ** 2;
+      if (d2 < bd) { bd = d2; best = h; }
+    });
+    if (best) {
+      cvT5.style.cursor = "pointer";
+      const r = best.row;
+      const po = r.playoff_team ? "PO進出" : "PO敗退";
+      showTooltip(ev, `<strong>${r.team}</strong> (${po}, 2018: ${r.wins_2018}勝)<br>X = ${Number(best.xv).toFixed(3)} | Y = ${Number(best.yv).toFixed(3)}<br>標本数: ${r.n}プレー<br><span style="color:#38bdf8">クリックでこのチームのプレー一覧を表示</span>`);
+    } else {
+      cvT5.style.cursor = "default";
+      hideTooltip();
+    }
+  });
+  cvT5.addEventListener("mouseleave", hideTooltip);
+  cvT5.addEventListener("click", ev => {
+    const rect = cvT5.getBoundingClientRect();
+    const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    let best = null, bd = 169;
+    hitPointsT5.forEach(h => {
+      const d2 = (h.px - mx) ** 2 + (h.py - my) ** 2;
+      if (d2 < bd) { bd = d2; best = h.row; }
+    });
+    if (best) {
+      t5SelectedTeam = best.team;
+      renderT5PlayList();
+      drawTab5Disc();
+    }
+  });
+
+  const cvT5W1 = document.getElementById("cv-t5-w1-scatter");
+  cvT5W1.addEventListener("mousemove", ev => {
+    const rect = cvT5W1.getBoundingClientRect();
+    const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    let best = null, bd = 144;
+    hitPointsT5W1.forEach(h => {
+      const d2 = (h.px - mx) ** 2 + (h.py - my) ** 2;
+      if (d2 < bd) { bd = d2; best = h; }
+    });
+    if (best) {
+      const r = best.row;
+      showTooltip(ev, `<strong>${r.team}</strong> (前半W1-8: ${r.wins_w1_8}勝 → 後半W9-17: <strong>${r.wins_w9_17}勝</strong>)<br>X = ${Number(best.xv).toFixed(3)} | W1-8プレー数: ${r.n_w1}`);
+    } else {
+      hideTooltip();
+    }
+  });
+  cvT5W1.addEventListener("mouseleave", hideTooltip);
+
+  initApp();
+});
+
+// ==================== TAB 5: 2018 NFL OFFICIAL STATS & STRICT 11P-VS-NICKEL ====================
+function initTab5() {
+  if (!NFL2018) return;
+  const prow = document.getElementById("t5-preset-row");
+  prow.innerHTML = "";
+  NFL2018.discoveries.forEach((d, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "btn finding" + (idx === 0 ? " active" : "");
+    btn.textContent = `${idx + 1}. ${d.title}`;
+    btn.onclick = () => applyT5Discovery(d.id, btn);
+    prow.appendChild(btn);
+  });
+
+  document.getElementById("t5-caveats").innerHTML = NFL2018.caveats.map(c => `• ${c}`).join("<br>");
+
+  populateT5Selectors("defense");
+  applyT5Discovery(NFL2018.discoveries[0].id, prow.children[0]);
+
+  renderT5Strict();
+  renderT5CorrMatrix();
+
+  const frow = document.getElementById("t5-fig-btns");
+  frow.innerHTML = "";
+  NFL2018.figures.forEach((fg, idx) => {
+    const b = document.createElement("button");
+    b.className = "btn" + (idx === 0 ? " active" : "");
+    b.textContent = fg.title;
+    b.onclick = () => selectT5Figure(fg.key, b);
+    frow.appendChild(b);
+  });
+  if (NFL2018.figures.length > 0) {
+    selectT5Figure(NFL2018.figures[0].key, frow.children[0]);
+  }
+}
+
+function switchTab5Sub(sub, btn) {
+  curT5Sub = sub;
+  document.querySelectorAll("[id^='t5-subbtn-']").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll("#tab5 .subpane").forEach(p => p.classList.remove("active"));
+  document.getElementById("t5-pane-" + sub).classList.add("active");
+  requestAnimationFrame(() => drawTab5Active());
+}
+
+function drawTab5Active() {
+  if (!NFL2018) return;
+  if (curT5Sub === "disc") drawTab5Disc();
+  else if (curT5Sub === "w1") drawTab5W1();
+}
+
+function populateT5Selectors(persp) {
+  t5Persp = persp;
+  document.getElementById("t5-p-def").classList.toggle("active", persp === "defense");
+  document.getElementById("t5-p-off").classList.toggle("active", persp === "offense");
+  const blk = NFL2018[persp];
+  const sx = document.getElementById("t5-sel-x");
+  const sy = document.getElementById("t5-sel-y");
+  sx.innerHTML = "";
+  sy.innerHTML = "";
+  blk.metrics.forEach(([k, lbl]) => sx.add(new Option(lbl, k)));
+  blk.stats.forEach(([k, lbl]) => sy.add(new Option(lbl, k)));
+}
+
+function setT5Persp(persp) {
+  populateT5Selectors(persp);
+  t5SelectedTeam = persp === "defense" ? "IND" : "HOU";
+  renderT5PlayList();
+  drawTab5Disc();
+}
+
+function applyT5Discovery(discId, btn) {
+  document.querySelectorAll("#t5-preset-row .btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const d = NFL2018.discoveries.find(x => x.id === discId);
+  if (!d) return;
+  populateT5Selectors(d.persp);
+  document.getElementById("t5-sel-x").value = d.x;
+  document.getElementById("t5-sel-y").value = d.y;
+  t5SelectedTeam = d.persp === "defense" ? "CHI" : "HOU";
+  renderT5PlayList();
+  drawTab5Disc();
+}
+
+function drawTab5Disc() {
+  if (!NFL2018) return;
+  const blk = NFL2018[t5Persp];
+  const xk = document.getElementById("t5-sel-x").value;
+  const yk = document.getElementById("t5-sel-y").value;
+  const xLabel = blk.metrics.find(m => m[0] === xk)?.[1] || xk;
+  const yLabel = blk.stats.find(s => s[0] === yk)?.[1] || yk;
+
+  const cell = blk.matrix.cells[xk]?.[yk] || {};
+  const matchedDisc = NFL2018.discoveries.find(d => d.persp === t5Persp && d.x === xk && d.y === yk);
+
+  document.getElementById("t5-disc-note").innerHTML = matchedDisc
+    ? `<strong>${matchedDisc.title}</strong> — ${matchedDisc.note}`
+    : `<strong>${xLabel}</strong> vs <strong>${yLabel}</strong> (${t5Persp === "defense" ? "守備" : "攻撃"} N=${cell.n ?? "-"})`;
+
+  const rStr = cell.r != null ? (cell.r >= 0 ? "+" : "") + cell.r.toFixed(4) : "-";
+  const pStr = cell.p != null ? cell.p.toFixed(4) : "-";
+  const qStr = cell.q != null ? cell.q.toFixed(3) : "-";
+  const rhoStr = cell.rho != null ? (cell.rho >= 0 ? "+" : "") + cell.rho.toFixed(3) : "-";
+  document.getElementById("t5-disc-kpis").innerHTML = `
+    <div class="kpi ${cell.p != null && cell.p < 0.05 ? 'good' : ''}">Pearson r<strong>${rStr}</strong></div>
+    <div class="kpi ${cell.p != null && cell.p < 0.05 ? 'good' : ''}">単一検定 p<strong>${pStr}</strong></div>
+    <div class="kpi warn">BH補正 q<strong>${qStr}</strong></div>
+    <div class="kpi">Spearman ρ<strong>${rhoStr}</strong></div>
+  `;
+
+  const cv = document.getElementById("cv-t5-scatter");
+  const { ctx, w, h } = setupCanvas(cv);
+  const pad = { l: 48, r: 26, t: 20, b: 34 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+  const pts = blk.rows.filter(r => r[xk] != null && r[yk] != null);
+  hitPointsT5 = [];
+  if (pts.length < 3) return;
+  const xs = pts.map(r => r[xk]), ys = pts.map(r => r[yk]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const spanX = (maxX - minX) || 1, spanY = (maxY - minY) || 1;
+  const mapX = v => pad.l + ((v - (minX - spanX * 0.08)) / (spanX * 1.18)) * pw;
+  const mapY = v => pad.t + ph - ((v - (minY - spanY * 0.10)) / (spanY * 1.22)) * ph;
+
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const gy = pad.t + (ph * i) / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+    const gx = pad.l + (pw * i) / 4;
+    ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+  }
+
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+  let num = 0, den = 0;
+  for (let i = 0; i < xs.length; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) ** 2; }
+  if (den > 0) {
+    const slope = num / den, ic = my - slope * mx;
+    ctx.save();
+    ctx.strokeStyle = "rgba(239, 68, 68, 0.7)";
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(mapX(minX), mapY(slope * minX + ic));
+    ctx.lineTo(mapX(maxX), mapY(slope * maxX + ic));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  pts.forEach(r => {
+    const px = mapX(r[xk]), py = mapY(r[yk]);
+    const isSel = r.team === t5SelectedTeam;
+    ctx.beginPath();
+    ctx.arc(px, py, isSel ? 7.5 : 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = r.playoff_team ? "#ef4444" : "#64748b";
+    ctx.fill();
+    if (isSel) { ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.4; ctx.stroke(); }
+    ctx.fillStyle = isSel ? "#fef08a" : "#e2e8f0";
+    ctx.font = (isSel ? "bold 11px" : "10px") + " sans-serif";
+    ctx.fillText(r.team, px + 7, py + 3);
+    hitPointsT5.push({ px, py, row: r, xv: r[xk], yv: r[yk] });
+  });
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10.5px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(xLabel, pad.l + pw / 2, h - 8);
+  ctx.save();
+  ctx.translate(14, pad.t + ph / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yLabel, 0, 0);
+  ctx.restore();
+  ctx.textAlign = "left";
+
+  let rawKey = matchedDisc?.x_raw;
+  if (!rawKey) {
+    const guess = xk.replace("_ai", "_raw").replace("ai_cont", "raw_disc");
+    if (blk.matrix.cells[guess]) rawKey = guess;
+  }
+  const baseKey = matchedDisc?.x_base || (xk.startsWith("s_") ? "s_obs_bd" : "obs_bd");
+  const cProp = blk.matrix.cells[xk]?.[yk] || {};
+  const cRaw = rawKey ? (blk.matrix.cells[rawKey]?.[yk] || {}) : {};
+  const cBase = blk.matrix.cells[baseKey]?.[yk] || {};
+
+  drawT5CompareBars(document.getElementById("cv-t5-bars"), [
+    { label: "実測崩壊率", val: Math.abs(cBase.r || 0), p: cBase.p, color: "#64748b" },
+    { label: "生座標TULCA", val: Math.abs(cRaw.r || 0), p: cRaw.p, color: "#38bdf8" },
+    { label: "提案AI+TULCA", val: Math.abs(cProp.r || 0), p: cProp.p, color: "#ef4444" },
+  ], cProp.n || 24);
+}
+
+function drawT5CompareBars(canvas, items, nSample) {
+  const { ctx, w, h } = setupCanvas(canvas);
+  const pad = { l: 38, r: 16, t: 24, b: 36 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxV = Math.max(0.65, ...items.map(i => i.val + 0.1));
+  const mapY = v => pad.t + ph - (v / maxV) * ph;
+
+  const sigR = nSample >= 30 ? 0.349 : (nSample >= 23 ? 0.404 : 0.423);
+  ctx.save();
+  ctx.strokeStyle = "#facc15";
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, mapY(sigR)); ctx.lineTo(pad.l + pw, mapY(sigR)); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#facc15";
+  ctx.font = "9.5px sans-serif";
+  ctx.fillText(`p=0.05目安 (${sigR.toFixed(2)})`, pad.l + 4, mapY(sigR) - 4);
+
+  const step = pw / items.length;
+  const bw = Math.min(54, step * 0.56);
+  items.forEach((it, idx) => {
+    const cx = pad.l + step * (idx + 0.5);
+    const yTop = mapY(it.val);
+    ctx.fillStyle = it.color;
+    ctx.fillRect(cx - bw / 2, yTop, bw, pad.t + ph - yTop);
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.textAlign = "center";
+    const star = it.p != null && it.p < 0.05 ? "*" : "";
+    ctx.fillText(`|r|=${it.val.toFixed(3)}${star}`, cx, yTop - 4);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "10px sans-serif";
+    ctx.fillText(it.label, cx, h - 14);
+  });
+  ctx.textAlign = "left";
+}
+
+function renderT5PlayList() {
+  if (!NFL2018) return;
+  const xk = document.getElementById("t5-sel-x").value || "";
+  const ds = xk.startsWith("s_") ? "strict11p" : "noblitz";
+  const filt = document.getElementById("t5-play-filter").value;
+  const plays = NFL2018.plays[ds] || [];
+  const teamIdx = t5Persp === "defense" ? 2 : 1;
+
+  let list = plays.filter(p => p[teamIdx] === t5SelectedTeam);
+  if (filt === "inc") list = list.filter(p => p[4] === "I");
+  else if (filt === "bd") list = list.filter(p => p[7] === 1);
+  list.sort((a, b) => (b[8] ?? 0) - (a[8] ?? 0));
+
+  document.getElementById("t5-play-hdr").textContent = `${t5SelectedTeam} (${t5Persp === "defense" ? "守備" : "攻撃"}, ${ds === "strict11p" ? "11p固定" : "非ブリッツ"}) ${list.length}件`;
+  const box = document.getElementById("t5-play-list");
+  box.innerHTML = "";
+  list.slice(0, 40).forEach(p => {
+    const div = document.createElement("div");
+    div.className = "play-item" + (p[7] ? " bd" : "");
+    const opp = t5Persp === "defense" ? `vs ${p[1]}攻` : `vs ${p[2]}守`;
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>W${p[3]} ${opp} (${p[4]} | ${p[5]}yd)</strong><span style="color:#38bdf8;font-weight:700;">AI=${Number(p[8]).toFixed(2)}</span></div><div style="color:#94a3b8;margin-top:2px;">${p[13]}</div>`;
+    div.onclick = () => loadPlay(ds, p[0], "arrived");
+    box.appendChild(div);
+  });
+}
+
+function drawTab5W1() {
+  if (!NFL2018) return;
+  const tests = NFL2018.w1_8.tests;
+  const order = [
+    ["obs_bd_w1", "実測崩壊率", "#64748b"],
+    ["wins_w1_8", "前半実勝数", "#94a3b8"],
+    ["insample_raw_w1", "生座標(旧)", "#38bdf8"],
+    ["oot_raw_w1", "生座標(W1-8)", "#0284c7"],
+    ["oot_ai_w1", "提案(W1-8厳密)", "#f59e0b"],
+    ["insample_cont_w1", "提案対照(旧)", "#fb7185"],
+    ["insample_ai_w1", "提案OOF(旧)", "#ef4444"],
+  ];
+  const items = order.map(([k, lbl, col]) => ({
+    label: lbl,
+    val: Math.abs(tests[k].wins_w9_17.r || 0),
+    p: tests[k].wins_w9_17.p,
+    color: col,
+  }));
+  drawT5CompareBars(document.getElementById("cv-t5-w1-bars"), items, 22);
+
+  const xk = document.getElementById("t5-w1-sel").value;
+  const rows = NFL2018.w1_8.rows;
+  const cv = document.getElementById("cv-t5-w1-scatter");
+  const { ctx, w, h } = setupCanvas(cv);
+  const pad = { l: 46, r: 24, t: 20, b: 34 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+  const xs = rows.map(r => r[xk]), ys = rows.map(r => r.wins_w9_17);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = 0, maxY = 8.5;
+  const spanX = (maxX - minX) || 1;
+  const mapX = v => pad.l + ((v - (minX - spanX * 0.08)) / (spanX * 1.18)) * pw;
+  const mapY = v => pad.t + ph - ((v - minY) / (maxY - minY)) * ph;
+
+  ctx.strokeStyle = "#1e293b";
+  for (let yv = 1; yv <= 8; yv++) {
+    const gy = mapY(yv);
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+  }
+
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+  let num = 0, den = 0;
+  for (let i = 0; i < xs.length; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) ** 2; }
+  if (den > 0) {
+    const sl = num / den, ic = my - sl * mx;
+    ctx.save();
+    ctx.strokeStyle = "rgba(239, 68, 68, 0.7)";
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(mapX(minX), mapY(sl * minX + ic)); ctx.lineTo(mapX(maxX), mapY(sl * maxX + ic)); ctx.stroke();
+    ctx.restore();
+  }
+
+  hitPointsT5W1 = [];
+  rows.forEach(r => {
+    const px = mapX(r[xk]), py = mapY(r.wins_w9_17);
+    ctx.beginPath();
+    ctx.arc(px, py, 5.8, 0, Math.PI * 2);
+    ctx.fillStyle = r.playoff_team ? "#ef4444" : "#64748b";
+    ctx.fill();
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 10px sans-serif";
+    ctx.fillText(`${r.team}(${r.wins_w1_8}→${r.wins_w9_17})`, px + 7, py + 3);
+    hitPointsT5W1.push({ px, py, row: r, xv: r[xk], yv: r.wins_w9_17 });
+  });
+  const tinfo = tests[xk];
+  document.getElementById("t5-w1-scatter-title").textContent = `${tinfo.label} → 後半戦W9–17勝数 (r=${tinfo.wins_w9_17.r >= 0 ? "+" : ""}${tinfo.wins_w9_17.r}, p=${tinfo.wins_w9_17.p.toFixed(4)})`;
+}
+
+function renderT5Strict() {
+  const st = NFL2018.strict_study;
+  document.getElementById("t5-strict-summary").innerHTML = `<strong>厳密統制母集団 (11p × 4-2-5 Nickel × 非ブリッツ)</strong> — N=${st.num_plays.toLocaleString()}プレー (守備崩壊 ${st.num_breakdowns}件) / 人員差 0%・ブリッツ差 0%`;
+  const mz = st.man_vs_zone;
+  document.getElementById("t5-strict-kpis").innerHTML = `
+    <div class="kpi good">4-2-5内 Man vs Zone AI ROC<strong>${mz.Semantic_AI_TULCA.roc_auc_mean.toFixed(3)}</strong></div>
+    <div class="kpi">生座標 ROC<strong>${mz.Raw_TULCA.roc_auc_mean.toFixed(3)}</strong></div>
+    <div class="kpi good">Fisher比<strong>${(mz.Semantic_AI_TULCA.fisher_2d_mean / mz.Raw_TULCA.fisher_2d_mean).toFixed(2)}倍</strong></div>
+  `;
+
+  const tbM = document.getElementById("tbody-strict-models");
+  tbM.innerHTML = "";
+  st.models.forEach(m => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${m.id}</strong></td>
+      <td>${m.num_nodes}</td>
+      <td>${Number(m.raw_roc).toFixed(4)}</td>
+      <td>${Number(m.rule_roc).toFixed(4)}</td>
+      <td class="best-cell">${Number(m.sem_roc).toFixed(4)}</td>
+      <td>${Number(m.raw_noise_roc).toFixed(4)}</td>
+      <td class="best-cell">${Number(m.sem_noise_roc).toFixed(4)}</td>
+      <td>${Number(m.raw_fisher).toFixed(4)}</td>
+      <td class="best-cell">${Number(m.sem_fisher).toFixed(4)}</td>
+    `;
+    tbM.appendChild(tr);
+  });
+
+  const tbS = document.getElementById("tbody-strict-slots");
+  tbS.innerHTML = "";
+  Object.entries(st.slot_validity).forEach(([slot, arr]) => {
+    const tr = document.createElement("tr");
+    const txt = arr.map(([pos, pct]) => `<strong>${pos}</strong> ${pct.toFixed(1)}%`).join(" / ");
+    tr.innerHTML = `<td>${slot}</td><td style="text-align:left;">${txt}</td>`;
+    tbS.appendChild(tr);
+  });
+
+  const hb = st.hidden_bust;
+  document.getElementById("t5-hb-stats").textContent = `不成功N=${hb.num_incompletes}: AI上位20%圧力低下 ${hb.pressure_drop_top20} vs 下位20% +${hb.pressure_drop_bot20} (p=${hb.pressure_drop_p_value.toExponential(2)})`;
+  const hbBox = document.getElementById("t5-hb-list");
+  hbBox.innerHTML = "";
+  st.hidden_bust_samples.forEach(s => {
+    const div = document.createElement("div");
+    div.className = "play-item bd";
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>${s.offTeam} vs ${s.defTeam} (0yd不成功 | 開放 ${Number(s.target_separation_arrival_yd).toFixed(1)}yd)</strong><span style="color:#f87171;font-weight:700;">OOF AI=${Number(s.oof_sem_prob).toFixed(3)}</span></div><div style="color:#94a3b8;margin-top:2px;">${s.playDescription}</div>`;
+    div.onclick = () => { if (s.row != null) loadPlay("strict11p", s.row, "arrived"); };
+    hbBox.appendChild(div);
+  });
+}
+
+function setT5MatPersp(persp) {
+  t5MatPersp = persp;
+  document.getElementById("t5-mat-def").classList.toggle("active", persp === "defense");
+  document.getElementById("t5-mat-off").classList.toggle("active", persp === "offense");
+  renderT5CorrMatrix();
+}
+
+function renderT5CorrMatrix() {
+  const blk = NFL2018[t5MatPersp];
+  const tbl = document.getElementById("tbl-t5-corr");
+  let html = "<thead><tr><th>評価指標</th>" + blk.stats.map(([, lbl]) => `<th>${lbl}</th>`).join("") + "</tr></thead><tbody>";
+  blk.metrics.forEach(([mk, mlbl]) => {
+    html += `<tr><td>${mlbl}</td>`;
+    blk.stats.forEach(([sk, slbl]) => {
+      const c = blk.matrix.cells[mk]?.[sk] || {};
+      const r = c.r;
+      const bg = r == null ? "#0f172a" : (r > 0
+        ? `rgba(239, 68, 68, ${Math.min(0.75, Math.abs(r) * 1.15)})`
+        : `rgba(56, 189, 248, ${Math.min(0.75, Math.abs(r) * 1.15)})`);
+      const star = c.p != null && c.p < 0.05 ? "*" : "";
+      const txt = r != null ? `${r >= 0 ? "+" : ""}${r.toFixed(2)}${star}` : "-";
+      const tip = `${mlbl} vs ${slbl} | r=${txt}, p=${c.p != null ? c.p.toFixed(4) : "-"}, q=${c.q != null ? c.q.toFixed(3) : "-"}, ρ=${c.rho ?? "-"}`;
+      html += `<td class="corr-cell" style="background:${bg};" title="${tip}" onclick="jumpFromMatrix('${t5MatPersp}','${mk}','${sk}')">${txt}</td>`;
+    });
+    html += "</tr>";
+  });
+  html += "</tbody>";
+  tbl.innerHTML = html;
+}
+
+function jumpFromMatrix(persp, mk, sk) {
+  populateT5Selectors(persp);
+  document.getElementById("t5-sel-x").value = mk;
+  document.getElementById("t5-sel-y").value = sk;
+  document.querySelectorAll("#t5-preset-row .btn").forEach(b => b.classList.remove("active"));
+  switchTab5Sub("disc", document.getElementById("t5-subbtn-disc"));
+  renderT5PlayList();
+}
+
+function selectT5Figure(figKey, btn) {
+  document.querySelectorAll("#t5-fig-btns .btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const fg = NFL2018.figures.find(f => f.key === figKey);
+  if (!fg) return;
+  document.getElementById("t5-fig-caption").textContent = `${fg.title} (${fg.file})`;
+  document.getElementById("t5-fig-img").src = `/api/figure/${figKey}`;
+}
+</script>
+</body>
+</html>

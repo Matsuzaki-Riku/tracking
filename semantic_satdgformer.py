@@ -566,7 +566,10 @@ def main() -> None:
             best_loss = avg_tot
             torch.save({"epoch": epoch + 1, "model_state_dict": model.state_dict(), "metrics": row}, args.ckpt_path)
 
-    print(f"[semantic_ssl] Training complete in {time.time() - t0:.1f}s! Best post-warmup loss={best_loss:.4f}")
+    if args.epochs > 0:
+        print(f"[semantic_ssl] Training complete in {time.time() - t0:.1f}s! Best post-warmup loss={best_loss:.4f}")
+    else:
+        print(f"[semantic_ssl] Eval-only mode: loading checkpoint {args.ckpt_path}")
 
     if args.ckpt_path.exists():
         ckpt = torch.load(args.ckpt_path, map_location=device, weights_only=False)

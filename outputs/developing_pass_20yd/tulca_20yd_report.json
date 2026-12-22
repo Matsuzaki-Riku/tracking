@@ -1,0 +1,174 @@
+{
+  "dataset": "developing_pass (N=3,289)",
+  "target_definition": "playResult >= 20 yards (strict 20+ yard gain)",
+  "num_20yd_breakdowns": 366,
+  "num_under_20yd": 2923,
+  "positive_rate": 0.1113,
+  "cv_5fold_results": {
+    "Raw (x,y,s) + TULCA": {
+      "roc_auc_mean": 0.748,
+      "roc_auc_std": 0.016,
+      "pr_auc_mean": 0.2675,
+      "pr_auc_std": 0.0268,
+      "fisher_2d_mean": 0.2324,
+      "noisy_shift_roc_auc_mean": 0.6147
+    },
+    "Rule Tactical(8d) + TULCA": {
+      "roc_auc_mean": 0.8073,
+      "roc_auc_std": 0.0123,
+      "pr_auc_mean": 0.3669,
+      "pr_auc_std": 0.0309,
+      "fisher_2d_mean": 0.2226,
+      "noisy_shift_roc_auc_mean": 0.7643
+    },
+    "Semantic AI(32d) + TULCA": {
+      "roc_auc_mean": 0.7566,
+      "roc_auc_std": 0.0199,
+      "pr_auc_mean": 0.2694,
+      "pr_auc_std": 0.0308,
+      "fisher_2d_mean": 0.3261,
+      "noisy_shift_roc_auc_mean": 0.752
+    }
+  },
+  "full_2d_fisher_3way": {
+    "raw_disc": 0.2539,
+    "tac_disc": 0.2834,
+    "sem_disc": 0.3866,
+    "raw_cont": 0.0694,
+    "tac_cont": 0.2215,
+    "sem_cont": 0.2231
+  },
+  "semantic_2d_projection_fishers": {
+    "cp_rank2_fisher": 0.3866,
+    "core_pca_fisher": 0.1794,
+    "core_umap_fisher": 0.3204
+  },
+  "tulca_semantic_alphas": [
+    0.01539,
+    0.01004,
+    0.02831
+  ],
+  "axis1_tactical_correlations": {
+    "raw_xys": {
+      "spatial_pressure": 0.0517,
+      "nearest_opp_cushion": -0.0945,
+      "opp_closing_speed": -0.2408,
+      "pass_lane_occlusion": 0.3039,
+      "dist_from_qb": 0.5984,
+      "dist_from_ball": 0.5256,
+      "vel_toward_ball": -0.4398,
+      "teammate_spacing": 0.371
+    },
+    "rule_tactical_8d": {
+      "spatial_pressure": 0.0615,
+      "nearest_opp_cushion": -0.1171,
+      "opp_closing_speed": 0.1361,
+      "pass_lane_occlusion": 0.2279,
+      "dist_from_qb": 0.5143,
+      "dist_from_ball": 0.3845,
+      "vel_toward_ball": -0.447,
+      "teammate_spacing": 0.3215
+    },
+    "proposed_semantic_32d": {
+      "spatial_pressure": 0.2052,
+      "nearest_opp_cushion": -0.182,
+      "opp_closing_speed": 0.1648,
+      "pass_lane_occlusion": 0.3592,
+      "dist_from_qb": 0.2684,
+      "dist_from_ball": 0.3501,
+      "vel_toward_ball": -0.4682,
+      "teammate_spacing": 0.1805
+    }
+  },
+  "physical_findings": {
+    "late_cushion_held_under_20yd": 4.02,
+    "late_cushion_breakdown_20yd": 4.17
+  },
+  "M_pos_comp1": {
+    "Ball": 0.7139,
+    "QB": -0.5416,
+    "Off_1(L)": -0.1141,
+    "Off_2": -0.099,
+    "Off_3": -0.0759,
+    "Off_4": -0.104,
+    "Off_5(R)": -0.1137,
+    "Def_1(L)": 0.167,
+    "Def_2": 0.087,
+    "Def_3": 0.1337,
+    "Def_4": 0.1324,
+    "Def_5": 0.1924,
+    "Def_6": 0.1317,
+    "Def_7(R)": 0.1397
+  },
+  "M_pos_comp2": {
+    "Ball": 0.0953,
+    "QB": -0.4673,
+    "Off_1(L)": 0.3398,
+    "Off_2": 0.2905,
+    "Off_3": 0.3017,
+    "Off_4": 0.3351,
+    "Off_5(R)": 0.4392,
+    "Def_1(L)": -0.1631,
+    "Def_2": -0.1348,
+    "Def_3": -0.1056,
+    "Def_4": -0.0799,
+    "Def_5": -0.1272,
+    "Def_6": -0.1437,
+    "Def_7(R)": -0.2781
+  },
+  "M_time_comp1": [
+    0.1161,
+    -0.2676,
+    0.4874,
+    -0.5786,
+    0.4454,
+    -0.3207,
+    0.1492,
+    -0.0719,
+    0.0431,
+    -0.0134,
+    -0.023,
+    -0.0157,
+    -0.0113,
+    -0.0352,
+    0.0067,
+    0.0989
+  ],
+  "M_time_comp2": [
+    -0.2376,
+    -0.2157,
+    -0.1141,
+    -0.0362,
+    0.052,
+    0.1086,
+    0.2343,
+    0.3443,
+    0.4715,
+    0.4231,
+    0.2188,
+    -0.0376,
+    -0.2465,
+    -0.3241,
+    -0.2214,
+    -0.1712
+  ],
+  "M_time_comp3": [
+    0.1246,
+    -0.3601,
+    -0.2957,
+    -0.08,
+    0.1856,
+    0.2103,
+    0.1949,
+    -0.2328,
+    -0.1966,
+    0.0666,
+    0.2466,
+    0.3732,
+    0.345,
+    0.2079,
+    -0.103,
+    -0.4173
+  ],
+  "elapsed_sec": 16.23
+}

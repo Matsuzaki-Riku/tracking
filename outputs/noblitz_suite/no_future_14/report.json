@@ -1,0 +1,104 @@
+{
+  "exp_id": "no_future_14",
+  "num_plays": 2492,
+  "num_breakdowns": 429,
+  "num_nodes": 14,
+  "in_channels": 8,
+  "stream_mode": "dual",
+  "predict_future": false,
+  "mask_ratio": 0.75,
+  "best_ssl_loss": 0.2803,
+  "train_sec": 1684.1,
+  "breakdown_cv5": {
+    "Raw (x,y,s) + TULCA": {
+      "roc_auc_mean": 0.7054,
+      "roc_auc_std": 0.0203,
+      "pr_auc_mean": 0.3208,
+      "pr_auc_std": 0.0233,
+      "fisher_2d_mean": 0.1196,
+      "noisy_shift_roc_auc_mean": 0.5901
+    },
+    "Rule Tactical + TULCA": {
+      "roc_auc_mean": 0.706,
+      "roc_auc_std": 0.0309,
+      "pr_auc_mean": 0.3462,
+      "pr_auc_std": 0.0377,
+      "fisher_2d_mean": 0.1104,
+      "noisy_shift_roc_auc_mean": 0.6785
+    },
+    "Semantic AI(32d) + TULCA": {
+      "roc_auc_mean": 0.7019,
+      "roc_auc_std": 0.0373,
+      "pr_auc_mean": 0.3337,
+      "pr_auc_std": 0.0469,
+      "fisher_2d_mean": 0.1408,
+      "noisy_shift_roc_auc_mean": 0.6965
+    }
+  },
+  "big20_cv5": {
+    "Raw (x,y,s) + TULCA": {
+      "roc_auc_mean": 0.8014,
+      "roc_auc_std": 0.037,
+      "pr_auc_mean": 0.3204,
+      "pr_auc_std": 0.0482,
+      "fisher_2d_mean": 0.3182,
+      "noisy_shift_roc_auc_mean": 0.6157
+    },
+    "Rule Tactical + TULCA": {
+      "roc_auc_mean": 0.8116,
+      "roc_auc_std": 0.0277,
+      "pr_auc_mean": 0.3546,
+      "pr_auc_std": 0.0737,
+      "fisher_2d_mean": 0.3249,
+      "noisy_shift_roc_auc_mean": 0.7912
+    },
+    "Semantic AI(32d) + TULCA": {
+      "roc_auc_mean": 0.7897,
+      "roc_auc_std": 0.032,
+      "pr_auc_mean": 0.2995,
+      "pr_auc_std": 0.048,
+      "fisher_2d_mean": 0.3608,
+      "noisy_shift_roc_auc_mean": 0.7896
+    }
+  },
+  "completion_cv5": {
+    "Raw (x,y,s) + TULCA": {
+      "roc_auc_mean": 0.7091,
+      "roc_auc_std": 0.0169,
+      "pr_auc_mean": 0.8101,
+      "pr_auc_std": 0.0069,
+      "fisher_2d_mean": 0.1705
+    },
+    "Rule Tactical + TULCA": {
+      "roc_auc_mean": 0.7745,
+      "roc_auc_std": 0.0149,
+      "pr_auc_mean": 0.8526,
+      "pr_auc_std": 0.0191,
+      "fisher_2d_mean": 0.1716
+    },
+    "Semantic AI(32d) + TULCA": {
+      "roc_auc_mean": 0.7031,
+      "roc_auc_std": 0.0177,
+      "pr_auc_mean": 0.8141,
+      "pr_auc_std": 0.0072,
+      "fisher_2d_mean": 0.1793
+    }
+  },
+  "full_2d_fisher": {
+    "raw_disc": 0.1227,
+    "sem_disc": 0.1994,
+    "raw_cont": 0.0074,
+    "sem_cont": 0.0541
+  },
+  "top_axis_physical_correlations": {
+    "spatial_pressure": 0.3093,
+    "nearest_opp_cushion": -0.2286,
+    "opp_closing_speed": -0.3411,
+    "pass_lane_occlusion": 0.6339,
+    "dist_from_qb": 0.4673,
+    "dist_from_ball": 0.6134,
+    "vel_toward_ball": -0.2643,
+    "teammate_spacing": 0.3788
+  },
+  "time_comp_peak_phase": 13
+}

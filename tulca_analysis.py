@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 import tensorly as tl
+import umap
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -213,7 +214,7 @@ def plot_latent_comparison(
 def plot_mode_projections_va(
     Ms_sem: list[np.ndarray],
     node_names: list[str],
-    sem_comp1_st: np.ndarray,       # (N, V=14, T=16) scalar projection onto M_feat[:, 0]
+    tulca_axis1: np.ndarray,        # (N,) TULCA Axis 1 play score (positively oriented toward Breakdown)
     x_rel_phys_t16: np.ndarray,     # (N, 8, T=16, V=14)
     rel_feature_names: list[str],
     out_path: Path,
@@ -222,22 +223,21 @@ def plot_mode_projections_va(
     TULCA Coordinated Mode Factor Visual Analytics:
       - M_pos  (14 x 3): Position / Role factor loadings
       - M_time (16 x 3): Temporal phase factor loadings
-      - Semantic Component 1 physical correlation profile
+      - TULCA Axis-1 multilinear physical correlation profile
     """
     M_pos, M_time, M_feat = Ms_sem[0], Ms_sem[1], Ms_sem[2]
 
-    # Compute Pearson correlation between TULCA Semantic Component 1 at (n, v, t)
-    # and the 8 physical tactical metrics at (n, v, t) across player nodes (1..13)
-    sem_flat = sem_comp1_st[:, 1:, :].reshape(-1)  # exclude ball node for player-metric interpretability
+    # Multilinearly consistent correlation: weight physical metrics across (v=1..13, t=1..16)
+    # by |M_pos[1:, 0]| x |M_time[:, 0]| and correlate with TULCA Axis 1 score across plays
+    w_vt = np.abs(M_pos[1:, 0:1]) * np.abs(M_time[None, :, 0])  # (13, 16)
+    w_vt = w_vt / (w_vt.sum() + 1e-12)
+    phys_nvt_c = np.transpose(x_rel_phys_t16[:, :, :, 1:], (0, 3, 2, 1))  # (N, 13, 16, 8)
+    tac_weighted = np.tensordot(phys_nvt_c, w_vt, axes=([1, 2], [0, 1]))   # (N, 8)
+
     corrs = {}
     for ch_idx, fname in enumerate(rel_feature_names):
-        phys_nv_t = np.transpose(x_rel_phys_t16[:, ch_idx, :, :], (0, 2, 1))[:, 1:, :].reshape(-1)
-        r = float(np.corrcoef(sem_flat, phys_nv_t)[0, 1])
+        r = float(np.corrcoef(tulca_axis1, tac_weighted[:, ch_idx])[0, 1])
         corrs[fname] = r
-
-    # Flip sign of Sem-Comp1 display if needed so positive = "Defensive Breakdown / Open Receiver"
-    if corrs["nearest_opp_cushion"] < 0:
-        corrs = {k: -v for k, v in corrs.items()}
 
     fig, axes = plt.subplots(1, 3, figsize=(20, 6.5), dpi=200)
     fig.suptitle(
@@ -486,6 +486,100 @@ def plot_benchmark_bars(
     print(f"[plot] Saved {out_path}")
 
 
+def plot_tulca_breakdown_umap(
+    Z_geom_disc: np.ndarray,
+    X_semantic: np.ndarray,
+    Z_sem_disc: np.ndarray,
+    meta: pd.DataFrame,
+    y_breakdown: np.ndarray,
+    out_path: Path,
+    seed: int = 42,
+) -> np.ndarray:
+    """
+    2x2 UMAP visualization of Defensive Breakdown:
+      [0, 0] UMAP on Raw (x,y,s) + TULCA Core (27d)
+      [0, 1] UMAP on Semantic AI Embedding (before TULCA)
+      [1, 0] UMAP on Semantic AI + Discriminant TULCA Core (27d)
+      [1, 1] UMAP on Semantic AI + TULCA Core colored by Breakdown Subtypes
+    """
+    print("[umap] Computing UMAP embeddings for Defensive Breakdown visualization ...")
+    F_geom_core = StandardScaler().fit_transform(tl.unfold(Z_geom_disc, 0))
+    # Pool Semantic AI (N, 14, 16, 32) across Offense, Defense, and Late-phase into (N, 96)
+    off_v = X_semantic[:, 1:7, :, :].mean(axis=(1, 2))
+    def_v = X_semantic[:, 7:14, :, :].mean(axis=(1, 2))
+    late_v = X_semantic[:, 1:, 8:, :].mean(axis=(1, 2))
+    F_sem_pre = StandardScaler().fit_transform(np.concatenate([off_v, def_v, late_v], axis=1))
+    F_sem_core = StandardScaler().fit_transform(tl.unfold(Z_sem_disc, 0))
+
+    u_geom = umap.UMAP(n_components=2, n_neighbors=25, min_dist=0.15, metric="euclidean", random_state=seed).fit_transform(F_geom_core)
+    u_pre = umap.UMAP(n_components=2, n_neighbors=25, min_dist=0.15, metric="cosine", random_state=seed).fit_transform(F_sem_pre)
+    u_tulca = umap.UMAP(n_components=2, n_neighbors=25, min_dist=0.15, metric="euclidean", random_state=seed).fit_transform(F_sem_core)
+
+    fig, axes = plt.subplots(2, 2, figsize=(16, 13), dpi=200)
+    fig.suptitle(
+        f"Defensive Breakdown UMAP Visualization (N={len(y_breakdown):,}): Raw vs Pre-TULCA vs TULCA Core",
+        fontsize=14.5,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    m0 = y_breakdown == 0
+    m1 = y_breakdown == 1
+    for ax, pts, title in [
+        (axes[0, 0], u_geom, "1. Raw (x,y,s) + TULCA Core (27d) — UMAP"),
+        (axes[0, 1], u_pre, "2. Semantic AI (Before TULCA) — UMAP"),
+        (axes[1, 0], u_tulca, "3. Semantic AI + TULCA Core (27d) — UMAP"),
+    ]:
+        f_ratio = compute_fisher_ratio_2d(pts, y_breakdown)
+        ax.scatter(
+            pts[m0, 0], pts[m0, 1], s=6, alpha=0.30, color="#4C72B0",
+            edgecolors="none", rasterized=True, label=f"Normal / Held Defense ({int(m0.sum())})",
+        )
+        ax.scatter(
+            pts[m1, 0], pts[m1, 1], s=12, alpha=0.72, color="#D62728",
+            edgecolors="none", rasterized=True, label=f"Defensive Breakdown ({int(m1.sum())})",
+        )
+        ax.set_title(f"{title}\n(UMAP 2D Fisher Separation = {f_ratio:.3f})", fontsize=11.5, fontweight="bold")
+        ax.set_xlabel("UMAP-1")
+        ax.set_ylabel("UMAP-2")
+        ax.grid(True, linestyle="--", alpha=0.25)
+        ax.legend(loc="upper right", fontsize=8.5, frameon=True, framealpha=0.9, markerscale=2.0)
+
+    # Panel [1, 1]: Breakdown Subtypes on Semantic AI + TULCA Core UMAP
+    epa = pd.to_numeric(meta["epa"], errors="coerce").fillna(0.0).to_numpy()
+    yds = pd.to_numeric(meta["playResult"], errors="coerce").fillna(0.0).to_numpy()
+    is_epa = epa >= 1.5
+    is_yds = yds >= 20.0
+
+    subtypes = [
+        ("Normal / Held Defense", (~is_epa) & (~is_yds), "#95A5A6", 5, 0.25),
+        ("High EPA Only (EPA≥1.5, <20yd)", is_epa & (~is_yds), "#F39C12", 12, 0.75),
+        ("20+ yd Gain (EPA<1.5)", (~is_epa) & is_yds, "#8E44AD", 13, 0.78),
+        ("Explosive (≥20yd & EPA≥1.5)", is_epa & is_yds, "#D62728", 13, 0.80),
+    ]
+    for label, mask, col, sz, al in subtypes:
+        if int(mask.sum()) == 0:
+            continue
+        axes[1, 1].scatter(
+            u_tulca[mask, 0], u_tulca[mask, 1], s=sz, alpha=al, color=col,
+            edgecolors="none", rasterized=True, label=f"{label} ({int(mask.sum())})",
+        )
+    axes[1, 1].set_title(
+        "4. Semantic AI + TULCA Core — Breakdown Subtypes (UMAP)",
+        fontsize=11.5, fontweight="bold",
+    )
+    axes[1, 1].set_xlabel("UMAP-1")
+    axes[1, 1].set_ylabel("UMAP-2")
+    axes[1, 1].grid(True, linestyle="--", alpha=0.25)
+    axes[1, 1].legend(loc="upper right", fontsize=8.5, frameon=True, framealpha=0.9, markerscale=2.0)
+
+    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+    print(f"[plot] Saved {out_path}")
+    return u_tulca
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run 4th-order tensor TULCA verification & Visual Analytics.")
     parser.add_argument("--graph-npz", type=Path, default=Path("/home/riku/SA_TDGFormer/data/nfl_tactical_graph.npz"))
@@ -570,6 +664,7 @@ def main() -> None:
     Z_geom_disc = tulca_geom.fit_transform(X_geom_std, y_breakdown)
     pts_geom_disc = project_core_to_2d(Z_geom_disc, y_breakdown)
 
+    tulca_geom.alphas_ = [None] * 3
     tulca_geom.fit_with_new_weights(
         w_tg=np.array([0.0, 1.0]), w_bg=np.array([1.0, 0.0]), w_bw=np.array([1.0, 1.0]),
         gamma_a=1e-3 * gb_geom, gamma_b=gb_geom,
@@ -584,6 +679,7 @@ def main() -> None:
     Ms_sem_disc = [M.copy() for M in tulca_sem.Ms_]
     alphas_sem_disc = [float(a) for a in tulca_sem.alphas_]
 
+    tulca_sem.alphas_ = [None] * 3
     tulca_sem.fit_with_new_weights(
         w_tg=np.array([0.0, 1.0]), w_bg=np.array([1.0, 0.0]), w_bw=np.array([1.0, 1.0]),
         gamma_a=1e-3 * gb_sem, gamma_b=gb_sem,
@@ -601,7 +697,7 @@ def main() -> None:
         args.out_dir / "1_tulca_latent_space_comparison.png",
     )
     corrs = plot_mode_projections_va(
-        Ms_sem_disc, node_names, sem_comp1_st, x_rel_phys_t16, rel_names,
+        Ms_sem_disc, node_names, pts_sem_disc[:, 0], x_rel_phys_t16, rel_names,
         args.out_dir / "2_tulca_mode_projections_va.png",
     )
     breakdown_stats = plot_defensive_breakdown_va(
@@ -609,6 +705,10 @@ def main() -> None:
         args.out_dir / "3_defensive_breakdown_spatiotemporal_va.png",
     )
     plot_benchmark_bars(bench_breakdown, bench_complete, args.out_dir / "4_quantitative_benchmark_summary.png")
+    u_tulca = plot_tulca_breakdown_umap(
+        Z_geom_disc, X_semantic, Z_sem_disc, meta, y_breakdown,
+        args.out_dir / "7_defensive_breakdown_umap.png",
+    )
 
     # 4. Save TULCA compressed core tensors, projection matrices, 2D VA coordinates, and JSON report
     np.savez_compressed(
@@ -625,6 +725,7 @@ def main() -> None:
         pts_sem_disc=pts_sem_disc,
         pts_sem_cont=pts_sem_cont,
         pts_geom_disc=pts_geom_disc,
+        umap_tulca=u_tulca,
     )
 
     va_df = meta.copy()
@@ -635,6 +736,8 @@ def main() -> None:
     va_df["sem_contrastive_y"] = pts_sem_cont[:, 1]
     va_df["geom_tulca_x"] = pts_geom_disc[:, 0]
     va_df["geom_tulca_y"] = pts_geom_disc[:, 1]
+    va_df["umap_tulca_x"] = u_tulca[:, 0]
+    va_df["umap_tulca_y"] = u_tulca[:, 1]
     va_df.to_csv(args.out_dir / "tulca_play_coordinates.csv", index=False, float_format="%.5f")
 
     report = {

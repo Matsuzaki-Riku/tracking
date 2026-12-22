@@ -1,0 +1,464 @@
+{
+  "dataset": "developing_pass (N = 3,289 open-field developing shotgun passes, snap -> pass_arrived)",
+  "offense_coverage": {
+    "num_teams": 32,
+    "min_plays": 57,
+    "median_plays": 104.0,
+    "max_plays": 156
+  },
+  "defense_coverage": {
+    "num_valid_4dl_teams": 25,
+    "plays_covered": 3287,
+    "coverage_pct": 99.94,
+    "excluded_34_base_teams": [
+      "BAL",
+      "DET",
+      "GB",
+      "NYG",
+      "PIT",
+      "TEN",
+      "WAS"
+    ],
+    "exclusion_reason": "Upstream tracking.csv consists of 14-entity plays (6 Offense skill + 7 Defense back-seven, i.e., 99.6% 4-DL packages). The 7 primary 3-4 base defenses (BAL, DET, GB, NYG, PIT, TEN, WAS) had 0-1 plays in developing_pass and are excluded from defense rankings."
+  },
+  "tulca_vs_raw_team_sensitivity": {
+    "defense_25teams": {
+      "raw_geom_tulca_x_F": 1.707,
+      "raw_geom_tulca_x_p": 0.017259819095862876,
+      "semantic_disc_tulca_x_F": 3.946,
+      "semantic_disc_tulca_x_p": 3.5183819893099106e-10,
+      "semantic_disc_tulca_y_F": 7.091,
+      "semantic_disc_tulca_y_p": 2.7532287032201756e-23,
+      "semantic_contrastive_x_F": 9.795,
+      "semantic_contrastive_x_p": 4.0616448709456216e-35
+    },
+    "offense_32teams": {
+      "raw_geom_tulca_x_F": 2.675,
+      "semantic_disc_tulca_y_F": 3.167,
+      "semantic_contrastive_x_F": 2.945
+    }
+  },
+  "offense_anova_top12": [
+    {
+      "metric": "off_spacing_early_yd",
+      "label": "Off Receiver Spacing (Early T1-4)",
+      "F_stat": 13.365801811218262,
+      "p_anova": 0.0,
+      "H_kruskal": 362.9404296875,
+      "p_kruskal": 0.0,
+      "eta2": 0.11285790242419133,
+      "q_fdr_anova": 0.0
+    },
+    {
+      "metric": "is_11pers",
+      "label": "Off 11-Personnel Rate (3 WR)",
+      "F_stat": 7.3048104722049345,
+      "p_anova": 2.4212328462037686e-30,
+      "H_kruskal": 213.7435326799073,
+      "p_kruskal": 3.4870925171671255e-29,
+      "eta2": 0.0650071571410883,
+      "q_fdr_anova": 3.389725984685276e-29
+    },
+    {
+      "metric": "is_nickel",
+      "label": "Def Nickel Package Rate (5 DB)",
+      "F_stat": 6.939380585310319,
+      "p_anova": 2.445745572909019e-28,
+      "H_kruskal": 203.7132995711134,
+      "p_kruskal": 2.6370582186102775e-27,
+      "eta2": 0.06195659962625005,
+      "q_fdr_anova": 2.2826958680484175e-27
+    },
+    {
+      "metric": "is_dime",
+      "label": "Def Dime Package Rate (6+ DB)",
+      "F_stat": 6.845632830453339,
+      "p_anova": 7.964414979109512e-28,
+      "H_kruskal": 201.1295754300116,
+      "p_kruskal": 7.992661468071138e-27,
+      "eta2": 0.06117079544708318,
+      "q_fdr_anova": 5.5750904853766586e-27
+    },
+    {
+      "metric": "off_spacing_mid_yd",
+      "label": "Off Receiver Spacing (Mid T6-11)",
+      "F_stat": 6.2724785804748535,
+      "p_anova": 1.04847325419221e-24,
+      "H_kruskal": 188.8623046875,
+      "p_kruskal": 1.4957197193442994e-24,
+      "eta2": 0.05633779637339305,
+      "q_fdr_anova": 5.8714502234763765e-24
+    },
+    {
+      "metric": "def_spacing_mid_yd",
+      "label": "Defender Spacing (Mid T6-11)",
+      "F_stat": 4.375527381896973,
+      "p_anova": 1.1163235253178715e-14,
+      "H_kruskal": 132.203125,
+      "p_kruskal": 1.844968032787154e-14,
+      "eta2": 0.03998100563748814,
+      "q_fdr_anova": 5.2095097848167335e-14
+    },
+    {
+      "metric": "rec_press_early",
+      "label": "Early Spatial Pressure (T1-5)",
+      "F_stat": 3.400047779083252,
+      "p_anova": 7.608887964138944e-10,
+      "H_kruskal": 109.4189453125,
+      "p_kruskal": 1.1146542716611307e-10,
+      "eta2": 0.03134706671909624,
+      "q_fdr_anova": 3.0435551856555776e-09
+    },
+    {
+      "metric": "rec_cush_late_yd",
+      "label": "Late Defender Cushion (yds, T12-16)",
+      "F_stat": 3.3304781913757324,
+      "p_anova": 1.6299720462242817e-09,
+      "H_kruskal": 85.14453125,
+      "p_kruskal": 6.056882853044954e-07,
+      "eta2": 0.03072538385919145,
+      "q_fdr_anova": 5.704902161784986e-09
+    },
+    {
+      "metric": "rec_cush_early_yd",
+      "label": "Early Defender Cushion (yds, T1-4)",
+      "F_stat": 3.2253963947296143,
+      "p_anova": 5.099616284809372e-09,
+      "H_kruskal": 113.1142578125,
+      "p_kruskal": 2.812471089352897e-11,
+      "eta2": 0.02978480409444497,
+      "q_fdr_anova": 1.58654728860736e-08
+    },
+    {
+      "metric": "rec_press_mid",
+      "label": "Mid Spatial Pressure (T6-11)",
+      "F_stat": 3.1955928802490234,
+      "p_anova": 7.031148108183061e-09,
+      "H_kruskal": 104.09765625,
+      "p_kruskal": 7.875273211332967e-10,
+      "eta2": 0.029517702713921665,
+      "q_fdr_anova": 1.968721470291257e-08
+    },
+    {
+      "metric": "sem_tulca_y",
+      "label": "Semantic AI + Discriminant TULCA-2",
+      "F_stat": 3.166659039549839,
+      "p_anova": 9.594086360171605e-09,
+      "H_kruskal": 99.81473651200568,
+      "p_kruskal": 3.7023945684109707e-09,
+      "eta2": 0.029258289347938927,
+      "q_fdr_anova": 2.4421310734982264e-08
+    },
+    {
+      "metric": "sem_contrastive_x",
+      "label": "Semantic AI + Contrastive TULCA-1",
+      "F_stat": 2.9453884322695236,
+      "p_anova": 9.97598282075913e-08,
+      "H_kruskal": 89.0505152180197,
+      "p_kruskal": 1.6130782369919655e-07,
+      "eta2": 0.02726961424725498,
+      "q_fdr_anova": 2.2144428157844231e-07
+    }
+  ],
+  "offense_outcomes_anova": [
+    {
+      "metric": "epa",
+      "label": "Play EPA (Outcome)",
+      "F_stat": 1.2887497121689064,
+      "p_anova": 0.13166235640756782,
+      "H_kruskal": 32.9288595889039,
+      "p_kruskal": 0.37280700157207836,
+      "eta2": 0.012117631762179943,
+      "q_fdr_anova": 0.16028460780051734
+    },
+    {
+      "metric": "is_complete",
+      "label": "Pass Completion Rate (Outcome)",
+      "F_stat": 1.2299283674281987,
+      "p_anova": 0.17844360802031592,
+      "H_kruskal": 38.045304166754846,
+      "p_kruskal": 0.17929661216492837,
+      "eta2": 0.011570956255095364,
+      "q_fdr_anova": 0.20818420935703522
+    },
+    {
+      "metric": "playResult",
+      "label": "Yards Gained (Outcome)",
+      "F_stat": 1.1389122865934398,
+      "p_anova": 0.2731343200043939,
+      "H_kruskal": 28.7533539983946,
+      "p_kruskal": 0.5820772697874679,
+      "eta2": 0.010723874959444013,
+      "q_fdr_anova": 0.2941446523124242
+    },
+    {
+      "metric": "is_20yd",
+      "label": "20+ Yard Big Play Rate (Outcome)",
+      "F_stat": 0.8076477322928004,
+      "p_anova": 0.7653771767192905,
+      "H_kruskal": 25.08256794729412,
+      "p_kruskal": 0.7640119049628783,
+      "eta2": 0.007628518232145409,
+      "q_fdr_anova": 0.7937244795607457
+    },
+    {
+      "metric": "is_breakdown",
+      "label": "Defensive Breakdown Rate (Outcome)",
+      "F_stat": 0.5799014999098784,
+      "p_anova": 0.96947565299288,
+      "H_kruskal": 18.04843241600582,
+      "p_kruskal": 0.9689500478554011,
+      "eta2": 0.005489182608272601,
+      "q_fdr_anova": 0.96947565299288
+    }
+  ],
+  "defense_anova_top12": [
+    {
+      "metric": "is_dime",
+      "label": "Def Dime Package Rate (6+ DB)",
+      "F_stat": 73.14477802484316,
+      "p_anova": 5.531355717834138e-283,
+      "H_kruskal": 1149.6798988656103,
+      "p_kruskal": 1.295444346302658e-227,
+      "eta2": 0.3498721542500316,
+      "q_fdr_anova": 5.162598669978529e-282
+    },
+    {
+      "metric": "is_nickel",
+      "label": "Def Nickel Package Rate (5 DB)",
+      "F_stat": 46.716806608034794,
+      "p_anova": 9.527464317120455e-189,
+      "H_kruskal": 840.5437610174791,
+      "p_kruskal": 5.589968914810726e-162,
+      "eta2": 0.2557954233163348,
+      "q_fdr_anova": 6.669225021984318e-188
+    },
+    {
+      "metric": "sem_contrastive_x",
+      "label": "Semantic AI + Contrastive TULCA-1",
+      "F_stat": 9.794561173810514,
+      "p_anova": 4.0616448709456216e-35,
+      "H_kruskal": 223.96372169368854,
+      "p_kruskal": 2.2429032566436414e-34,
+      "eta2": 0.06721898730092009,
+      "q_fdr_anova": 2.274521127729548e-34
+    },
+    {
+      "metric": "rec_cush_early_yd",
+      "label": "Early Defender Cushion (yds, T1-4)",
+      "F_stat": 9.675298690795898,
+      "p_anova": 0.0,
+      "H_kruskal": 242.013671875,
+      "p_kruskal": 6.28283152659992e-38,
+      "eta2": 0.06645489226530264,
+      "q_fdr_anova": 0.0
+    },
+    {
+      "metric": "rec_press_early",
+      "label": "Early Spatial Pressure (T1-5)",
+      "F_stat": 7.495325565338135,
+      "p_anova": 0.0,
+      "H_kruskal": 185.5234375,
+      "p_kruskal": 6.428683665328629e-27,
+      "eta2": 0.05226430637497686,
+      "q_fdr_anova": 0.0
+    },
+    {
+      "metric": "rec_occlusion",
+      "label": "Pass-Lane Occlusion (T7-15)",
+      "F_stat": 7.109869003295898,
+      "p_anova": 2.2730571022340237e-23,
+      "H_kruskal": 158.642578125,
+      "p_kruskal": 8.075658196475352e-22,
+      "eta2": 0.049710157322478916,
+      "q_fdr_anova": 1.0607599810425443e-22
+    },
+    {
+      "metric": "sem_tulca_y",
+      "label": "Semantic AI + Discriminant TULCA-2",
+      "F_stat": 7.090614717896956,
+      "p_anova": 2.7532287032201756e-23,
+      "H_kruskal": 155.51944408640432,
+      "p_kruskal": 3.1026495581089026e-21,
+      "eta2": 0.04958219364250022,
+      "q_fdr_anova": 1.1012914812880703e-22
+    },
+    {
+      "metric": "rec_cush_late_yd",
+      "label": "Late Defender Cushion (yds, T12-16)",
+      "F_stat": 6.861802101135254,
+      "p_anova": 2.673668974234533e-22,
+      "H_kruskal": 157.5517578125,
+      "p_kruskal": 1.2928665357038681e-21,
+      "eta2": 0.048059082877077226,
+      "q_fdr_anova": 9.357841409820865e-22
+    },
+    {
+      "metric": "is_blitz",
+      "label": "Def Blitz Rate (5+ Rushers)",
+      "F_stat": 5.678230841808809,
+      "p_anova": 2.967221919330659e-17,
+      "H_kruskal": 131.7749924220696,
+      "p_kruskal": 7.394563942747039e-17,
+      "eta2": 0.04010194535060042,
+      "q_fdr_anova": 9.23135708236205e-17
+    },
+    {
+      "metric": "rec_press_mid",
+      "label": "Mid Spatial Pressure (T6-11)",
+      "F_stat": 5.627123832702637,
+      "p_anova": 4.8677818808402166e-17,
+      "H_kruskal": 143.92578125,
+      "p_kruskal": 4.413253103238989e-19,
+      "eta2": 0.039755354824437754,
+      "q_fdr_anova": 1.3629789266352606e-16
+    },
+    {
+      "metric": "def_spacing_mid_yd",
+      "label": "Defender Spacing (Mid T6-11)",
+      "F_stat": 5.468832969665527,
+      "p_anova": 2.245337435894361e-16,
+      "H_kruskal": 133.3408203125,
+      "p_kruskal": 3.840158862253339e-17,
+      "eta2": 0.03868029139683681,
+      "q_fdr_anova": 5.715404382276555e-16
+    },
+    {
+      "metric": "rec_press_late",
+      "label": "Late Spatial Pressure (T12-16)",
+      "F_stat": 4.67465877532959,
+      "p_anova": 4.295552357824056e-13,
+      "H_kruskal": 121.197265625,
+      "p_kruskal": 5.9350882871268395e-15,
+      "eta2": 0.03324996733538284,
+      "q_fdr_anova": 1.0022955501589464e-12
+    }
+  ],
+  "defense_outcomes_anova": [
+    {
+      "metric": "is_breakdown",
+      "label": "Defensive Breakdown Rate (Outcome)",
+      "F_stat": 1.1318848405317028,
+      "p_anova": 0.29779263254009686,
+      "H_kruskal": 27.139094467497927,
+      "p_kruskal": 0.298011386350702,
+      "eta2": 0.008259006228695942,
+      "q_fdr_anova": 0.36253016135316135
+    },
+    {
+      "metric": "is_complete",
+      "label": "Pass Completion Rate (Outcome)",
+      "F_stat": 1.0714266201154918,
+      "p_anova": 0.3685774283155805,
+      "H_kruskal": 25.700831285598788,
+      "p_kruskal": 0.3685174372851469,
+      "eta2": 0.00782131201631127,
+      "q_fdr_anova": 0.4128067197134502
+    },
+    {
+      "metric": "playResult",
+      "label": "Yards Gained (Outcome)",
+      "F_stat": 0.892072654176207,
+      "p_anova": 0.6143373611195151,
+      "H_kruskal": 23.585475166381666,
+      "p_kruskal": 0.4854941535739966,
+      "eta2": 0.006520582373645901,
+      "q_fdr_anova": 0.6615940812056316
+    },
+    {
+      "metric": "epa",
+      "label": "Play EPA (Outcome)",
+      "F_stat": 0.8051975134487926,
+      "p_anova": 0.7340257656104894,
+      "H_kruskal": 20.414599195908195,
+      "p_kruskal": 0.6729712193408364,
+      "eta2": 0.00588931052306335,
+      "q_fdr_anova": 0.7612119050775445
+    },
+    {
+      "metric": "is_20yd",
+      "label": "20+ Yard Big Play Rate (Outcome)",
+      "F_stat": 0.6314773849122182,
+      "p_anova": 0.9156462775660417,
+      "H_kruskal": 15.196359505539961,
+      "p_kruskal": 0.9148813415813818,
+      "eta2": 0.004624576842829069,
+      "q_fdr_anova": 0.9156462775660417
+    }
+  ],
+  "offense_archetypes": {
+    "Bunch / Condensed Separation": [
+      "JAX",
+      "LA",
+      "MIN",
+      "OAK",
+      "TEN"
+    ],
+    "Extended-Drop Deep Vertical": [
+      "CHI",
+      "HOU",
+      "KC",
+      "PHI"
+    ],
+    "Quick-Rhythm Open Cushion": [
+      "BAL",
+      "CIN",
+      "CLE",
+      "DAL",
+      "IND",
+      "NE",
+      "NYG",
+      "NYJ",
+      "SF",
+      "TB",
+      "WAS"
+    ],
+    "Spread 11-Pers Contest Window": [
+      "ARI",
+      "ATL",
+      "BUF",
+      "CAR",
+      "DEN",
+      "DET",
+      "GB",
+      "LAC",
+      "MIA",
+      "NO",
+      "PIT",
+      "SEA"
+    ]
+  },
+  "defense_archetypes": {
+    "Balanced Match-Zone / Cover-3": [
+      "ARI",
+      "ATL",
+      "BUF",
+      "CAR",
+      "CHI",
+      "CIN",
+      "CLE",
+      "DAL",
+      "HOU",
+      "JAX",
+      "MIA",
+      "MIN",
+      "NO",
+      "NYJ",
+      "OAK",
+      "SEA",
+      "SF",
+      "TB"
+    ],
+    "Deep Soft-Zone / Dime Shell": [
+      "IND",
+      "LA",
+      "LAC",
+      "PHI"
+    ],
+    "Press-Man / Heavy Blitz": [
+      "DEN",
+      "KC",
+      "NE"
+    ]
+  }
+}

@@ -1,0 +1,1011 @@
+{
+  "population": "Strict 11-Personnel (1RB,1TE,3WR) vs 4-2-5 Nickel (4DL,2LB,5DB), No-Blitz (<=4 Rushers), Open-Field Developing Shotgun Pass",
+  "num_plays": 1602,
+  "num_breakdowns": 270,
+  "breakdown_pct": 16.85,
+  "slot_position_validity": {
+    "1:QB": [
+      [
+        "QB",
+        100.0
+      ]
+    ],
+    "2:Off_1(RightOut)": [
+      [
+        "WR",
+        91.3
+      ],
+      [
+        "TE",
+        8.7
+      ]
+    ],
+    "3:Off_2(RightIn)": [
+      [
+        "WR",
+        44.2
+      ],
+      [
+        "TE",
+        30.3
+      ],
+      [
+        "RB",
+        24.9
+      ],
+      [
+        "HB",
+        0.6
+      ]
+    ],
+    "4:Off_3(Middle)": [
+      [
+        "RB",
+        40.4
+      ],
+      [
+        "TE",
+        37.7
+      ],
+      [
+        "WR",
+        19.6
+      ],
+      [
+        "HB",
+        2.2
+      ]
+    ],
+    "5:Off_4(LeftIn)": [
+      [
+        "WR",
+        52.4
+      ],
+      [
+        "RB",
+        30.8
+      ],
+      [
+        "TE",
+        15.9
+      ],
+      [
+        "HB",
+        0.8
+      ]
+    ],
+    "6:Off_5(LeftOut)": [
+      [
+        "WR",
+        92.4
+      ],
+      [
+        "TE",
+        7.4
+      ],
+      [
+        "RB",
+        0.1
+      ]
+    ],
+    "7:Def_1(RightOut)": [
+      [
+        "CB",
+        94.1
+      ],
+      [
+        "DB",
+        3.7
+      ],
+      [
+        "SS",
+        0.9
+      ],
+      [
+        "OLB",
+        0.4
+      ]
+    ],
+    "8:Def_2(RightIn)": [
+      [
+        "CB",
+        34.4
+      ],
+      [
+        "FS",
+        28.9
+      ],
+      [
+        "SS",
+        19.2
+      ],
+      [
+        "OLB",
+        6.6
+      ]
+    ],
+    "9:Def_3(MidRight)": [
+      [
+        "OLB",
+        24.7
+      ],
+      [
+        "FS",
+        22.1
+      ],
+      [
+        "SS",
+        13.7
+      ],
+      [
+        "ILB",
+        10.2
+      ]
+    ],
+    "10:Def_4(Mid)": [
+      [
+        "MLB",
+        34.0
+      ],
+      [
+        "OLB",
+        21.1
+      ],
+      [
+        "ILB",
+        15.7
+      ],
+      [
+        "FS",
+        10.4
+      ]
+    ],
+    "11:Def_5(MidLeft)": [
+      [
+        "OLB",
+        22.0
+      ],
+      [
+        "FS",
+        20.8
+      ],
+      [
+        "SS",
+        14.9
+      ],
+      [
+        "CB",
+        12.1
+      ]
+    ],
+    "12:Def_6(LeftIn)": [
+      [
+        "CB",
+        39.1
+      ],
+      [
+        "FS",
+        24.0
+      ],
+      [
+        "SS",
+        19.7
+      ],
+      [
+        "OLB",
+        6.4
+      ]
+    ],
+    "13:Def_7(LeftOut)": [
+      [
+        "CB",
+        88.8
+      ],
+      [
+        "DB",
+        7.5
+      ],
+      [
+        "FS",
+        1.4
+      ],
+      [
+        "S",
+        1.1
+      ]
+    ]
+  },
+  "models_5fold_summary": {
+    "strict_full_14": {
+      "exp_id": "strict_full_14",
+      "num_plays": 1602,
+      "num_breakdowns": 270,
+      "num_nodes": 14,
+      "in_channels": 8,
+      "stream_mode": "dual",
+      "predict_future": true,
+      "mask_ratio": 0.75,
+      "best_ssl_loss": 0.3583,
+      "train_sec": 853.8,
+      "breakdown_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.6734,
+          "roc_auc_std": 0.0245,
+          "pr_auc_mean": 0.2946,
+          "pr_auc_std": 0.0353,
+          "fisher_2d_mean": 0.1056,
+          "noisy_shift_roc_auc_mean": 0.5062
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.7032,
+          "roc_auc_std": 0.0272,
+          "pr_auc_mean": 0.3531,
+          "pr_auc_std": 0.0453,
+          "fisher_2d_mean": 0.1087,
+          "noisy_shift_roc_auc_mean": 0.6799
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.704,
+          "roc_auc_std": 0.0244,
+          "pr_auc_mean": 0.3182,
+          "pr_auc_std": 0.0484,
+          "fisher_2d_mean": 0.1567,
+          "noisy_shift_roc_auc_mean": 0.704
+        }
+      },
+      "big20_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.7718,
+          "roc_auc_std": 0.0272,
+          "pr_auc_mean": 0.2855,
+          "pr_auc_std": 0.0291,
+          "fisher_2d_mean": 0.2697,
+          "noisy_shift_roc_auc_mean": 0.5339
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.8095,
+          "roc_auc_std": 0.0349,
+          "pr_auc_mean": 0.3904,
+          "pr_auc_std": 0.0788,
+          "fisher_2d_mean": 0.2907,
+          "noisy_shift_roc_auc_mean": 0.778
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.7906,
+          "roc_auc_std": 0.0267,
+          "pr_auc_mean": 0.2912,
+          "pr_auc_std": 0.0321,
+          "fisher_2d_mean": 0.4404,
+          "noisy_shift_roc_auc_mean": 0.7834
+        }
+      },
+      "completion_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.7169,
+          "roc_auc_std": 0.0274,
+          "pr_auc_mean": 0.813,
+          "pr_auc_std": 0.015,
+          "fisher_2d_mean": 0.1962
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.7849,
+          "roc_auc_std": 0.0332,
+          "pr_auc_mean": 0.8529,
+          "pr_auc_std": 0.0272,
+          "fisher_2d_mean": 0.1767
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.7038,
+          "roc_auc_std": 0.0288,
+          "pr_auc_mean": 0.8201,
+          "pr_auc_std": 0.027,
+          "fisher_2d_mean": 0.2192
+        }
+      },
+      "full_2d_fisher": {
+        "raw_disc": 0.112,
+        "sem_disc": 0.2152,
+        "raw_cont": 0.0093,
+        "sem_cont": 0.0926
+      },
+      "top_axis_physical_correlations": {
+        "spatial_pressure": 0.3003,
+        "nearest_opp_cushion": -0.236,
+        "opp_closing_speed": -0.4136,
+        "pass_lane_occlusion": 0.6027,
+        "dist_from_qb": 0.3634,
+        "dist_from_ball": 0.6687,
+        "vel_toward_ball": -0.1427,
+        "teammate_spacing": 0.347
+      },
+      "time_comp_peak_phase": 14
+    },
+    "strict_noball_13": {
+      "exp_id": "strict_noball_13",
+      "num_plays": 1602,
+      "num_breakdowns": 270,
+      "num_nodes": 13,
+      "in_channels": 6,
+      "stream_mode": "dual",
+      "predict_future": true,
+      "mask_ratio": 0.75,
+      "best_ssl_loss": 0.3939,
+      "train_sec": 800.8,
+      "breakdown_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.621,
+          "roc_auc_std": 0.0227,
+          "pr_auc_mean": 0.2699,
+          "pr_auc_std": 0.0288,
+          "fisher_2d_mean": 0.0545,
+          "noisy_shift_roc_auc_mean": 0.596
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.6334,
+          "roc_auc_std": 0.03,
+          "pr_auc_mean": 0.2685,
+          "pr_auc_std": 0.0322,
+          "fisher_2d_mean": 0.0832,
+          "noisy_shift_roc_auc_mean": 0.6294
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.6495,
+          "roc_auc_std": 0.015,
+          "pr_auc_mean": 0.2703,
+          "pr_auc_std": 0.0362,
+          "fisher_2d_mean": 0.1419,
+          "noisy_shift_roc_auc_mean": 0.6471
+        }
+      },
+      "big20_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.7097,
+          "roc_auc_std": 0.0256,
+          "pr_auc_mean": 0.2489,
+          "pr_auc_std": 0.0311,
+          "fisher_2d_mean": 0.1713,
+          "noisy_shift_roc_auc_mean": 0.6672
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.7074,
+          "roc_auc_std": 0.0403,
+          "pr_auc_mean": 0.2545,
+          "pr_auc_std": 0.0413,
+          "fisher_2d_mean": 0.2028,
+          "noisy_shift_roc_auc_mean": 0.7017
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.7059,
+          "roc_auc_std": 0.0297,
+          "pr_auc_mean": 0.2236,
+          "pr_auc_std": 0.0312,
+          "fisher_2d_mean": 0.2729,
+          "noisy_shift_roc_auc_mean": 0.6959
+        }
+      },
+      "completion_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.6571,
+          "roc_auc_std": 0.0438,
+          "pr_auc_mean": 0.7745,
+          "pr_auc_std": 0.0403,
+          "fisher_2d_mean": 0.1229
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.6749,
+          "roc_auc_std": 0.0152,
+          "pr_auc_mean": 0.7895,
+          "pr_auc_std": 0.0166,
+          "fisher_2d_mean": 0.1551
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.6625,
+          "roc_auc_std": 0.0256,
+          "pr_auc_mean": 0.7951,
+          "pr_auc_std": 0.0218,
+          "fisher_2d_mean": 0.1732
+        }
+      },
+      "full_2d_fisher": {
+        "raw_disc": 0.0593,
+        "sem_disc": 0.0882,
+        "raw_cont": 0.0042,
+        "sem_cont": 0.0507
+      },
+      "top_axis_physical_correlations": {
+        "spatial_pressure": 0.3753,
+        "nearest_opp_cushion": -0.3436,
+        "opp_closing_speed": 0.0693,
+        "pass_lane_occlusion": 0.5459,
+        "dist_from_qb": 0.3212,
+        "teammate_spacing": 0.1985
+      },
+      "time_comp_peak_phase": 2
+    },
+    "strict_prethrow_14": {
+      "exp_id": "strict_prethrow_14",
+      "num_plays": 1602,
+      "num_breakdowns": 270,
+      "num_nodes": 14,
+      "in_channels": 8,
+      "stream_mode": "dual",
+      "predict_future": true,
+      "mask_ratio": 0.75,
+      "best_ssl_loss": 0.3084,
+      "train_sec": 854.0,
+      "breakdown_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.5282,
+          "roc_auc_std": 0.0198,
+          "pr_auc_mean": 0.2011,
+          "pr_auc_std": 0.019,
+          "fisher_2d_mean": 0.0063,
+          "noisy_shift_roc_auc_mean": 0.4772
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.5907,
+          "roc_auc_std": 0.0546,
+          "pr_auc_mean": 0.2387,
+          "pr_auc_std": 0.047,
+          "fisher_2d_mean": 0.0734,
+          "noisy_shift_roc_auc_mean": 0.5538
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.601,
+          "roc_auc_std": 0.0574,
+          "pr_auc_mean": 0.2591,
+          "pr_auc_std": 0.0654,
+          "fisher_2d_mean": 0.0913,
+          "noisy_shift_roc_auc_mean": 0.5945
+        }
+      },
+      "big20_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.5659,
+          "roc_auc_std": 0.0401,
+          "pr_auc_mean": 0.1642,
+          "pr_auc_std": 0.0465,
+          "fisher_2d_mean": 0.0154,
+          "noisy_shift_roc_auc_mean": 0.5377
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.5929,
+          "roc_auc_std": 0.0439,
+          "pr_auc_mean": 0.1527,
+          "pr_auc_std": 0.0298,
+          "fisher_2d_mean": 0.0431,
+          "noisy_shift_roc_auc_mean": 0.5448
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.5779,
+          "roc_auc_std": 0.0389,
+          "pr_auc_mean": 0.1378,
+          "pr_auc_std": 0.0137,
+          "fisher_2d_mean": 0.0598,
+          "noisy_shift_roc_auc_mean": 0.5685
+        }
+      },
+      "completion_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.5791,
+          "roc_auc_std": 0.0154,
+          "pr_auc_mean": 0.7378,
+          "pr_auc_std": 0.0168,
+          "fisher_2d_mean": 0.0274
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.6106,
+          "roc_auc_std": 0.0152,
+          "pr_auc_mean": 0.7582,
+          "pr_auc_std": 0.0149,
+          "fisher_2d_mean": 0.0696
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.6119,
+          "roc_auc_std": 0.0355,
+          "pr_auc_mean": 0.753,
+          "pr_auc_std": 0.0252,
+          "fisher_2d_mean": 0.0769
+        }
+      },
+      "full_2d_fisher": {
+        "raw_disc": 0.0092,
+        "sem_disc": 0.1021,
+        "raw_cont": 0.0026,
+        "sem_cont": 0.0395
+      },
+      "top_axis_physical_correlations": {
+        "spatial_pressure": 0.8623,
+        "nearest_opp_cushion": -0.7239,
+        "opp_closing_speed": 0.316,
+        "pass_lane_occlusion": 0.7204,
+        "dist_from_qb": -0.4617,
+        "dist_from_ball": -0.4645,
+        "vel_toward_ball": -0.0177,
+        "teammate_spacing": -0.292
+      },
+      "time_comp_peak_phase": 5
+    },
+    "strict_inside_9": {
+      "exp_id": "strict_inside_9",
+      "num_plays": 1602,
+      "num_breakdowns": 270,
+      "num_nodes": 9,
+      "in_channels": 6,
+      "stream_mode": "dual",
+      "predict_future": true,
+      "mask_ratio": 0.75,
+      "best_ssl_loss": 0.3883,
+      "train_sec": 650.7,
+      "breakdown_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.6507,
+          "roc_auc_std": 0.0325,
+          "pr_auc_mean": 0.2971,
+          "pr_auc_std": 0.0309,
+          "fisher_2d_mean": 0.072,
+          "noisy_shift_roc_auc_mean": 0.5549
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.6087,
+          "roc_auc_std": 0.0263,
+          "pr_auc_mean": 0.2514,
+          "pr_auc_std": 0.0307,
+          "fisher_2d_mean": 0.0724,
+          "noisy_shift_roc_auc_mean": 0.5894
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.6442,
+          "roc_auc_std": 0.0302,
+          "pr_auc_mean": 0.2641,
+          "pr_auc_std": 0.0403,
+          "fisher_2d_mean": 0.1125,
+          "noisy_shift_roc_auc_mean": 0.6355
+        }
+      },
+      "big20_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.733,
+          "roc_auc_std": 0.0099,
+          "pr_auc_mean": 0.2572,
+          "pr_auc_std": 0.0244,
+          "fisher_2d_mean": 0.222,
+          "noisy_shift_roc_auc_mean": 0.6242
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.7214,
+          "roc_auc_std": 0.0254,
+          "pr_auc_mean": 0.273,
+          "pr_auc_std": 0.0561,
+          "fisher_2d_mean": 0.1698,
+          "noisy_shift_roc_auc_mean": 0.7185
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.7057,
+          "roc_auc_std": 0.0358,
+          "pr_auc_mean": 0.2278,
+          "pr_auc_std": 0.0394,
+          "fisher_2d_mean": 0.2031,
+          "noisy_shift_roc_auc_mean": 0.7005
+        }
+      },
+      "completion_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.6795,
+          "roc_auc_std": 0.0464,
+          "pr_auc_mean": 0.7999,
+          "pr_auc_std": 0.0325,
+          "fisher_2d_mean": 0.1259
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.6601,
+          "roc_auc_std": 0.0319,
+          "pr_auc_mean": 0.7835,
+          "pr_auc_std": 0.0193,
+          "fisher_2d_mean": 0.1152
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.6658,
+          "roc_auc_std": 0.0378,
+          "pr_auc_mean": 0.7846,
+          "pr_auc_std": 0.0298,
+          "fisher_2d_mean": 0.1383
+        }
+      },
+      "full_2d_fisher": {
+        "raw_disc": 0.1297,
+        "sem_disc": 0.1646,
+        "raw_cont": 0.003,
+        "sem_cont": 0.0206
+      },
+      "top_axis_physical_correlations": {
+        "spatial_pressure": 0.3797,
+        "nearest_opp_cushion": -0.2936,
+        "opp_closing_speed": -0.2981,
+        "pass_lane_occlusion": 0.6338,
+        "dist_from_qb": 0.1264,
+        "teammate_spacing": 0.1931
+      },
+      "time_comp_peak_phase": 8
+    },
+    "strict_outside_5": {
+      "exp_id": "strict_outside_5",
+      "num_plays": 1602,
+      "num_breakdowns": 270,
+      "num_nodes": 5,
+      "in_channels": 6,
+      "stream_mode": "dual",
+      "predict_future": true,
+      "mask_ratio": 0.75,
+      "best_ssl_loss": 0.326,
+      "train_sec": 447.2,
+      "breakdown_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.6162,
+          "roc_auc_std": 0.0385,
+          "pr_auc_mean": 0.2419,
+          "pr_auc_std": 0.0311,
+          "fisher_2d_mean": 0.0688,
+          "noisy_shift_roc_auc_mean": 0.517
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.6103,
+          "roc_auc_std": 0.0349,
+          "pr_auc_mean": 0.2536,
+          "pr_auc_std": 0.022,
+          "fisher_2d_mean": 0.033,
+          "noisy_shift_roc_auc_mean": 0.585
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.6285,
+          "roc_auc_std": 0.0147,
+          "pr_auc_mean": 0.276,
+          "pr_auc_std": 0.0309,
+          "fisher_2d_mean": 0.0843,
+          "noisy_shift_roc_auc_mean": 0.6172
+        }
+      },
+      "big20_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.6451,
+          "roc_auc_std": 0.0423,
+          "pr_auc_mean": 0.1875,
+          "pr_auc_std": 0.0313,
+          "fisher_2d_mean": 0.1154,
+          "noisy_shift_roc_auc_mean": 0.605
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.6743,
+          "roc_auc_std": 0.0434,
+          "pr_auc_mean": 0.2158,
+          "pr_auc_std": 0.0197,
+          "fisher_2d_mean": 0.1248,
+          "noisy_shift_roc_auc_mean": 0.6409
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.6769,
+          "roc_auc_std": 0.0324,
+          "pr_auc_mean": 0.2082,
+          "pr_auc_std": 0.0156,
+          "fisher_2d_mean": 0.1812,
+          "noisy_shift_roc_auc_mean": 0.6712
+        }
+      },
+      "completion_cv5": {
+        "Raw (x,y,s) + TULCA": {
+          "roc_auc_mean": 0.6418,
+          "roc_auc_std": 0.0445,
+          "pr_auc_mean": 0.7585,
+          "pr_auc_std": 0.0356,
+          "fisher_2d_mean": 0.0993
+        },
+        "Rule Tactical + TULCA": {
+          "roc_auc_mean": 0.6361,
+          "roc_auc_std": 0.0142,
+          "pr_auc_mean": 0.7626,
+          "pr_auc_std": 0.0224,
+          "fisher_2d_mean": 0.1019
+        },
+        "Semantic AI(32d) + TULCA": {
+          "roc_auc_mean": 0.6183,
+          "roc_auc_std": 0.0211,
+          "pr_auc_mean": 0.7546,
+          "pr_auc_std": 0.0211,
+          "fisher_2d_mean": 0.1106
+        }
+      },
+      "full_2d_fisher": {
+        "raw_disc": 0.0848,
+        "sem_disc": 0.1291,
+        "raw_cont": 0.0072,
+        "sem_cont": 0.0276
+      },
+      "top_axis_physical_correlations": {
+        "spatial_pressure": 0.5124,
+        "nearest_opp_cushion": -0.4496,
+        "opp_closing_speed": -0.4231,
+        "pass_lane_occlusion": 0.5411,
+        "dist_from_qb": -0.0137,
+        "teammate_spacing": -0.0685
+      },
+      "time_comp_peak_phase": 1
+    }
+  },
+  "hidden_breakdown_incomplete_validity": {
+    "num_incompletes": 475,
+    "top20pct_oof_prob_mean": 0.792,
+    "bot20pct_oof_prob_mean": 0.2105,
+    "target_separation_arrival_yd_top20": 1.931,
+    "target_separation_arrival_yd_bot20": 3.874,
+    "target_separation_p_value": 6.709384479108849e-07,
+    "mean_late_cushion_yd_top20": 4.278,
+    "mean_late_cushion_yd_bot20": 4.448,
+    "pressure_drop_top20": -0.18,
+    "pressure_drop_bot20": 0.0431,
+    "pressure_drop_p_value": 1.3533228357398563e-13,
+    "pass_occlusion_top20": 0.5329,
+    "pass_occlusion_bot20": 0.3311,
+    "pass_occlusion_p_value": 1.8120039827574313e-17,
+    "sample_hidden_breakdowns": [
+      {
+        "gameId": 2018110406,
+        "playId": 3815,
+        "offTeam": "WAS",
+        "defTeam": "ATL",
+        "oof_sem_prob": 0.8344355848714067,
+        "target_separation_arrival_yd": 7.911138534545898,
+        "air_yards": 26.2399959564209,
+        "playDescription": "(2:41) (No Huddle, Shotgun) A.Smith pass incomplete deep middle to M.Harris."
+      },
+      {
+        "gameId": 2018090903,
+        "playId": 1235,
+        "offTeam": "TEN",
+        "defTeam": "MIA",
+        "oof_sem_prob": 0.7986872847011,
+        "target_separation_arrival_yd": 7.439088344573975,
+        "air_yards": 20.44999122619629,
+        "playDescription": "(8:22) (Shotgun) M.Mariota pass incomplete deep left to C.Davis."
+      },
+      {
+        "gameId": 2018102804,
+        "playId": 576,
+        "offTeam": "DET",
+        "defTeam": "SEA",
+        "oof_sem_prob": 0.7866865480061875,
+        "target_separation_arrival_yd": 7.2908782958984375,
+        "air_yards": 28.819992065429688,
+        "playDescription": "(2:30) (Shotgun) M.Stafford pass incomplete deep left to M.Jones (Q.Jefferson)."
+      },
+      {
+        "gameId": 2018100710,
+        "playId": 806,
+        "offTeam": "ARI",
+        "defTeam": "SF",
+        "oof_sem_prob": 0.741587998021321,
+        "target_separation_arrival_yd": 6.372704982757568,
+        "air_yards": 13.210003852844238,
+        "playDescription": "(3:12) (Shotgun) J.Rosen pass incomplete short right to C.Williams [D.Buckner]."
+      },
+      {
+        "gameId": 2018101404,
+        "playId": 223,
+        "offTeam": "CHI",
+        "defTeam": "MIA",
+        "oof_sem_prob": 0.7335993067234357,
+        "target_separation_arrival_yd": 5.610576152801514,
+        "air_yards": 39.199989318847656,
+        "playDescription": "(12:30) (Shotgun) M.Trubisky pass incomplete deep middle to A.Miller."
+      },
+      {
+        "gameId": 2018122313,
+        "playId": 4545,
+        "offTeam": "PIT",
+        "defTeam": "NO",
+        "oof_sem_prob": 0.9160203176624787,
+        "target_separation_arrival_yd": 5.349137783050537,
+        "air_yards": 37.72998809814453,
+        "playDescription": "(1:14) (Shotgun) B.Roethlisberger pass incomplete deep right to J.Washington."
+      },
+      {
+        "gameId": 2018121602,
+        "playId": 3275,
+        "offTeam": "DET",
+        "defTeam": "BUF",
+        "oof_sem_prob": 0.8293838850192491,
+        "target_separation_arrival_yd": 5.139811992645264,
+        "air_yards": 14.469993591308594,
+        "playDescription": "(12:41) (Shotgun) M.Stafford pass incomplete short middle to T.Jones (L.Alexander) [S.Lawson]. Receiver and coverage at DET 28."
+      },
+      {
+        "gameId": 2018120210,
+        "playId": 3243,
+        "offTeam": "KC",
+        "defTeam": "OAK",
+        "oof_sem_prob": 0.7787152653995464,
+        "target_separation_arrival_yd": 4.965015888214111,
+        "air_yards": 52.039981842041016,
+        "playDescription": "(2:13) (Shotgun) P.Mahomes pass incomplete deep middle to T.Hill."
+      }
+    ]
+  },
+  "pure_11p_offense_team_anova": {
+    "off_spacing_early_yd": {
+      "F": 9.479,
+      "p_anova": 0.0,
+      "p_kruskal": 5.184083371589635e-31,
+      "eta2_pct": 15.16
+    },
+    "rec_cush_early_yd": {
+      "F": 2.146,
+      "p_anova": 0.0003954906715080142,
+      "p_kruskal": 1.6879210306797177e-05,
+      "eta2_pct": 3.89
+    },
+    "rec_cush_late_yd": {
+      "F": 1.383,
+      "p_anova": 0.08498870581388474,
+      "p_kruskal": 0.19601185619831085,
+      "eta2_pct": 2.54
+    },
+    "rec_press_early": {
+      "F": 2.844,
+      "p_anova": 8.134031190820679e-07,
+      "p_kruskal": 1.176345108433452e-06,
+      "eta2_pct": 5.09
+    },
+    "rec_press_drop": {
+      "F": 1.976,
+      "p_anova": 0.0015404567820951343,
+      "p_kruskal": 0.0011630861554294825,
+      "eta2_pct": 3.59
+    },
+    "rec_occlusion": {
+      "F": 1.581,
+      "p_anova": 0.025905707851052284,
+      "p_kruskal": 0.013434371910989285,
+      "eta2_pct": 2.89
+    },
+    "target_separation_arrival_yd": {
+      "F": 0.846,
+      "p_anova": 0.7015714645385742,
+      "p_kruskal": 0.8451629281044006,
+      "eta2_pct": 1.57
+    },
+    "sem_contrastive_x": {
+      "F": 2.213,
+      "p_anova": 0.0002281859118663277,
+      "p_kruskal": 0.00012989721250893744,
+      "eta2_pct": 4.0
+    },
+    "sem_tulca_y": {
+      "F": 1.164,
+      "p_anova": 0.25072576520008644,
+      "p_kruskal": 0.2093911624653512,
+      "eta2_pct": 2.15
+    },
+    "sem_tulca_x": {
+      "F": 1.339,
+      "p_anova": 0.10805078563533474,
+      "p_kruskal": 0.04681211616777043,
+      "eta2_pct": 2.46
+    },
+    "geom_tulca_x": {
+      "F": 1.239,
+      "p_anova": 0.1787849059409967,
+      "p_kruskal": 0.03015771102943434,
+      "eta2_pct": 2.28
+    },
+    "is_breakdown": {
+      "F": 0.803,
+      "p_anova": 0.7616356498735142,
+      "p_kruskal": 0.7589301913884183,
+      "eta2_pct": 1.49
+    },
+    "epa": {
+      "F": 1.844,
+      "p_anova": 0.004173947876929474,
+      "p_kruskal": 0.0443909980824455,
+      "eta2_pct": 3.36
+    }
+  },
+  "pure_425_defense_team_anova": {
+    "off_spacing_early_yd": {
+      "F": 3.089,
+      "p_anova": 1.3324720384844113e-05,
+      "p_kruskal": 2.5052506771316985e-06,
+      "eta2_pct": 3.54
+    },
+    "rec_cush_early_yd": {
+      "F": 6.254,
+      "p_anova": 4.519878767865037e-15,
+      "p_kruskal": 4.534340454195446e-19,
+      "eta2_pct": 6.92
+    },
+    "rec_cush_late_yd": {
+      "F": 2.852,
+      "p_anova": 5.8201821957482025e-05,
+      "p_kruskal": 5.5363565479638055e-05,
+      "eta2_pct": 3.28
+    },
+    "rec_press_early": {
+      "F": 6.18,
+      "p_anova": 7.68170452919957e-15,
+      "p_kruskal": 1.8722428748535686e-15,
+      "eta2_pct": 6.84
+    },
+    "rec_press_drop": {
+      "F": 2.66,
+      "p_anova": 0.00018561878823675215,
+      "p_kruskal": 0.00026452969177626073,
+      "eta2_pct": 3.06
+    },
+    "rec_occlusion": {
+      "F": 2.71,
+      "p_anova": 0.00013727332407142967,
+      "p_kruskal": 5.168757343199104e-05,
+      "eta2_pct": 3.12
+    },
+    "target_separation_arrival_yd": {
+      "F": 2.271,
+      "p_anova": 0.0017608962953090668,
+      "p_kruskal": 0.025364555418491364,
+      "eta2_pct": 2.63
+    },
+    "sem_contrastive_x": {
+      "F": 6.051,
+      "p_anova": 1.9505675988139637e-14,
+      "p_kruskal": 1.1767598200722527e-12,
+      "eta2_pct": 6.71
+    },
+    "sem_tulca_y": {
+      "F": 1.76,
+      "p_anova": 0.02509342886343949,
+      "p_kruskal": 0.026739475126430726,
+      "eta2_pct": 2.05
+    },
+    "sem_tulca_x": {
+      "F": 2.402,
+      "p_anova": 0.0008385461903573759,
+      "p_kruskal": 0.0008199273884249194,
+      "eta2_pct": 2.77
+    },
+    "geom_tulca_x": {
+      "F": 1.038,
+      "p_anova": 0.41272209648888913,
+      "p_kruskal": 0.38579750035309035,
+      "eta2_pct": 1.22
+    },
+    "is_breakdown": {
+      "F": 1.162,
+      "p_anova": 0.28570847372489133,
+      "p_kruskal": 0.2860180385148026,
+      "eta2_pct": 1.36
+    },
+    "epa": {
+      "F": 0.738,
+      "p_anova": 0.7735074372661898,
+      "p_kruskal": 0.7907462531900828,
+      "eta2_pct": 0.87
+    }
+  },
+  "pure_425_man_vs_zone_tulca": {
+    "n_plays": 250,
+    "n_man": 50,
+    "n_zone": 200,
+    "Raw_TULCA": {
+      "roc_auc_mean": 0.617,
+      "roc_auc_std": 0.1052,
+      "pr_auc_mean": 0.3085,
+      "pr_auc_std": 0.0718,
+      "fisher_2d_mean": 0.1967
+    },
+    "Semantic_AI_TULCA": {
+      "roc_auc_mean": 0.785,
+      "roc_auc_std": 0.0615,
+      "pr_auc_mean": 0.5409,
+      "pr_auc_std": 0.0996,
+      "fisher_2d_mean": 0.6795
+    }
+  }
+}

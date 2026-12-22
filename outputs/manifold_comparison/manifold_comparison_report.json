@@ -1,0 +1,716 @@
+{
+  "exp_a_noblitz_full14_stages": {
+    "raw_xys": {
+      "CP Rank-2": {
+        "fisher_2d": 0.0021,
+        "linear_roc_2d": 0.5761,
+        "rbf_roc_2d": 0.573,
+        "knn15_lift": 1.067
+      },
+      "Tucker-(2,2,2,2)": {
+        "fisher_2d": 0.0199,
+        "linear_roc_2d": 0.583,
+        "rbf_roc_2d": 0.5874,
+        "knn15_lift": 1.096
+      },
+      "PCA": {
+        "fisher_2d": 0.0323,
+        "linear_roc_2d": 0.6086,
+        "rbf_roc_2d": 0.622,
+        "knn15_lift": 1.178
+      },
+      "FastICA": {
+        "fisher_2d": 0.0323,
+        "linear_roc_2d": 0.6086,
+        "rbf_roc_2d": 0.6219,
+        "knn15_lift": 1.178
+      },
+      "KernelPCA-RBF": {
+        "fisher_2d": 0.0551,
+        "linear_roc_2d": 0.6328,
+        "rbf_roc_2d": 0.6259,
+        "knn15_lift": 1.185
+      },
+      "Isomap": {
+        "fisher_2d": 0.0194,
+        "linear_roc_2d": 0.5802,
+        "rbf_roc_2d": 0.5983,
+        "knn15_lift": 1.132
+      },
+      "Spectral": {
+        "fisher_2d": 0.0079,
+        "linear_roc_2d": 0.5444,
+        "rbf_roc_2d": 0.537,
+        "knn15_lift": 0.952
+      },
+      "UMAP": {
+        "fisher_2d": 0.017,
+        "linear_roc_2d": 0.5884,
+        "rbf_roc_2d": 0.5981,
+        "knn15_lift": 1.239
+      },
+      "t-SNE": {
+        "fisher_2d": 0.008,
+        "linear_roc_2d": 0.5501,
+        "rbf_roc_2d": 0.6171,
+        "knn15_lift": 1.186
+      }
+    },
+    "pre_tulca_ssl": {
+      "CP Rank-2": {
+        "fisher_2d": 0.0296,
+        "linear_roc_2d": 0.5992,
+        "rbf_roc_2d": 0.5844,
+        "knn15_lift": 1.105
+      },
+      "Tucker-(2,2,2,2)": {
+        "fisher_2d": 0.0724,
+        "linear_roc_2d": 0.654,
+        "rbf_roc_2d": 0.6414,
+        "knn15_lift": 1.175
+      },
+      "PCA": {
+        "fisher_2d": 0.0819,
+        "linear_roc_2d": 0.6623,
+        "rbf_roc_2d": 0.6539,
+        "knn15_lift": 1.198
+      },
+      "FastICA": {
+        "fisher_2d": 0.0819,
+        "linear_roc_2d": 0.6623,
+        "rbf_roc_2d": 0.6538,
+        "knn15_lift": 1.198
+      },
+      "KernelPCA-RBF": {
+        "fisher_2d": 0.0938,
+        "linear_roc_2d": 0.6698,
+        "rbf_roc_2d": 0.6609,
+        "knn15_lift": 1.233
+      },
+      "Isomap": {
+        "fisher_2d": 0.0874,
+        "linear_roc_2d": 0.6688,
+        "rbf_roc_2d": 0.6635,
+        "knn15_lift": 1.322
+      },
+      "Spectral": {
+        "fisher_2d": 0.0861,
+        "linear_roc_2d": 0.6676,
+        "rbf_roc_2d": 0.6633,
+        "knn15_lift": 1.292
+      },
+      "UMAP": {
+        "fisher_2d": 0.0824,
+        "linear_roc_2d": 0.6656,
+        "rbf_roc_2d": 0.6623,
+        "knn15_lift": 1.307
+      },
+      "t-SNE": {
+        "fisher_2d": 0.0872,
+        "linear_roc_2d": 0.6674,
+        "rbf_roc_2d": 0.6677,
+        "knn15_lift": 1.389
+      }
+    },
+    "post_tulca_3x3x3": {
+      "CP Rank-2": {
+        "fisher_2d": 0.0619,
+        "linear_roc_2d": 0.6266,
+        "rbf_roc_2d": 0.6279,
+        "knn15_lift": 1.138
+      },
+      "Tucker-(2,2,2,2)": {
+        "fisher_2d": 0.0919,
+        "linear_roc_2d": 0.6751,
+        "rbf_roc_2d": 0.6543,
+        "knn15_lift": 1.248
+      },
+      "PCA": {
+        "fisher_2d": 0.0907,
+        "linear_roc_2d": 0.6686,
+        "rbf_roc_2d": 0.6595,
+        "knn15_lift": 1.264
+      },
+      "FastICA": {
+        "fisher_2d": 0.0907,
+        "linear_roc_2d": 0.6686,
+        "rbf_roc_2d": 0.6595,
+        "knn15_lift": 1.264
+      },
+      "KernelPCA-RBF": {
+        "fisher_2d": 0.1061,
+        "linear_roc_2d": 0.6768,
+        "rbf_roc_2d": 0.6723,
+        "knn15_lift": 1.303
+      },
+      "Isomap": {
+        "fisher_2d": 0.0931,
+        "linear_roc_2d": 0.668,
+        "rbf_roc_2d": 0.6654,
+        "knn15_lift": 1.229
+      },
+      "Spectral": {
+        "fisher_2d": 0.0964,
+        "linear_roc_2d": 0.6704,
+        "rbf_roc_2d": 0.6682,
+        "knn15_lift": 1.339
+      },
+      "UMAP": {
+        "fisher_2d": 0.1286,
+        "linear_roc_2d": 0.6772,
+        "rbf_roc_2d": 0.6654,
+        "knn15_lift": 1.428
+      },
+      "t-SNE": {
+        "fisher_2d": 0.1065,
+        "linear_roc_2d": 0.6713,
+        "rbf_roc_2d": 0.6648,
+        "knn15_lift": 1.365
+      }
+    },
+    "post_tulca_4x4x4": {
+      "CP Rank-2": {
+        "fisher_2d": 0.1049,
+        "linear_roc_2d": 0.6542,
+        "rbf_roc_2d": 0.6525,
+        "knn15_lift": 1.223
+      },
+      "Tucker-(2,2,2,2)": {
+        "fisher_2d": 0.0745,
+        "linear_roc_2d": 0.6582,
+        "rbf_roc_2d": 0.6581,
+        "knn15_lift": 1.315
+      },
+      "PCA": {
+        "fisher_2d": 0.089,
+        "linear_roc_2d": 0.669,
+        "rbf_roc_2d": 0.6647,
+        "knn15_lift": 1.248
+      },
+      "FastICA": {
+        "fisher_2d": 0.089,
+        "linear_roc_2d": 0.669,
+        "rbf_roc_2d": 0.6649,
+        "knn15_lift": 1.248
+      },
+      "KernelPCA-RBF": {
+        "fisher_2d": 0.1057,
+        "linear_roc_2d": 0.6759,
+        "rbf_roc_2d": 0.6646,
+        "knn15_lift": 1.405
+      },
+      "Isomap": {
+        "fisher_2d": 0.0888,
+        "linear_roc_2d": 0.6662,
+        "rbf_roc_2d": 0.6558,
+        "knn15_lift": 1.258
+      },
+      "Spectral": {
+        "fisher_2d": 0.0976,
+        "linear_roc_2d": 0.6721,
+        "rbf_roc_2d": 0.6504,
+        "knn15_lift": 1.312
+      },
+      "UMAP": {
+        "fisher_2d": 0.0972,
+        "linear_roc_2d": 0.6706,
+        "rbf_roc_2d": 0.6658,
+        "knn15_lift": 1.327
+      },
+      "t-SNE": {
+        "fisher_2d": 0.1016,
+        "linear_roc_2d": 0.6689,
+        "rbf_roc_2d": 0.6581,
+        "knn15_lift": 1.35
+      }
+    }
+  },
+  "exp_b_reduced_strict_post_tulca": {
+    "strict_11p_full14": {
+      "CP Rank-2": {
+        "fisher_2d": 0.19,
+        "linear_roc_2d": 0.6654,
+        "rbf_roc_2d": 0.6428,
+        "knn15_lift": 1.301
+      },
+      "Tucker-(2,2,2,2)": {
+        "fisher_2d": 0.0781,
+        "linear_roc_2d": 0.6508,
+        "rbf_roc_2d": 0.6504,
+        "knn15_lift": 1.235
+      },
+      "PCA": {
+        "fisher_2d": 0.1027,
+        "linear_roc_2d": 0.6771,
+        "rbf_roc_2d": 0.6736,
+        "knn15_lift": 1.368
+      },
+      "FastICA": {
+        "fisher_2d": 0.1027,
+        "linear_roc_2d": 0.6771,
+        "rbf_roc_2d": 0.6737,
+        "knn15_lift": 1.368
+      },
+      "KernelPCA-RBF": {
+        "fisher_2d": 0.091,
+        "linear_roc_2d": 0.6629,
+        "rbf_roc_2d": 0.6666,
+        "knn15_lift": 1.377
+      },
+      "Isomap": {
+        "fisher_2d": 0.0899,
+        "linear_roc_2d": 0.6679,
+        "rbf_roc_2d": 0.6868,
+        "knn15_lift": 1.398
+      },
+      "Spectral": {
+        "fisher_2d": 0.0947,
+        "linear_roc_2d": 0.6687,
+        "rbf_roc_2d": 0.6498,
+        "knn15_lift": 1.235
+      },
+      "UMAP": {
+        "fisher_2d": 0.1854,
+        "linear_roc_2d": 0.6825,
+        "rbf_roc_2d": 0.6647,
+        "knn15_lift": 1.305
+      },
+      "t-SNE": {
+        "fisher_2d": 0.0989,
+        "linear_roc_2d": 0.6707,
+        "rbf_roc_2d": 0.6536,
+        "knn15_lift": 1.349
+      }
+    },
+    "strict_11p_noball13": {
+      "CP Rank-2": {
+        "fisher_2d": 0.1009,
+        "linear_roc_2d": 0.6534,
+        "rbf_roc_2d": 0.6328,
+        "knn15_lift": 1.231
+      },
+      "Tucker-(2,2,2,2)": {
+        "fisher_2d": 0.0913,
+        "linear_roc_2d": 0.6602,
+        "rbf_roc_2d": 0.6489,
+        "knn15_lift": 1.32
+      },
+      "PCA": {
+        "fisher_2d": 0.0937,
+        "linear_roc_2d": 0.6649,
+        "rbf_roc_2d": 0.6448,
+        "knn15_lift": 1.257
+      },
+      "FastICA": {
+        "fisher_2d": 0.0937,
+        "linear_roc_2d": 0.6649,
+        "rbf_roc_2d": 0.6448,
+        "knn15_lift": 1.257
+      },
+      "KernelPCA-RBF": {
+        "fisher_2d": 0.0717,
+        "linear_roc_2d": 0.6568,
+        "rbf_roc_2d": 0.6601,
+        "knn15_lift": 1.166
+      },
+      "Isomap": {
+        "fisher_2d": 0.0855,
+        "linear_roc_2d": 0.6642,
+        "rbf_roc_2d": 0.6586,
+        "knn15_lift": 1.28
+      },
+      "Spectral": {
+        "fisher_2d": 0.076,
+        "linear_roc_2d": 0.6591,
+        "rbf_roc_2d": 0.6548,
+        "knn15_lift": 1.311
+      },
+      "UMAP": {
+        "fisher_2d": 0.0731,
+        "linear_roc_2d": 0.6315,
+        "rbf_roc_2d": 0.6216,
+        "knn15_lift": 1.282
+      },
+      "t-SNE": {
+        "fisher_2d": 0.0552,
+        "linear_roc_2d": 0.6299,
+        "rbf_roc_2d": 0.6373,
+        "knn15_lift": 1.197
+      }
+    },
+    "defense_ball_8": {
+      "CP Rank-2": {
+        "fisher_2d": 0.0554,
+        "linear_roc_2d": 0.6156,
+        "rbf_roc_2d": 0.6131,
+        "knn15_lift": 1.159
+      },
+      "Tucker-(2,2,2,2)": {
+        "fisher_2d": 0.0521,
+        "linear_roc_2d": 0.6291,
+        "rbf_roc_2d": 0.6278,
+        "knn15_lift": 1.153
+      },
+      "PCA": {
+        "fisher_2d": 0.0764,
+        "linear_roc_2d": 0.6623,
+        "rbf_roc_2d": 0.6589,
+        "knn15_lift": 1.225
+      },
+      "FastICA": {
+        "fisher_2d": 0.0764,
+        "linear_roc_2d": 0.6623,
+        "rbf_roc_2d": 0.6587,
+        "knn15_lift": 1.225
+      },
+      "KernelPCA-RBF": {
+        "fisher_2d": 0.0683,
+        "linear_roc_2d": 0.6439,
+        "rbf_roc_2d": 0.6376,
+        "knn15_lift": 1.134
+      },
+      "Isomap": {
+        "fisher_2d": 0.0584,
+        "linear_roc_2d": 0.6514,
+        "rbf_roc_2d": 0.6546,
+        "knn15_lift": 1.232
+      },
+      "Spectral": {
+        "fisher_2d": 0.0456,
+        "linear_roc_2d": 0.6211,
+        "rbf_roc_2d": 0.6279,
+        "knn15_lift": 1.219
+      },
+      "UMAP": {
+        "fisher_2d": 0.0922,
+        "linear_roc_2d": 0.6576,
+        "rbf_roc_2d": 0.671,
+        "knn15_lift": 1.23
+      },
+      "t-SNE": {
+        "fisher_2d": 0.0643,
+        "linear_roc_2d": 0.6204,
+        "rbf_roc_2d": 0.6471,
+        "knn15_lift": 1.323
+      }
+    },
+    "noblitz_inside9": {
+      "CP Rank-2": {
+        "fisher_2d": 0.1606,
+        "linear_roc_2d": 0.6665,
+        "rbf_roc_2d": 0.6536,
+        "knn15_lift": 1.247
+      },
+      "Tucker-(2,2,2,2)": {
+        "fisher_2d": 0.0886,
+        "linear_roc_2d": 0.6704,
+        "rbf_roc_2d": 0.6574,
+        "knn15_lift": 1.206
+      },
+      "PCA": {
+        "fisher_2d": 0.0878,
+        "linear_roc_2d": 0.6685,
+        "rbf_roc_2d": 0.6558,
+        "knn15_lift": 1.223
+      },
+      "FastICA": {
+        "fisher_2d": 0.0878,
+        "linear_roc_2d": 0.6685,
+        "rbf_roc_2d": 0.656,
+        "knn15_lift": 1.223
+      },
+      "KernelPCA-RBF": {
+        "fisher_2d": 0.084,
+        "linear_roc_2d": 0.6559,
+        "rbf_roc_2d": 0.6478,
+        "knn15_lift": 1.191
+      },
+      "Isomap": {
+        "fisher_2d": 0.0809,
+        "linear_roc_2d": 0.6611,
+        "rbf_roc_2d": 0.6459,
+        "knn15_lift": 1.181
+      },
+      "Spectral": {
+        "fisher_2d": 0.0864,
+        "linear_roc_2d": 0.6579,
+        "rbf_roc_2d": 0.6504,
+        "knn15_lift": 1.181
+      },
+      "UMAP": {
+        "fisher_2d": 0.0928,
+        "linear_roc_2d": 0.6551,
+        "rbf_roc_2d": 0.6467,
+        "knn15_lift": 1.211
+      },
+      "t-SNE": {
+        "fisher_2d": 0.0755,
+        "linear_roc_2d": 0.6534,
+        "rbf_roc_2d": 0.6516,
+        "knn15_lift": 1.305
+      }
+    }
+  },
+  "exp_c_5fold_oos": {
+    "noblitz_full14_4x4x4": {
+      "CP Rank-2": {
+        "unseen_fisher_2d": 0.2022,
+        "unseen_linear_roc_2d": 0.679,
+        "unseen_rbf_roc_2d": 0.6715
+      },
+      "Tucker-(2,2,2,2)": {
+        "unseen_fisher_2d": 0.1017,
+        "unseen_linear_roc_2d": 0.6777,
+        "unseen_rbf_roc_2d": 0.6733
+      },
+      "PCA": {
+        "unseen_fisher_2d": 0.0928,
+        "unseen_linear_roc_2d": 0.6643,
+        "unseen_rbf_roc_2d": 0.6644
+      },
+      "FastICA": {
+        "unseen_fisher_2d": 0.0928,
+        "unseen_linear_roc_2d": 0.6643,
+        "unseen_rbf_roc_2d": 0.6645
+      },
+      "KernelPCA-RBF": {
+        "unseen_fisher_2d": 0.1025,
+        "unseen_linear_roc_2d": 0.6687,
+        "unseen_rbf_roc_2d": 0.6558
+      },
+      "Isomap": {
+        "unseen_fisher_2d": 0.0907,
+        "unseen_linear_roc_2d": 0.6624,
+        "unseen_rbf_roc_2d": 0.6574
+      },
+      "UMAP": {
+        "unseen_fisher_2d": 0.1437,
+        "unseen_linear_roc_2d": 0.6742,
+        "unseen_rbf_roc_2d": 0.6622
+      },
+      "t-SNE (kNN-OOS)": {
+        "unseen_fisher_2d": 0.1237,
+        "unseen_linear_roc_2d": 0.6729,
+        "unseen_rbf_roc_2d": 0.6562
+      }
+    },
+    "noblitz_full14_3x3x3": {
+      "CP Rank-2": {
+        "unseen_fisher_2d": 0.19,
+        "unseen_linear_roc_2d": 0.6766,
+        "unseen_rbf_roc_2d": 0.6691
+      },
+      "Tucker-(2,2,2,2)": {
+        "unseen_fisher_2d": 0.1007,
+        "unseen_linear_roc_2d": 0.6755,
+        "unseen_rbf_roc_2d": 0.6706
+      },
+      "PCA": {
+        "unseen_fisher_2d": 0.0907,
+        "unseen_linear_roc_2d": 0.667,
+        "unseen_rbf_roc_2d": 0.6711
+      },
+      "FastICA": {
+        "unseen_fisher_2d": 0.0907,
+        "unseen_linear_roc_2d": 0.667,
+        "unseen_rbf_roc_2d": 0.671
+      },
+      "KernelPCA-RBF": {
+        "unseen_fisher_2d": 0.1055,
+        "unseen_linear_roc_2d": 0.675,
+        "unseen_rbf_roc_2d": 0.6741
+      },
+      "Isomap": {
+        "unseen_fisher_2d": 0.0967,
+        "unseen_linear_roc_2d": 0.6667,
+        "unseen_rbf_roc_2d": 0.6638
+      },
+      "UMAP": {
+        "unseen_fisher_2d": 0.139,
+        "unseen_linear_roc_2d": 0.6744,
+        "unseen_rbf_roc_2d": 0.6677
+      },
+      "t-SNE (kNN-OOS)": {
+        "unseen_fisher_2d": 0.136,
+        "unseen_linear_roc_2d": 0.6784,
+        "unseen_rbf_roc_2d": 0.6709
+      }
+    },
+    "strict_11p_noball13_4x4x4": {
+      "CP Rank-2": {
+        "unseen_fisher_2d": 0.1461,
+        "unseen_linear_roc_2d": 0.6495,
+        "unseen_rbf_roc_2d": 0.6322
+      },
+      "Tucker-(2,2,2,2)": {
+        "unseen_fisher_2d": 0.0841,
+        "unseen_linear_roc_2d": 0.6492,
+        "unseen_rbf_roc_2d": 0.6358
+      },
+      "PCA": {
+        "unseen_fisher_2d": 0.0786,
+        "unseen_linear_roc_2d": 0.6553,
+        "unseen_rbf_roc_2d": 0.6501
+      },
+      "FastICA": {
+        "unseen_fisher_2d": 0.0786,
+        "unseen_linear_roc_2d": 0.6553,
+        "unseen_rbf_roc_2d": 0.6501
+      },
+      "KernelPCA-RBF": {
+        "unseen_fisher_2d": 0.0701,
+        "unseen_linear_roc_2d": 0.6476,
+        "unseen_rbf_roc_2d": 0.6428
+      },
+      "Isomap": {
+        "unseen_fisher_2d": 0.0798,
+        "unseen_linear_roc_2d": 0.6542,
+        "unseen_rbf_roc_2d": 0.6435
+      },
+      "UMAP": {
+        "unseen_fisher_2d": 0.0837,
+        "unseen_linear_roc_2d": 0.6346,
+        "unseen_rbf_roc_2d": 0.6392
+      },
+      "t-SNE (kNN-OOS)": {
+        "unseen_fisher_2d": 0.0966,
+        "unseen_linear_roc_2d": 0.6487,
+        "unseen_rbf_roc_2d": 0.642
+      }
+    }
+  },
+  "exp_c_tsne_sweep_noblitz_full14": {
+    "3x3x3": {
+      "cosine": {
+        "10": {
+          "fisher_2d": 0.102,
+          "linear_roc_2d": 0.672,
+          "rbf_roc_2d": 0.6733,
+          "knn15_lift": 1.453
+        },
+        "20": {
+          "fisher_2d": 0.1021,
+          "linear_roc_2d": 0.6753,
+          "rbf_roc_2d": 0.678,
+          "knn15_lift": 1.404
+        },
+        "35": {
+          "fisher_2d": 0.1065,
+          "linear_roc_2d": 0.6713,
+          "rbf_roc_2d": 0.6648,
+          "knn15_lift": 1.365
+        },
+        "50": {
+          "fisher_2d": 0.1079,
+          "linear_roc_2d": 0.6684,
+          "rbf_roc_2d": 0.6618,
+          "knn15_lift": 1.378
+        },
+        "80": {
+          "fisher_2d": 0.1135,
+          "linear_roc_2d": 0.6833,
+          "rbf_roc_2d": 0.6794,
+          "knn15_lift": 1.38
+        }
+      },
+      "euclidean": {
+        "10": {
+          "fisher_2d": 0.098,
+          "linear_roc_2d": 0.6715,
+          "rbf_roc_2d": 0.663,
+          "knn15_lift": 1.365
+        },
+        "20": {
+          "fisher_2d": 0.0991,
+          "linear_roc_2d": 0.6748,
+          "rbf_roc_2d": 0.6658,
+          "knn15_lift": 1.38
+        },
+        "35": {
+          "fisher_2d": 0.1026,
+          "linear_roc_2d": 0.6819,
+          "rbf_roc_2d": 0.6842,
+          "knn15_lift": 1.446
+        },
+        "50": {
+          "fisher_2d": 0.1134,
+          "linear_roc_2d": 0.6884,
+          "rbf_roc_2d": 0.6732,
+          "knn15_lift": 1.412
+        },
+        "80": {
+          "fisher_2d": 0.1114,
+          "linear_roc_2d": 0.6862,
+          "rbf_roc_2d": 0.6689,
+          "knn15_lift": 1.407
+        }
+      }
+    },
+    "4x4x4": {
+      "cosine": {
+        "10": {
+          "fisher_2d": 0.0946,
+          "linear_roc_2d": 0.6691,
+          "rbf_roc_2d": 0.6651,
+          "knn15_lift": 1.369
+        },
+        "20": {
+          "fisher_2d": 0.0943,
+          "linear_roc_2d": 0.6694,
+          "rbf_roc_2d": 0.6746,
+          "knn15_lift": 1.401
+        },
+        "35": {
+          "fisher_2d": 0.1016,
+          "linear_roc_2d": 0.6689,
+          "rbf_roc_2d": 0.6581,
+          "knn15_lift": 1.35
+        },
+        "50": {
+          "fisher_2d": 0.0973,
+          "linear_roc_2d": 0.6702,
+          "rbf_roc_2d": 0.6668,
+          "knn15_lift": 1.385
+        },
+        "80": {
+          "fisher_2d": 0.1062,
+          "linear_roc_2d": 0.676,
+          "rbf_roc_2d": 0.6614,
+          "knn15_lift": 1.331
+        }
+      },
+      "euclidean": {
+        "10": {
+          "fisher_2d": 0.0891,
+          "linear_roc_2d": 0.6653,
+          "rbf_roc_2d": 0.6452,
+          "knn15_lift": 1.431
+        },
+        "20": {
+          "fisher_2d": 0.09,
+          "linear_roc_2d": 0.6648,
+          "rbf_roc_2d": 0.6444,
+          "knn15_lift": 1.438
+        },
+        "35": {
+          "fisher_2d": 0.1005,
+          "linear_roc_2d": 0.6713,
+          "rbf_roc_2d": 0.6651,
+          "knn15_lift": 1.359
+        },
+        "50": {
+          "fisher_2d": 0.0925,
+          "linear_roc_2d": 0.6741,
+          "rbf_roc_2d": 0.6615,
+          "knn15_lift": 1.41
+        },
+        "80": {
+          "fisher_2d": 0.0958,
+          "linear_roc_2d": 0.6709,
+          "rbf_roc_2d": 0.6537,
+          "knn15_lift": 1.367
+        }
+      }
+    }
+  }
+}

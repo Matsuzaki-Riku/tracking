@@ -37,6 +37,32 @@ PASS_RESULT_LABELS = {
 }
 
 
+def build_breakdown_series(df: pd.DataFrame) -> Tuple[pd.Series, List[str], pd.Series, List[str]]:
+    """
+    Build binary and 4-subtype Defensive Breakdown labels from `epa` and `playResult`.
+    """
+    epa = pd.to_numeric(df["epa"], errors="coerce").fillna(0.0)
+    yds = pd.to_numeric(df["playResult"], errors="coerce").fillna(0.0)
+    is_epa = epa >= 1.5
+    is_yds = yds >= 20.0
+    is_bd = is_epa | is_yds
+
+    bin_labels = np.where(is_bd, "Defensive Breakdown (EPA≥1.5 or ≥20yd)", "Normal / Held Defense")
+    bin_order = ["Normal / Held Defense", "Defensive Breakdown (EPA≥1.5 or ≥20yd)"]
+
+    sub_labels = np.full(len(df), "Normal / Held Defense", dtype=object)
+    sub_labels[is_epa & (~is_yds)] = "High EPA (EPA≥1.5, <20yd)"
+    sub_labels[(~is_epa) & is_yds] = "20+ yd Gain (EPA<1.5)"
+    sub_labels[is_epa & is_yds] = "Explosive (≥20yd & EPA≥1.5)"
+    sub_order = [
+        "Normal / Held Defense",
+        "High EPA (EPA≥1.5, <20yd)",
+        "20+ yd Gain (EPA<1.5)",
+        "Explosive (≥20yd & EPA≥1.5)",
+    ]
+    return pd.Series(bin_labels, index=df.index), bin_order, pd.Series(sub_labels, index=df.index), sub_order
+
+
 def prepare_categorical_series(series: pd.Series, top_k: int = 6, label_map: dict | None = None) -> Tuple[pd.Series, List[str]]:
     s = series.fillna("Unknown").astype(str)
     if label_map:
@@ -260,6 +286,65 @@ def plot_stream_comparison(
     print(f"[plot] Saved {out_path}")
 
 
+def plot_defensive_breakdown_umap(
+    umap_fused: np.ndarray,
+    umap_g: np.ndarray,
+    umap_t: np.ndarray,
+    df: pd.DataFrame,
+    out_path: Path,
+) -> None:
+    bin_s, bin_order, sub_s, sub_order = build_breakdown_series(df)
+    fig, axes = plt.subplots(2, 2, figsize=(16, 13), dpi=200)
+    fig.suptitle(
+        f"Defensive Breakdown UMAP Visualization — SA-TDGFormer Play Embeddings (N={len(umap_fused):,})",
+        fontsize=15,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # Custom high-contrast palettes so Breakdown stands out clearly over Normal plays
+    bin_colors = ["#4C72B0", "#D62728"]
+    sub_colors = ["#95A5A6", "#F39C12", "#8E44AD", "#D62728"]
+
+    for ax, coords, title in [
+        (axes[0, 0], umap_fused, "Fused Gnet+Tnet (512-dim) — Binary Breakdown"),
+        (axes[1, 0], umap_g, "Gnet Only (256-dim) — Binary Breakdown"),
+        (axes[1, 1], umap_t, "Tnet Only (256-dim) — Binary Breakdown"),
+    ]:
+        arr = bin_s.to_numpy()
+        for cat, col, sz, al in zip(bin_order, bin_colors, [5, 11], [0.30, 0.72]):
+            m = arr == cat
+            ax.scatter(
+                coords[m, 0], coords[m, 1], s=sz, alpha=al, color=col,
+                edgecolors="none", rasterized=True, label=f"{cat} ({int(m.sum())})",
+            )
+        ax.set_title(title, fontsize=12, fontweight="bold", pad=8)
+        ax.set_xlabel("UMAP-1")
+        ax.set_ylabel("UMAP-2")
+        ax.grid(True, linestyle="--", alpha=0.25)
+        ax.legend(loc="upper right", fontsize=8.5, frameon=True, framealpha=0.9, markerscale=2.0)
+
+    arr_sub = sub_s.to_numpy()
+    for cat, col, sz, al in zip(sub_order, sub_colors, [5, 11, 12, 13], [0.26, 0.72, 0.75, 0.80]):
+        m = arr_sub == cat
+        if int(m.sum()) == 0:
+            continue
+        axes[0, 1].scatter(
+            umap_fused[m, 0], umap_fused[m, 1], s=sz, alpha=al, color=col,
+            edgecolors="none", rasterized=True, label=f"{cat} ({int(m.sum())})",
+        )
+    axes[0, 1].set_title("Fused Gnet+Tnet (512-dim) — Breakdown Subtypes", fontsize=12, fontweight="bold", pad=8)
+    axes[0, 1].set_xlabel("UMAP-1")
+    axes[0, 1].set_ylabel("UMAP-2")
+    axes[0, 1].grid(True, linestyle="--", alpha=0.25)
+    axes[0, 1].legend(loc="upper right", fontsize=8.5, frameon=True, framealpha=0.9, markerscale=2.0)
+
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+    print(f"[plot] Saved {out_path}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Visualize SA-TDGFormer play embeddings with UMAP and t-SNE.")
     parser.add_argument("--features-npz", type=Path, default=Path("/home/riku/SA_TDGFormer/outputs/play_features.npz"))
@@ -270,11 +355,26 @@ def main() -> None:
     parser.add_argument("--tsne-perplexity", type=float, default=40.0)
     parser.add_argument("--pca-dim", type=int, default=50)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--from-cached-csv", action="store_true", help="Reuse cached coordinates in embeddings_2d.csv")
     args = parser.parse_args()
 
     t0 = time.time()
     plots_dir = args.out_dir / "plots"
     plots_dir.mkdir(parents=True, exist_ok=True)
+    out_csv = args.out_dir / "embeddings_2d.csv"
+
+    if args.from_cached_csv and out_csv.exists():
+        print(f"[load] Reusing cached 2D coordinates from {out_csv} ...")
+        coord_df = pd.read_csv(out_csv)
+        meta_df = coord_df
+        umap_fused = coord_df[["umap_x", "umap_y"]].to_numpy()
+        tsne_fused = coord_df[["tsne_x", "tsne_y"]].to_numpy()
+        umap_g = coord_df[["umap_g_x", "umap_g_y"]].to_numpy()
+        umap_t = coord_df[["umap_t_x", "umap_t_y"]].to_numpy()
+        plt.style.use("seaborn-v0_8-whitegrid")
+        plot_defensive_breakdown_umap(umap_fused, umap_g, umap_t, meta_df, plots_dir / "defensive_breakdown_umap.png")
+        print(f"[done] Cached Defensive Breakdown UMAP generated in {time.time() - t0:.1f}s!")
+        return
 
     # 1. Load features and metadata
     npz = np.load(args.features_npz)
@@ -365,6 +465,7 @@ def main() -> None:
     plot_method_overview(tsne_fused, meta_df, "t-SNE", plots_dir / "tsne_overview.png")
     plot_umap_vs_tsne(umap_fused, tsne_fused, meta_df, plots_dir / "umap_vs_tsne.png")
     plot_stream_comparison(umap_g, umap_t, umap_fused, meta_df, plots_dir / "stream_comparison_umap.png")
+    plot_defensive_breakdown_umap(umap_fused, umap_g, umap_t, meta_df, plots_dir / "defensive_breakdown_umap.png")
 
     print(f"[done] All visualizations completed in {time.time() - t0:.1f}s!")
 

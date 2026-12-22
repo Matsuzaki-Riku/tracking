@@ -1,0 +1,224 @@
+{
+  "noblitz_N2492": {
+    "full_14": {
+      "label": "Full 14 (Baseline)",
+      "num_nodes": 14,
+      "raw_umap": {
+        "fisher_2d": 0.0097,
+        "roc_auc_2d": 0.5916,
+        "knn15_bd_purity": 0.2085,
+        "knn15_bd_lift": 1.211
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.1629,
+        "roc_auc_2d": 0.6772,
+        "knn15_bd_purity": 0.248,
+        "knn15_bd_lift": 1.441
+      }
+    },
+    "players_only_13": {
+      "label": "No-Ball 13 (Players Only)",
+      "num_nodes": 13,
+      "raw_umap": {
+        "fisher_2d": 0.0024,
+        "roc_auc_2d": 0.5488,
+        "knn15_bd_purity": 0.1874,
+        "knn15_bd_lift": 1.089
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.0829,
+        "roc_auc_2d": 0.6474,
+        "knn15_bd_purity": 0.2084,
+        "knn15_bd_lift": 1.211
+      }
+    },
+    "inside_9": {
+      "label": "Inside 9 (Slot/TE/RB vs LB/S)",
+      "num_nodes": 9,
+      "raw_umap": {
+        "fisher_2d": 0.0019,
+        "roc_auc_2d": 0.5182,
+        "knn15_bd_purity": 0.1814,
+        "knn15_bd_lift": 1.053
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.1344,
+        "roc_auc_2d": 0.6551,
+        "knn15_bd_purity": 0.2051,
+        "knn15_bd_lift": 1.192
+      }
+    },
+    "defense_ball_8": {
+      "label": "Defense+Ball 8 (Zero Off)",
+      "num_nodes": 8,
+      "raw_umap": {
+        "fisher_2d": 0.0041,
+        "roc_auc_2d": 0.5326,
+        "knn15_bd_purity": 0.218,
+        "knn15_bd_lift": 1.266
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.1339,
+        "roc_auc_2d": 0.6519,
+        "knn15_bd_purity": 0.218,
+        "knn15_bd_lift": 1.266
+      }
+    },
+    "offense_ball_7": {
+      "label": "Offense+Ball 7 (Zero Def)",
+      "num_nodes": 7,
+      "raw_umap": {
+        "fisher_2d": 0.0095,
+        "roc_auc_2d": 0.6024,
+        "knn15_bd_purity": 0.1981,
+        "knn15_bd_lift": 1.151
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.1514,
+        "roc_auc_2d": 0.6778,
+        "knn15_bd_purity": 0.2298,
+        "knn15_bd_lift": 1.335
+      }
+    },
+    "outside_5": {
+      "label": "Outside 5 (Out WR vs Out CB)",
+      "num_nodes": 5,
+      "raw_umap": {
+        "fisher_2d": 0.0199,
+        "roc_auc_2d": 0.5795,
+        "knn15_bd_purity": 0.1972,
+        "knn15_bd_lift": 1.146
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.0824,
+        "roc_auc_2d": 0.628,
+        "knn15_bd_purity": 0.2067,
+        "knn15_bd_lift": 1.201
+      }
+    }
+  },
+  "strict_11p_nickel_N1602": {
+    "strict_full_14": {
+      "label": "11p-Nickel Full 14",
+      "num_nodes": 14,
+      "raw_umap": {
+        "fisher_2d": 0.0117,
+        "roc_auc_2d": 0.5937,
+        "knn15_bd_purity": 0.1926,
+        "knn15_bd_lift": 1.143
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.149,
+        "roc_auc_2d": 0.6827,
+        "knn15_bd_purity": 0.2378,
+        "knn15_bd_lift": 1.411
+      },
+      "pre_tulca_ssl_umap": {
+        "fisher_2d": 0.0906,
+        "roc_auc_2d": 0.6567,
+        "knn15_bd_purity": 0.2136,
+        "knn15_bd_lift": 1.267
+      }
+    },
+    "strict_noball_13": {
+      "label": "11p-Nickel No-Ball 13",
+      "num_nodes": 13,
+      "raw_umap": {
+        "fisher_2d": 0.0044,
+        "roc_auc_2d": 0.5466,
+        "knn15_bd_purity": 0.1825,
+        "knn15_bd_lift": 1.083
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.117,
+        "roc_auc_2d": 0.6569,
+        "knn15_bd_purity": 0.2111,
+        "knn15_bd_lift": 1.253
+      },
+      "pre_tulca_ssl_umap": {
+        "fisher_2d": 0.0706,
+        "roc_auc_2d": 0.6338,
+        "knn15_bd_purity": 0.2138,
+        "knn15_bd_lift": 1.269
+      }
+    },
+    "strict_inside_9": {
+      "label": "11p-Nickel Inside 9",
+      "num_nodes": 9,
+      "raw_umap": {
+        "fisher_2d": 0.0008,
+        "roc_auc_2d": 0.447,
+        "knn15_bd_purity": 0.176,
+        "knn15_bd_lift": 1.045
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.1065,
+        "roc_auc_2d": 0.6416,
+        "knn15_bd_purity": 0.1953,
+        "knn15_bd_lift": 1.159
+      }
+    },
+    "strict_outside_5": {
+      "label": "11p-Nickel Outside 5",
+      "num_nodes": 5,
+      "raw_umap": {
+        "fisher_2d": 0.0146,
+        "roc_auc_2d": 0.5555,
+        "knn15_bd_purity": 0.1835,
+        "knn15_bd_lift": 1.089
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.0643,
+        "roc_auc_2d": 0.6127,
+        "knn15_bd_purity": 0.177,
+        "knn15_bd_lift": 1.05
+      }
+    }
+  },
+  "single_side_developing_N3289": {
+    "defense_ball": {
+      "label": "Defense+Ball Only (V=8, N=3,289)",
+      "num_nodes": 8,
+      "raw_umap": {
+        "fisher_2d": 0.0091,
+        "roc_auc_2d": 0.5556,
+        "knn15_bd_purity": 0.2286,
+        "knn15_bd_lift": 1.207
+      },
+      "pre_tulca_ssl_umap": {
+        "fisher_2d": 0.0664,
+        "roc_auc_2d": 0.6417,
+        "knn15_bd_purity": 0.2399,
+        "knn15_bd_lift": 1.267
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.0901,
+        "roc_auc_2d": 0.6389,
+        "knn15_bd_purity": 0.2332,
+        "knn15_bd_lift": 1.231
+      }
+    },
+    "offense_ball": {
+      "label": "Offense+Ball Only (V=7, N=3,289)",
+      "num_nodes": 7,
+      "raw_umap": {
+        "fisher_2d": 0.0048,
+        "roc_auc_2d": 0.5682,
+        "knn15_bd_purity": 0.2082,
+        "knn15_bd_lift": 1.099
+      },
+      "pre_tulca_ssl_umap": {
+        "fisher_2d": 0.0549,
+        "roc_auc_2d": 0.6333,
+        "knn15_bd_purity": 0.2275,
+        "knn15_bd_lift": 1.201
+      },
+      "proposed_tulca_umap": {
+        "fisher_2d": 0.0681,
+        "roc_auc_2d": 0.6245,
+        "knn15_bd_purity": 0.2227,
+        "knn15_bd_lift": 1.176
+      }
+    }
+  }
+}

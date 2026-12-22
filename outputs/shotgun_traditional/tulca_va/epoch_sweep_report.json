@@ -1,0 +1,60 @@
+{
+  "dataset": "SHOTGUN + TRADITIONAL (ball_snap -> pass_arrived, N=5205)",
+  "raw_baseline_5fold": {
+    "roc_auc_mean": 0.6797,
+    "roc_auc_std": 0.0135,
+    "pr_auc_mean": 0.2858,
+    "pr_auc_std": 0.0244,
+    "fisher_2d_mean": 0.0851,
+    "noisy_shift_roc_auc_mean": 0.5622
+  },
+  "epoch_results": [
+    {
+      "epochs": 20,
+      "best_ssl_loss": 0.4834,
+      "bd_roc_auc": 0.6902,
+      "bd_pr_auc": 0.2798,
+      "bd_noisy_roc_auc": 0.6844,
+      "bd_cv_fisher_2d": 0.1391,
+      "bd_full_disc_fisher_2d": 0.1394,
+      "pass_roc_auc": 0.7251,
+      "pass_cv_fisher_2d": 0.3187
+    },
+    {
+      "epochs": 40,
+      "best_ssl_loss": 0.3386,
+      "bd_roc_auc": 0.7053,
+      "bd_pr_auc": 0.2978,
+      "bd_noisy_roc_auc": 0.7022,
+      "bd_cv_fisher_2d": 0.1374,
+      "bd_full_disc_fisher_2d": 0.2142,
+      "pass_roc_auc": 0.7402,
+      "pass_cv_fisher_2d": 0.3138
+    },
+    {
+      "epochs": 80,
+      "best_ssl_loss": 0.2434,
+      "bd_roc_auc": 0.7065,
+      "bd_pr_auc": 0.3208,
+      "bd_noisy_roc_auc": 0.7006,
+      "bd_cv_fisher_2d": 0.119,
+      "bd_full_disc_fisher_2d": 0.222,
+      "pass_roc_auc": 0.7475,
+      "pass_cv_fisher_2d": 0.3044
+    },
+    {
+      "epochs": 120,
+      "best_ssl_loss": 0.1964,
+      "bd_roc_auc": 0.7112,
+      "bd_pr_auc": 0.3197,
+      "bd_noisy_roc_auc": 0.707,
+      "bd_cv_fisher_2d": 0.1086,
+      "bd_full_disc_fisher_2d": 0.1937,
+      "pass_roc_auc": 0.7545,
+      "pass_cv_fisher_2d": 0.2777
+    }
+  ],
+  "best_epochs_selected": 120,
+  "promoted_to_default_outputs": true,
+  "elapsed_sec": 1204.69
+}

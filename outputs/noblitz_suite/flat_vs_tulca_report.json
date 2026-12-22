@@ -1,0 +1,20 @@
+{
+  "Proposed_4D_TULCA_27d": {
+    "roc_auc_mean": 0.7107,
+    "roc_auc_std": 0.0227,
+    "pr_auc_mean": 0.3269,
+    "pr_auc_std": 0.0313,
+    "fisher_2d_mean": 0.1472,
+    "noisy_shift_roc_auc_mean": 0.7072
+  },
+  "Flattened_1D_PCA27_LogReg": {
+    "roc_auc_mean": 0.6993,
+    "noisy_shift_roc_auc_mean": 0.6993,
+    "fisher_2d_mean": 0.1024
+  },
+  "Flattened_1D_Shrinkage_LDA_7168d": {
+    "roc_auc_mean": 0.6489,
+    "noisy_shift_roc_auc_mean": 0.6489,
+    "fisher_2d_mean": 0.0317
+  }
+}

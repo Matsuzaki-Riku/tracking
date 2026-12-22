@@ -1,14 +1,17 @@
 """
-Shotgun-Only End-to-End Pipeline (`shotgun_pipeline.py`):
+Shotgun + Traditional Dropback End-to-End Pipeline (`shotgun_pipeline.py`):
 
-1. Extracts plays with `offenseFormation == "SHOTGUN"` from `/home/riku/data/nfl/plays.csv`
-   and filters `/home/riku/data/nfl/tracking_filtered.csv` into `/home/riku/data/nfl/tracking_shotgun.csv`.
-2. Preprocesses Shotgun plays into `(N_sg, 3, 64, 14)` -> `data/nfl_plays_T64_shotgun.npz`.
-3. Builds translation-invariant tactical relational graphs -> `data/nfl_tactical_graph_shotgun.npz`.
-4. Trains Distance-Edge Semantic SA-TDGFormer SSL exclusively on Shotgun plays and exports
-   the 4th-order tensor `(N_sg, 14, 16, 32)` -> `outputs/shotgun/semantic_4d_tensor.npz`.
-5. Runs 4th-order TULCA comparative verification & Visual Analytics -> `outputs/shotgun/tulca_va/`
-   plus Shotgun-specific UMAP & t-SNE manifold visualization (`5_shotgun_umap_tsne.png`).
+Time window: `ball_snap` to `pass_arrived` (excluding post-catch YAC, resampled to T=64 frames, T_sem=16 phases).
+Play filter: `offenseFormation == "SHOTGUN"` AND `typeDropback == "TRADITIONAL"`.
+
+1. Extracts matching plays from `/home/riku/data/nfl/plays.csv` and filters
+   `/home/riku/data/nfl/tracking_filtered.csv` into `/home/riku/data/nfl/tracking_shotgun_traditional.csv`.
+2. Preprocesses plays (`ball_snap` -> end of play) into `(N, 3, 64, 14)` -> `data/nfl_plays_T64_shotgun_trad.npz`.
+3. Builds translation-invariant tactical relational graphs -> `data/nfl_tactical_graph_shotgun_trad.npz`.
+4. Trains Distance-Edge Semantic SA-TDGFormer SSL and exports the 4th-order tensor
+   `(N, 14, 16, 32)` -> `outputs/shotgun_traditional/semantic_4d_tensor.npz`.
+5. Runs 4th-order TULCA comparative verification & Visual Analytics -> `outputs/shotgun_traditional/tulca_va/`
+   plus UMAP & t-SNE manifold visualization (`5_shotgun_traditional_umap_tsne.png`).
 """
 
 from __future__ import annotations
@@ -25,28 +28,44 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import seaborn as sns
 import umap
 from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
 from sklearn.preprocessing import StandardScaler
 
 from preprocess import preprocess_dataset
-from visualize_embeddings import PASS_RESULT_LABELS, prepare_categorical_series, scatter_categorical, scatter_continuous
+from visualize_embeddings import (
+    PASS_RESULT_LABELS,
+    build_breakdown_series,
+    prepare_categorical_series,
+    scatter_categorical,
+    scatter_continuous,
+)
 
 
-def extract_shotgun_csv(
+def extract_filtered_csv(
     plays_csv: Path,
     tracking_csv: Path,
     out_csv: Path,
     formation: str = "SHOTGUN",
+    dropback: str = "TRADITIONAL",
 ) -> int:
-    """Stream-filter tracking_filtered.csv to keep only plays matching `offenseFormation == formation`."""
+    """
+    Stream-filter tracking_filtered.csv to keep only plays matching
+    `offenseFormation == formation` AND `typeDropback == dropback`.
+    """
     t0 = time.time()
-    plays_df = pd.read_csv(plays_csv, usecols=["gameId", "playId", "offenseFormation"])
-    sg_df = plays_df[plays_df["offenseFormation"].astype(str).str.upper() == formation.upper()]
-    valid_keys = set(zip(sg_df["gameId"].astype(int), sg_df["playId"].astype(int)))
-    print(f"[shotgun_csv] Found {len(valid_keys):,} plays with offenseFormation == '{formation}' in {plays_csv.name}")
+    plays_df = pd.read_csv(plays_csv, usecols=["gameId", "playId", "offenseFormation", "typeDropback"])
+    cond = plays_df["offenseFormation"].astype(str).str.upper() == formation.upper()
+    if dropback:
+        cond = cond & (plays_df["typeDropback"].astype(str).str.upper() == dropback.upper())
+
+    sub_df = plays_df[cond]
+    valid_keys = set(zip(sub_df["gameId"].astype(int), sub_df["playId"].astype(int)))
+    print(
+        f"[filter_csv] Found {len(valid_keys):,} plays with offenseFormation=='{formation}' "
+        f"& typeDropback=='{dropback}' in {plays_csv.name}"
+    )
 
     out_csv.parent.mkdir(parents=True, exist_ok=True)
     kept_rows = 0
@@ -69,7 +88,7 @@ def extract_shotgun_csv(
                 matched_plays.add(key)
 
     print(
-        f"[shotgun_csv] Wrote {kept_rows:,} rows ({len(matched_plays):,} tracked plays) to {out_csv} "
+        f"[filter_csv] Wrote {kept_rows:,} rows ({len(matched_plays):,} tracked plays) to {out_csv} "
         f"({out_csv.stat().st_size / 1e6:.1f} MB) in {time.time() - t0:.1f}s"
     )
     return len(matched_plays)
@@ -81,31 +100,30 @@ def run_step(cmd: list[str], desc: str) -> None:
     subprocess.run(cmd, check=True)
 
 
-def generate_shotgun_umap_tsne(
+def generate_umap_tsne(
     sem_npz: Path,
     plays_csv: Path,
     out_dir: Path,
     seed: int = 42,
 ) -> None:
     """
-    Visualize Shotgun-only play representations (pooled across V, T from the 4th-order semantic tensor)
-    using UMAP and t-SNE colored by Personnel Grouping, Pass Result, Dropback Type, and EPA.
+    Visualize SHOTGUN + TRADITIONAL play representations using UMAP and t-SNE
+    colored by Offensive Personnel, Defensive Personnel, Pass Result, and EPA.
     """
-    print("\n=== Generating Shotgun-Only UMAP & t-SNE Visualization ===")
+    print("\n=== Generating SHOTGUN + TRADITIONAL UMAP & t-SNE Visualization ===")
     d = np.load(sem_npz)
-    X_sem_4d = d["X_semantic"].astype(np.float32)  # (N_sg, 14, 16, 32)
+    X_sem_4d = d["X_semantic"].astype(np.float32)  # (N, 14, 16, 32)
     game_ids = d["game_ids"]
     play_ids = d["play_ids"]
 
-    # Concatenate Offense mean (nodes 1..6), Defense mean (nodes 7..13), Ball (node 0), and Temporal late-phase mean
-    off_vec = X_sem_4d[:, 1:7, :, :].mean(axis=(1, 2))      # (N, 32)
-    def_vec = X_sem_4d[:, 7:14, :, :].mean(axis=(1, 2))     # (N, 32)
-    late_vec = X_sem_4d[:, 1:, 8:, :].mean(axis=(1, 2))     # (N, 32)
-    X_play = StandardScaler().fit_transform(np.concatenate([off_vec, def_vec, late_vec], axis=1))  # (N, 96)
+    off_vec = X_sem_4d[:, 1:7, :, :].mean(axis=(1, 2))
+    def_vec = X_sem_4d[:, 7:14, :, :].mean(axis=(1, 2))
+    late_vec = X_sem_4d[:, 1:, 8:, :].mean(axis=(1, 2))
+    X_play = StandardScaler().fit_transform(np.concatenate([off_vec, def_vec, late_vec], axis=1))
 
     plays_df = pd.read_csv(
         plays_csv,
-        usecols=["gameId", "playId", "personnelO", "passResult", "typeDropback", "epa", "playResult"],
+        usecols=["gameId", "playId", "personnelO", "personnelD", "passResult", "epa", "playResult"],
     )
     meta = pd.DataFrame({"gameId": game_ids, "playId": play_ids}).merge(plays_df, on=["gameId", "playId"], how="left")
 
@@ -116,37 +134,46 @@ def generate_shotgun_umap_tsne(
     plt.style.use("seaborn-v0_8-whitegrid")
     fig, axes = plt.subplots(2, 2, figsize=(16, 13), dpi=200)
     fig.suptitle(
-        f"Shotgun-Only Semantic Play Embeddings (N={len(X_play):,}) — UMAP & t-SNE",
+        f"SHOTGUN + TRADITIONAL Semantic Play Embeddings (N={len(X_play):,}) — UMAP & t-SNE",
         fontsize=15,
         fontweight="bold",
         y=0.98,
     )
 
-    pers_s, pers_order = prepare_categorical_series(meta["personnelO"], top_k=5)
+    bd_s, bd_order, _, _ = build_breakdown_series(meta)
     pass_s, pass_order = prepare_categorical_series(meta["passResult"], top_k=5, label_map=PASS_RESULT_LABELS)
-    drop_s, drop_order = prepare_categorical_series(meta["typeDropback"], top_k=5)
+    pers_o, pers_o_order = prepare_categorical_series(meta["personnelO"], top_k=5)
     epa_vals = pd.to_numeric(meta["epa"], errors="coerce").to_numpy()
 
-    scatter_categorical(
-        axes[0, 0], umap_xy, pers_s, pers_order,
-        title="UMAP — Offensive Personnel (within SHOTGUN)", xlabel="UMAP-1", ylabel="UMAP-2",
-    )
+    arr_bd = bd_s.to_numpy()
+    for cat, col, sz, al in zip(bd_order, ["#4C72B0", "#D62728"], [6, 12], [0.30, 0.72]):
+        m = arr_bd == cat
+        axes[0, 0].scatter(
+            umap_xy[m, 0], umap_xy[m, 1], s=sz, alpha=al, color=col,
+            edgecolors="none", rasterized=True, label=f"{cat} ({int(m.sum())})",
+        )
+    axes[0, 0].set_title("UMAP — Defensive Breakdown", fontsize=12, fontweight="bold", pad=8)
+    axes[0, 0].set_xlabel("UMAP-1", fontsize=10)
+    axes[0, 0].set_ylabel("UMAP-2", fontsize=10)
+    axes[0, 0].grid(True, linestyle="--", alpha=0.25)
+    axes[0, 0].legend(loc="upper right", fontsize=8, frameon=True, framealpha=0.88, markerscale=2.0)
+
     scatter_categorical(
         axes[0, 1], umap_xy, pass_s, pass_order,
-        title="UMAP — Pass Result (within SHOTGUN)", xlabel="UMAP-1", ylabel="UMAP-2",
+        title="UMAP — Pass Result", xlabel="UMAP-1", ylabel="UMAP-2",
     )
     scatter_categorical(
-        axes[1, 0], tsne_xy, drop_s, drop_order,
-        title="t-SNE — Dropback Type (within SHOTGUN)", xlabel="t-SNE-1", ylabel="t-SNE-2",
+        axes[1, 0], tsne_xy, pers_o, pers_o_order,
+        title="t-SNE — Offensive Personnel", xlabel="t-SNE-1", ylabel="t-SNE-2",
     )
     scatter_continuous(
         axes[1, 1], tsne_xy, epa_vals,
-        title="t-SNE — EPA (clipped to [-2.5, 2.5], within SHOTGUN)",
+        title="t-SNE — EPA (clipped to [-2.5, 2.5])",
         xlabel="t-SNE-1", ylabel="t-SNE-2",
         vmin=-2.5, vmax=2.5, cbar_label="Expected Points Added (EPA)",
     )
 
-    out_png = out_dir / "5_shotgun_umap_tsne.png"
+    out_png = out_dir / "5_shotgun_traditional_umap_tsne.png"
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(out_png, bbox_inches="tight")
     plt.close(fig)
@@ -155,39 +182,58 @@ def generate_shotgun_umap_tsne(
 
 def main() -> None:
     base_dir = Path("/home/riku/SA_TDGFormer")
-    parser = argparse.ArgumentParser(description="Run Shotgun-only Semantic SA-TDGFormer + 4D TULCA pipeline.")
+    parser = argparse.ArgumentParser(description="Run SHOTGUN + TRADITIONAL Semantic SA-TDGFormer + 4D TULCA pipeline.")
+    parser.add_argument("--formation", type=str, default="SHOTGUN")
+    parser.add_argument("--dropback", type=str, default="TRADITIONAL")
     parser.add_argument("--plays-csv", type=Path, default=Path("/home/riku/data/nfl/plays.csv"))
     parser.add_argument("--tracking-csv", type=Path, default=Path("/home/riku/data/nfl/tracking_filtered.csv"))
-    parser.add_argument("--shotgun-csv", type=Path, default=Path("/home/riku/data/nfl/tracking_shotgun.csv"))
-    parser.add_argument("--plays-npz", type=Path, default=base_dir / "data/nfl_plays_T64_shotgun.npz")
-    parser.add_argument("--graph-npz", type=Path, default=base_dir / "data/nfl_tactical_graph_shotgun.npz")
-    parser.add_argument("--sem-npz", type=Path, default=base_dir / "outputs/shotgun/semantic_4d_tensor.npz")
-    parser.add_argument("--ckpt-path", type=Path, default=base_dir / "checkpoints/semantic_satdgformer_shotgun.pt")
-    parser.add_argument("--tulca-dir", type=Path, default=base_dir / "outputs/shotgun/tulca_va")
+    parser.add_argument("--filtered-csv", type=Path, default=Path("/home/riku/data/nfl/tracking_shotgun_traditional.csv"))
+    parser.add_argument("--plays-npz", type=Path, default=base_dir / "data/nfl_plays_T64_shotgun_trad.npz")
+    parser.add_argument("--graph-npz", type=Path, default=base_dir / "data/nfl_tactical_graph_shotgun_trad.npz")
+    parser.add_argument("--sem-npz", type=Path, default=base_dir / "outputs/shotgun_traditional/semantic_4d_tensor.npz")
+    parser.add_argument("--ckpt-path", type=Path, default=base_dir / "checkpoints/semantic_satdgformer_shotgun_trad.pt")
+    parser.add_argument("--tulca-dir", type=Path, default=base_dir / "outputs/shotgun_traditional/tulca_va")
     parser.add_argument("--epochs", type=int, default=40)
     parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument(
+        "--end-mode",
+        type=str,
+        default="pass_arrived",
+        choices=["end", "pass_arrived"],
+        help="Time window endpoint: 'pass_arrived' (snap to pass arrival, no YAC) or 'end'",
+    )
+    parser.add_argument("--force-extract", action="store_true")
     args = parser.parse_args()
 
     t_all = time.time()
     py = sys.executable
 
-    # Step 1: Extract Shotgun-only tracking CSV
-    extract_shotgun_csv(args.plays_csv, args.tracking_csv, args.shotgun_csv, formation="SHOTGUN")
+    # Step 1: Extract SHOTGUN + TRADITIONAL tracking CSV (reuse if already present)
+    if args.force_extract or not args.filtered_csv.exists():
+        extract_filtered_csv(
+            args.plays_csv,
+            args.tracking_csv,
+            args.filtered_csv,
+            formation=args.formation,
+            dropback=args.dropback,
+        )
+    else:
+        print(f"[filter_csv] Reusing existing {args.filtered_csv}")
 
-    # Step 2: Preprocess Shotgun CSV into (N_sg, 3, 64, 14)
-    preprocess_dataset(args.shotgun_csv, args.plays_npz, target_frames=64)
+    # Step 2: Preprocess (`ball_snap` -> `pass_arrived`, resampled to T=64)
+    preprocess_dataset(args.filtered_csv, args.plays_npz, target_frames=64, end_mode=args.end_mode)
 
-    # Step 3: Build translation-invariant tactical graph for Shotgun plays
+    # Step 3: Build translation-invariant tactical graph
     run_step(
         [
             py, "-u", str(base_dir / "tactical_graph.py"),
             "--in-npz", str(args.plays_npz),
             "--out-npz", str(args.graph_npz),
         ],
-        "Step 3: Build Shotgun Tactical Relational Graph",
+        "Step 3: Build SHOTGUN + TRADITIONAL Tactical Relational Graph",
     )
 
-    # Step 4: Train Semantic SA-TDGFormer SSL on Shotgun plays & export 4D tensor
+    # Step 4: Train Semantic SA-TDGFormer SSL & export 4th-order tensor
     run_step(
         [
             py, "-u", str(base_dir / "semantic_satdgformer.py"),
@@ -197,10 +243,10 @@ def main() -> None:
             "--epochs", str(args.epochs),
             "--batch-size", str(args.batch_size),
         ],
-        "Step 4: Train Shotgun Semantic SA-TDGFormer SSL & Export 4th-Order Tensor",
+        "Step 4: Train SHOTGUN + TRADITIONAL Semantic SA-TDGFormer SSL & Export 4th-Order Tensor",
     )
 
-    # Step 5: Run 4th-order TULCA Comparative Analysis & Visual Analytics on Shotgun plays
+    # Step 5: Run 4th-order TULCA Comparative Analysis & Visual Analytics
     run_step(
         [
             py, "-u", str(base_dir / "tulca_analysis.py"),
@@ -209,11 +255,11 @@ def main() -> None:
             "--plays-csv", str(args.plays_csv),
             "--out-dir", str(args.tulca_dir),
         ],
-        "Step 5: Run Shotgun 4th-Order TULCA Comparative Analysis & VA",
+        "Step 5: Run SHOTGUN + TRADITIONAL 4th-Order TULCA Comparative Analysis & VA",
     )
 
-    # Step 6: Generate Shotgun-only UMAP & t-SNE visualization
-    generate_shotgun_umap_tsne(args.sem_npz, args.plays_csv, args.tulca_dir)
+    # Step 6: Generate UMAP & t-SNE visualization
+    generate_umap_tsne(args.sem_npz, args.plays_csv, args.tulca_dir)
 
     print(f"\n[shotgun_pipeline] ALL STEPS COMPLETED in {time.time() - t_all:.1f}s!")
 
