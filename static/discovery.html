@@ -62,18 +62,21 @@
   }
   .nav-tabs {
     display: flex;
-    gap: 6px;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
   .nav-tab {
     background: var(--surface);
     color: var(--muted);
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 12px;
+    padding: 5px 8px;
+    font-size: 11px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s;
+    white-space: nowrap;
   }
   .nav-tab:hover { color: var(--text); border-color: var(--accent); }
   .nav-tab.active {
@@ -444,6 +447,46 @@
     max-width: 290px;
     box-shadow: 0 8px 20px rgba(0,0,0,0.55);
   }
+  .tactic-badge {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 10.5px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+  }
+  .tactic-badge strong { color: #fef08a; }
+  .grid-t6-2col {
+    flex: 1;
+    min-height: 410px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 10px;
+  }
+  .grid-t7-h2h {
+    flex: 1;
+    min-height: 360px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 10px;
+  }
+  .twin-card {
+    background: #111b2e;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .twin-card:hover { border-color: var(--accent); background: #1a2946; }
+  .twin-card.win { border-left: 3px solid #ef4444; }
+  .twin-card.stop { border-left: 3px solid #3b82f6; }
+  .ct-cell { cursor: pointer; font-weight: 600; transition: outline 0.1s; }
+  .ct-cell:hover { outline: 2px solid #facc15; z-index: 3; position: relative; }
 </style>
 </head>
 <body>
@@ -451,14 +494,16 @@
 <header>
   <div class="brand">
     <h1>SA-TDGFormer × 4階TULCA 総合発見・検証スタジオ</h1>
-    <span class="tag">No-Blitz 16実験 &amp; 11p×Nickel &amp; 2018実成績</span>
+    <span class="tag">No-Blitz・11p統制・多様体・16種ラベル・同一戦術再学習・元SA-TDGFormer</span>
   </div>
   <div class="nav-tabs">
-    <button class="nav-tab active" onclick="switchMainTab('tab1', this)">1. 新発見＆13モデル比較検証</button>
-    <button class="nav-tab" onclick="switchMainTab('tab2', this)">2. ライブTULCA＆比較ラベル切替ラボ</button>
-    <button class="nav-tab" onclick="switchMainTab('tab3', this)">3. NFL 32チーム戦術＆時間波形</button>
-    <button class="nav-tab" onclick="switchMainTab('tab4', this)">4. 全実験横断ベンチマーク表</button>
-    <button class="nav-tab" onclick="switchMainTab('tab5', this)">5. 2018年NFL実成績＆11p厳密統制</button>
+    <button class="nav-tab active" onclick="switchMainTab('tab1', this)">1. 新発見＆13モデル</button>
+    <button class="nav-tab" onclick="switchMainTab('tab2', this)">2. ライブTULCAラボ</button>
+    <button class="nav-tab" onclick="switchMainTab('tab3', this)">3. NFL 32チーム戦術</button>
+    <button class="nav-tab" onclick="switchMainTab('tab4', this)">4. 横断ベンチマーク</button>
+    <button class="nav-tab" onclick="switchMainTab('tab5', this)">5. 2018実成績＆11p</button>
+    <button class="nav-tab" onclick="switchMainTab('tab6', this)">6. コア・多様体・16ラベル</button>
+    <button class="nav-tab" onclick="switchMainTab('tab7', this)">7. 同一戦術・元SA-TDGFormer</button>
   </div>
 </header>
 
@@ -568,6 +613,8 @@
           <button class="btn" onclick="applyLabQuickPreset('scheme_raw')">同・生座標TULCA (比較用)</button>
           <button class="btn" onclick="applyLabQuickPreset('3rd_sem')">3rd&amp;6+ vs 1stDown (提案AI)</button>
           <button class="btn" onclick="applyLabQuickPreset('la_off')">LAラムズ攻撃 vs 他31チーム</button>
+          <button class="btn" onclick="applyLabQuickPreset('tactic_3x1_2h')">同一戦術: 3x1×2-High内</button>
+          <button class="btn" onclick="applyLabQuickPreset('tactic_1h_press')">同一戦術: 1H-Press内</button>
         </div>
       </div>
 
@@ -594,6 +641,8 @@
               <option value="off_team_vs_rest">5. 特定【攻撃チーム】vs 他31チーム</option>
               <option value="def_team_vs_rest">6. 特定【守備チーム】vs 他チーム</option>
               <option value="complete">7. パス成否 (Complete vs 不成功)</option>
+              <option value="shell_2high_vs_1high">8. 守備殻 (2-High vs 1-High)</option>
+              <option value="off_trips_vs_2x2">9. 攻撃隊形 (3x1_Trips vs 2x2_Balanced)</option>
             </select>
 
             <div id="wrap-focus-team" style="display:none;margin-bottom:6px;">
@@ -636,7 +685,7 @@
 
           <div class="lab-ctrl">
             <h3>3. サブテンソル切り出し (Mode 0, 1, 2)</h3>
-            <div style="display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:4px;margin-bottom:6px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:4px;margin-bottom:5px;">
               <select id="lab-off-filter" onchange="runLiveTulca()"><option value="ALL">全攻撃Team</option></select>
               <select id="lab-def-filter" onchange="runLiveTulca()"><option value="ALL">全守備Team</option></select>
               <select id="lab-down" onchange="runLiveTulca()">
@@ -644,6 +693,24 @@
                 <option value="1">1st</option>
                 <option value="2">2nd</option>
                 <option value="3">3rd</option>
+              </select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px;">
+              <select id="lab-off-form" onchange="runLiveTulca()">
+                <option value="ALL">全攻撃戦術</option>
+                <option value="3x1_Trips">3x1_Trips</option>
+                <option value="2x2_Balanced">2x2_Balanced</option>
+                <option value="Condensed_Bunch">Condensed_Bunch</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="lab-def-shell" onchange="runLiveTulca()">
+                <option value="ALL">全守備殻</option>
+                <option value="1High_Press (Cov1/P3)">1H-Press (Cov1)</option>
+                <option value="1High_Off (Cov3)">1H-Off (Cov3)</option>
+                <option value="2High_Press (Cov2)">2H-Press (Cov2)</option>
+                <option value="2High_Off (Cov4/T2)">2H-Off (Cov4)</option>
+                <option value="1-High">1-High (全般)</option>
+                <option value="2-High">2-High (全般)</option>
               </select>
             </div>
 
@@ -984,6 +1051,268 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 6: CORE SIZE, MANIFOLD & 16-LABEL TULCA ==================== -->
+    <section id="tab6" class="tab-pane">
+      <div class="btn-row">
+        <button class="btn finding active" id="t6-subbtn-core" onclick="switchTab6Sub('core', this)">6A. コアサイズ &amp; 人数削減UMAP</button>
+        <button class="btn finding" id="t6-subbtn-man" onclick="switchTab6Sub('man', this)">6B. 9手法多様体 &amp; テンソル分解</button>
+        <button class="btn finding" id="t6-subbtn-ml" onclick="switchTab6Sub('ml', this)">6C. 16種ラベル &amp; 多クラス TULCA</button>
+        <button class="btn finding" id="t6-subbtn-gal" onclick="switchTab6Sub('gal', this)">6D. 図表ギャラリー (12枚)</button>
+      </div>
+
+      <!-- 6A -->
+      <div id="t6-pane-core" class="subpane active">
+        <div class="kpi-strip">
+          <div class="kpi good">最適コアサイズ:<strong>3×3×3 / 4×4×4</strong></div>
+          <div class="kpi warn">過学習確認 (8×8×8):<strong id="t6-kpi-overfit">ROC 0.645↓</strong></div>
+          <div class="kpi good">人数削減 UMAP (Full-14 Lift):<strong id="t6-kpi-rpu">-</strong></div>
+        </div>
+        <div class="grid-t6-2col">
+          <div class="card">
+            <div class="card-hdr">
+              <span>TULCAコアテンソルサイズ推移 (No-Blitz Full-14, 2³→8³ + 72d)</span>
+              <span class="sub">5-Fold ROC / CP Lift / UMAP Lift</span>
+            </div>
+            <div class="card-body"><canvas id="cv-t6-core" class="cv"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr">
+              <span>人数削減 UMAP 比較表 (TULCA+UMAP vs Raw UMAP)</span>
+              <span class="sub">No-Blitz / Strict 11p / 片側陣営</span>
+            </div>
+            <div class="card-body" style="overflow:auto;">
+              <table class="bench-tbl">
+                <thead><tr><th>母集団</th><th>条件 (V)</th><th>Raw Fisher</th><th>提案 Fisher</th><th>Raw Lift</th><th>提案 Lift</th><th>提案 ROC</th></tr></thead>
+                <tbody id="tbody-t6-rpu"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6B -->
+      <div id="t6-pane-man" class="subpane">
+        <div class="btn-row">
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600;">比較ステージ:</span>
+          <select id="t6-man-stage" onchange="drawTab6Manifold()">
+            <option value="post_tulca_4x4x4" selected>Post-TULCA 4×4×4 (64d)</option>
+            <option value="post_tulca_3x3x3">Post-TULCA 3×3×3 (27d)</option>
+            <option value="pre_tulca_ssl">Pre-TULCA SSL (TULCAなし)</option>
+            <option value="raw_xys">Raw (x,y,s) (生座標)</option>
+          </select>
+          <select id="t6-man-metric" onchange="drawTab6Manifold()">
+            <option value="rbf_roc_2d" selected>RBF-ROC (2D)</option>
+            <option value="linear_roc_2d">Linear-ROC (2D)</option>
+            <option value="knn15_lift">kNN-15 Lift</option>
+            <option value="fisher_2d">2D Fisher分離度</option>
+          </select>
+        </div>
+        <div class="grid-t6-2col">
+          <div class="card">
+            <div class="card-hdr">
+              <span id="t6-man-title">9手法 多様体学習・テンソル分解比較 (No-Blitz Full-14)</span>
+              <span class="sub">橙=t-SNE / 緑=UMAP / 青=線形・分解系</span>
+            </div>
+            <div class="card-body"><canvas id="cv-t6-man" class="cv"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>Out-of-Sample &amp; t-SNE Perplexity解析 (参考図)</span></div>
+            <div class="card-body" style="padding:8px;overflow:auto;display:flex;align-items:center;justify-content:center;">
+              <img src="/api/figure/man_3" class="fig-preview" alt="t-SNE & OOS Analysis" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6C -->
+      <div id="t6-pane-ml" class="subpane">
+        <div class="btn-row">
+          <button class="btn active" id="t6-ml-btn-bin" onclick="setT6MlGroup('bin', this)">12種 バイナリラベル (K=2)</button>
+          <button class="btn" id="t6-ml-btn-mc" onclick="setT6MlGroup('mc', this)">4種 多クラスラベル (K=3,4)</button>
+          <button class="btn" id="t6-ml-btn-sc" onclick="setT6MlGroup('sc', this)">6種 Strict 11p ショートカット除去</button>
+        </div>
+        <div class="card" style="flex:1;min-height:430px;">
+          <div class="card-hdr">
+            <span id="t6-ml-title">12種ラベル比較 (5-Fold ROC-AUC: Semantic AI vs Raw vs Rule)</span>
+            <span class="sub">赤=提案Semantic AI / 青=Raw / 灰=Rule</span>
+          </div>
+          <div class="card-body"><canvas id="cv-t6-ml" class="cv"></canvas></div>
+        </div>
+      </div>
+
+      <!-- 6D -->
+      <div id="t6-pane-gal" class="subpane">
+        <div class="card" style="flex:1;min-height:430px;">
+          <div class="card-hdr">
+            <span>Tab 6 図表ギャラリー (12枚)</span>
+            <span id="t6-fig-cap" class="sub">-</span>
+          </div>
+          <div class="btn-row" id="t6-fig-btns" style="padding:8px;border-bottom:1px solid var(--border);background:#111a2c;"></div>
+          <div class="card-body" style="padding:8px;overflow:auto;display:flex;align-items:center;justify-content:center;">
+            <img id="t6-fig-img" class="fig-preview" alt="Tab 6 Figure" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: SAME-TACTIC, RETRAINING, ORIG SA-TDGFORMER & LABELED DATA ==================== -->
+    <section id="tab7" class="tab-pane">
+      <div class="btn-row">
+        <button class="btn finding active" id="t7-subbtn-h2h" onclick="switchTab7Sub('h2h', this)">7A. 再学習 &amp; 元SA-TDGFormer 直接対決</button>
+        <button class="btn finding" id="t7-subbtn-sub" onclick="switchTab7Sub('sub', this)">7B. 部分テンソル &amp; クロス戦術転移</button>
+        <button class="btn finding" id="t7-subbtn-twin" onclick="switchTab7Sub('twin', this)">7C. 1:1 マッチド・ツイン乖離 &amp; 実プレー</button>
+        <button class="btn finding" id="t7-subbtn-lbl" onclick="switchTab7Sub('lbl', this)">7D. 戦術ラベリング済みデータ探索</button>
+        <button class="btn finding" id="t7-subbtn-gal" onclick="switchTab7Sub('gal', this)">7E. 図表ギャラリー (11枚)</button>
+      </div>
+
+      <!-- 7A -->
+      <div id="t7-pane-h2h" class="subpane active">
+        <div class="kpi-strip">
+          <div class="kpi good">Orig Direct D512 (2H-Off):<strong>0.7484</strong></div>
+          <div class="kpi good">Orig Direct D512 (3x1×2H):<strong>0.7138 (+0.105 vs Flat)</strong></div>
+          <div class="kpi warn">Sem OA-FT Ball注意激減:<strong>24.7%→1.2% / Out4=0.754</strong></div>
+          <div class="kpi">役割分担:<strong>Shift不変=Sem / Jitter耐性=Orig</strong></div>
+        </div>
+        <div class="btn-row">
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600;">固定戦術コホート:</span>
+          <select id="t7-cohort" onchange="drawTab7H2H()">
+            <option value="3x1_Trips" selected>3x1_Trips (同一オフェンス, N=1,143)</option>
+            <option value="1High_Press">1High_Press Cov1 (同一ディフェンス・マン, N=736)</option>
+            <option value="2High_Off">2High_Off Cov4 (同一ディフェンス・ゾーン, N=629)</option>
+            <option value="3x1_Trips_x_2High">3x1 × 2-High (同一マッチアップ, N=631)</option>
+          </select>
+          <span style="margin-left:10px;font-size:11.5px;color:var(--muted);">右パネル表示:</span>
+          <button class="btn active" id="t7-diag-rob" onclick="setT7DiagMode('rob')">並進シフト / ジッター耐性</button>
+          <button class="btn" id="t7-diag-att" onclick="setT7DiagMode('att')">TULCA空間注意 (Ball/QB/Out4)</button>
+        </div>
+        <div class="grid-t7-h2h">
+          <div class="card">
+            <div class="card-hdr">
+              <span id="t7-h2h-title">11手法 直接対決 (5-Fold CV ROC-AUC)</span>
+              <span class="sub">緑=Semantic / 赤系=元SA-TDGFormer / 濃緑=Direct D512</span>
+            </div>
+            <div class="card-body"><canvas id="cv-t7-h2h" class="cv"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr">
+              <span id="t7-diag-title">ノイズ頑健性 (Clean vs Shift 3yd vs Shift+Jitter)</span>
+              <span class="sub" id="t7-diag-sub">SemはShift完全不変 / OrigはJitter高耐性</span>
+            </div>
+            <div class="card-body"><canvas id="cv-t7-diag" class="cv"></canvas></div>
+          </div>
+        </div>
+        <div class="card" style="max-height:190px;overflow:auto;">
+          <table class="bench-tbl">
+            <thead>
+              <tr><th>固定戦術</th><th>Raw</th><th>Rule</th><th>Sem Glob</th><th>Sem Warm</th><th>Sem OA-FT</th><th>Orig Pre9985</th><th>Orig Glob(PCA32)</th><th>Orig Glob(D512)</th><th>Orig Flat512</th><th>Orig OA-FT</th></tr>
+            </thead>
+            <tbody id="tbody-t7-h2h"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 7B -->
+      <div id="t7-pane-sub" class="subpane">
+        <div class="btn-row">
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600;">表示モデル系統:</span>
+          <button class="btn active" id="t7-sub-sem" onclick="setT7SubModel('sem')">Semantic SA-TDGFormer</button>
+          <button class="btn" id="t7-sub-orig" onclick="setT7SubModel('orig')">Original SA-TDGFormer (PCA32)</button>
+        </div>
+        <div class="card" style="overflow:auto;">
+          <div class="card-hdr">
+            <span id="t7-sub-tbl-title">ゼロボール部分テンソル寄与度 (Warm-Start / OA-FT ROC-AUC, 括弧=OA−Raw)</span>
+            <span class="sub">Outside-4 = 外WR2+外CB2 (球・QBゼロ)</span>
+          </div>
+          <table class="corr-tbl" id="tbl-t7-sub"></table>
+        </div>
+        <div class="grid-t6-2col" style="min-height:260px;">
+          <div class="card" style="overflow:auto;">
+            <div class="card-hdr">
+              <span>4×4 ディフェンス殻 ゼロショット転移行列 (Train行→Test列)</span>
+              <span class="sub" id="t7-def-tr-sub">-</span>
+            </div>
+            <table class="corr-tbl" id="tbl-t7-def-tr"></table>
+          </div>
+          <div class="card" style="overflow:auto;">
+            <div class="card-hdr">
+              <span>3×3 オフェンス隊形 ゼロショット転移行列 (Train行→Test列)</span>
+              <span class="sub" id="t7-off-tr-sub">-</span>
+            </div>
+            <table class="corr-tbl" id="tbl-t7-off-tr"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7C -->
+      <div id="t7-pane-twin" class="subpane">
+        <div class="btn-row">
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600;">ツイン乖離コホート:</span>
+          <button class="btn active" id="t7-tw-3x1" onclick="setT7TwinCohort('3x1_Trips')">3x1_Trips (201ペア)</button>
+          <button class="btn" id="t7-tw-1h" onclick="setT7TwinCohort('1High_Press')">1High_Press (138ペア)</button>
+          <span class="sub" style="margin-left:8px;color:#fde68a;font-size:11px;">※ Sem/Origは全T=64非因果エンコーダのためT1–3でも将来文脈を含む。物理指標のみ各tの瞬間値。</span>
+        </div>
+        <div class="grid-t6-2col">
+          <div class="card">
+            <div class="card-hdr">
+              <span>フレーム別ペア Cohen's d 乖離推移 (T1→T16)</span>
+              <span class="sub">物理クッション/プレッシャーが T11 で符号反転</span>
+            </div>
+            <div class="card-body"><canvas id="cv-t7-twin" class="cv"></canvas></div>
+          </div>
+          <div class="card" style="overflow:auto;">
+            <div class="card-hdr">
+              <span>実プレー 戦術ツイン比較 (クリックで右欄1:1再生)</span>
+              <span class="sub">同一マッチアップ・序盤配置が酷似</span>
+            </div>
+            <div id="t7-twin-cards" style="padding:8px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7D -->
+      <div id="t7-pane-lbl" class="subpane">
+        <div class="btn-row">
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600;">ラベリング済みデータ範囲:</span>
+          <button class="btn active" id="t7-lbl-nb" onclick="setT7LabelScope('noblitz2492')">No-Blitz (N=2,492)</button>
+          <button class="btn" id="t7-lbl-all" onclick="setT7LabelScope('all9941')">全プレー (N=9,941)</button>
+          <span id="t7-lbl-meta" class="sub" style="margin-left:8px;color:#bae6fd;font-size:11px;">-</span>
+        </div>
+        <div class="grid-t6-2col">
+          <div class="card" style="overflow:auto;">
+            <div class="card-hdr">
+              <span>off_form × def_shell クロス集計 (No-Blitzでセルをクリック→右に実プレー表示)</span>
+              <span class="sub">data/tactic_labeled/ 保存済み</span>
+            </div>
+            <table class="corr-tbl" id="tbl-t7-ct"></table>
+            <div id="t7-lbl-files" style="padding:9px;font-size:11px;color:#cbd5e1;line-height:1.55;"></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr">
+              <span id="t7-lbl-playhdr">セルを選択して実プレーを表示</span>
+              <button class="btn active" id="btn-jump-tab2" style="display:none;font-size:10.5px;padding:3px 7px;" onclick="jumpTacticToTab2()">この戦術でTab 2ライブTULCA実行</button>
+            </div>
+            <div class="card-body">
+              <div id="t7-lbl-playlist" class="play-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7E -->
+      <div id="t7-pane-gal" class="subpane">
+        <div class="card" style="flex:1;min-height:430px;">
+          <div class="card-hdr">
+            <span>Tab 7 図表ギャラリー (11枚)</span>
+            <span id="t7-fig-cap" class="sub">-</span>
+          </div>
+          <div class="btn-row" id="t7-fig-btns" style="padding:8px;border-bottom:1px solid var(--border);background:#111a2c;"></div>
+          <div class="card-body" style="padding:8px;overflow:auto;display:flex;align-items:center;justify-content:center;">
+            <img id="t7-fig-img" class="fig-preview" alt="Tab 7 Figure" />
+          </div>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <!-- ==================== PERMANENT RIGHT DOCK: 1:1 NFL FIELD TRAJECTORY VIEWER ==================== -->
@@ -1018,6 +1347,7 @@
         <strong id="lbl-play-teams" style="color:#f8fafc;">プレー未選択</strong>
         <span id="lbl-play-outcome" style="font-weight:700;">-</span>
       </div>
+      <div id="dock-tactic-badge" class="tactic-badge" style="display:none;"></div>
       <div style="display:flex;align-items:center;gap:6px;">
         <button class="btn" id="btn-anim" onclick="toggleAnim()">▶ 再生</button>
         <input type="range" id="sl-frame" min="0" max="63" value="63" style="flex:1;" oninput="onFrameScrub()" />
@@ -1035,6 +1365,18 @@ let OVERVIEW = null;
 let EXP_CACHE = {};
 let TEAM_DATA = null;
 let NFL2018 = null;
+let RECENT = null;
+
+// Tab 6 / 7 UI States
+let curT6Sub = "core";
+let t6MlGroup = "bin";
+let curT7Sub = "h2h";
+let t7DiagMode = "rob";
+let t7SubModel = "sem";
+let t7TwinCohort = "3x1_Trips";
+let t7LabelScope = "noblitz2492";
+let t7SelectedOffForm = null;
+let t7SelectedDefShell = null;
 
 // Current UI States
 let curTab = "tab1";
@@ -1164,18 +1506,32 @@ async function ensureExpLoaded(expId) {
   return EXP_CACHE[expId];
 }
 
-function switchMainTab(tabId, btn) {
+async function switchMainTab(tabId, btn) {
   curTab = tabId;
   document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
+  if (btn) btn.classList.add("active");
   document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
   document.getElementById(tabId).classList.add("active");
 
   if (tabId === "tab2" && !labRes) {
     runLiveTulca();
+  } else if ((tabId === "tab6" || tabId === "tab7") && !RECENT) {
+    await ensureRecentLoaded();
+    requestAnimationFrame(() => redrawActiveTab());
   } else {
     requestAnimationFrame(() => redrawActiveTab());
   }
+}
+
+async function ensureRecentLoaded() {
+  if (RECENT) return RECENT;
+  const r = await fetch("/api/recent_studies");
+  if (r.ok) {
+    RECENT = await r.json();
+    initTab6();
+    initTab7();
+  }
+  return RECENT;
 }
 
 function redrawActiveTab() {
@@ -1183,6 +1539,8 @@ function redrawActiveTab() {
   else if (curTab === "tab2" && labRes) drawLabAll();
   else if (curTab === "tab3" && TEAM_DATA) drawTab3All();
   else if (curTab === "tab5" && NFL2018) drawTab5Active();
+  else if (curTab === "tab6" && RECENT) drawTab6Active();
+  else if (curTab === "tab7" && RECENT) drawTab7Active();
   drawField();
 }
 
@@ -1702,6 +2060,8 @@ function applyLabQuickPreset(kind) {
   document.getElementById("lab-ds").value = "noblitz";
   document.getElementById("lab-off-filter").value = "ALL";
   document.getElementById("lab-def-filter").value = "ALL";
+  document.getElementById("lab-off-form").value = "ALL";
+  document.getElementById("lab-def-shell").value = "ALL";
   document.getElementById("lab-down").value = "0";
   document.getElementById("lab-comp-only").value = "0";
   labPosSelected = new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13]);
@@ -1723,6 +2083,15 @@ function applyLabQuickPreset(kind) {
     document.getElementById("lab-target").value = "off_team_vs_rest";
     populateFocusTeamDropdown();
     document.getElementById("lab-focus-team").value = "LA";
+  } else if (kind === "tactic_3x1_2h") {
+    document.getElementById("lab-tensor").value = "semantic";
+    document.getElementById("lab-target").value = "breakdown";
+    document.getElementById("lab-off-form").value = "3x1_Trips";
+    document.getElementById("lab-def-shell").value = "2-High";
+  } else if (kind === "tactic_1h_press") {
+    document.getElementById("lab-tensor").value = "semantic";
+    document.getElementById("lab-target").value = "breakdown";
+    document.getElementById("lab-def-shell").value = "1High_Press (Cov1/P3)";
   }
   populateFocusTeamDropdown();
   runLiveTulca();
@@ -1736,6 +2105,8 @@ async function runLiveTulca() {
     focus_team: document.getElementById("lab-focus-team").value || "LA",
     off_team_filter: document.getElementById("lab-off-filter").value,
     def_team_filter: document.getElementById("lab-def-filter").value,
+    off_form_filter: document.getElementById("lab-off-form").value,
+    def_shell_filter: document.getElementById("lab-def-shell").value,
     down_filter: parseInt(document.getElementById("lab-down").value, 10),
     completions_only: document.getElementById("lab-comp-only").value === "1",
     pos_indices: Array.from(labPosSelected),
@@ -2095,7 +2466,14 @@ async function loadPlay(dataset, rowIdx, trajMode) {
   document.getElementById("lbl-play-teams").textContent = `${curPlay.offTeam} 攻撃 vs ${curPlay.defTeam} 守備 (${curPlay.down}th & ${curPlay.yardsToGo})`;
   const outEl = document.getElementById("lbl-play-outcome");
   outEl.textContent = `${curPlay.passResult} | ${curPlay.yards} yd | EPA ${curPlay.epa}`;
-  outEl.style.color = curPlay.isBreakdown ? "#f87171" : "#60a5fa";
+  document.getElementById("lbl-play-outcome").style.color = curPlay.isBreakdown ? "#f87171" : "#60a5fa";
+  const tb = document.getElementById("dock-tactic-badge");
+  if (curPlay.offForm && curPlay.defShell) {
+    tb.style.display = "inline-flex";
+    tb.innerHTML = `<span>攻: <strong>${curPlay.offForm}</strong> (幅${curPlay.offSpreadYd}yd)</span><span>|</span><span>守: <strong>${curPlay.defShell}</strong> (CB${curPlay.cbDepthYd}yd)</span>`;
+  } else {
+    tb.style.display = "none";
+  }
   document.getElementById("lbl-play-desc").textContent = curPlay.description;
 
   curFrame = 63;
@@ -2797,6 +3175,611 @@ function selectT5Figure(figKey, btn) {
   if (!fg) return;
   document.getElementById("t5-fig-caption").textContent = `${fg.title} (${fg.file})`;
   document.getElementById("t5-fig-img").src = `/api/figure/${figKey}`;
+}
+
+// ==================== TAB 6: CORE SIZE, MANIFOLD & 16-LABEL TULCA ====================
+function initTab6() {
+  if (!RECENT) return;
+  const rpu = RECENT.reduced_players_umap;
+  if (rpu && rpu.noblitz_N2492 && rpu.noblitz_N2492.full_14) {
+    document.getElementById("t6-kpi-rpu").textContent = `${rpu.noblitz_N2492.full_14.proposed_tulca_umap.knn15_bd_lift.toFixed(3)}x`;
+  }
+  const iso = RECENT.core_tensor_size?.noblitz_full_14_N2492?.isotropic_sweep || [];
+  const e8 = iso.find(d => d.core_label === "8x8x8");
+  if (e8) document.getElementById("t6-kpi-overfit").textContent = `ROC ${e8.cv5_out_of_sample.cv5_core_roc_auc.toFixed(3)}↓`;
+
+  // Populate Reduced-Player UMAP Table
+  const tb = document.getElementById("tbody-t6-rpu");
+  tb.innerHTML = "";
+  const groups = [
+    ["No-Blitz (N=2,492)", rpu.noblitz_N2492 || {}],
+    ["Strict 11p (N=1,602)", rpu.strict_11p_nickel_N1602 || {}],
+    ["片側SSL (N=3,289)", rpu.single_side_developing_N3289 || {}],
+  ];
+  groups.forEach(([gname, obj]) => {
+    Object.values(obj).forEach(v => {
+      if (!v || !v.raw_umap || !v.proposed_tulca_umap) return;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${gname}</td>
+        <td><strong>${v.label || ""}</strong> (${v.num_nodes ?? "-"})</td>
+        <td>${v.raw_umap.fisher_2d.toFixed(4)}</td>
+        <td class="best-cell">${v.proposed_tulca_umap.fisher_2d.toFixed(4)}</td>
+        <td>${v.raw_umap.knn15_bd_lift.toFixed(3)}x</td>
+        <td class="best-cell">${v.proposed_tulca_umap.knn15_bd_lift.toFixed(3)}x</td>
+        <td>${v.proposed_tulca_umap.roc_auc_2d.toFixed(3)}</td>
+      `;
+      tb.appendChild(tr);
+    });
+  });
+
+  // Tab 6 Gallery Buttons
+  const fbox = document.getElementById("t6-fig-btns");
+  fbox.innerHTML = "";
+  (RECENT.figures_tab6 || []).forEach((fg, i) => {
+    const b = document.createElement("button");
+    b.className = "btn" + (i === 0 ? " active" : "");
+    b.textContent = `[${fg.group}] ${fg.title}`;
+    b.onclick = () => selectT6Figure(fg.key, b);
+    fbox.appendChild(b);
+  });
+  if ((RECENT.figures_tab6 || []).length) selectT6Figure(RECENT.figures_tab6[0].key, fbox.firstChild);
+}
+
+function switchTab6Sub(sub, btn) {
+  curT6Sub = sub;
+  document.querySelectorAll("#tab6 .btn.finding").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  ["core", "man", "ml", "gal"].forEach(k => document.getElementById("t6-pane-" + k).classList.toggle("active", k === sub));
+  requestAnimationFrame(drawTab6Active);
+}
+
+function drawTab6Active() {
+  if (!RECENT) return;
+  if (curT6Sub === "core") drawTab6CoreChart();
+  else if (curT6Sub === "man") drawTab6Manifold();
+  else if (curT6Sub === "ml") drawTab6Multilabel();
+}
+
+function drawTab6CoreChart() {
+  const cv = document.getElementById("cv-t6-core");
+  const { ctx, w, h } = setupCanvas(cv);
+  const block = RECENT.core_tensor_size?.noblitz_full_14_N2492 || {};
+  const arr = [...(block.isotropic_sweep || [])];
+  if (block.asymmetric_72d_ablation) arr.push(block.asymmetric_72d_ablation);
+  if (!arr.length) return;
+
+  const pad = { l: 46, r: 44, t: 28, b: 40 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const mapX = i => pad.l + (pw * i) / Math.max(1, arr.length - 1);
+  const mapRoc = v => pad.t + ph - ((v - 0.60) / 0.16) * ph;
+  const mapLift = v => pad.t + ph - ((v - 1.10) / 0.45) * ph;
+
+  ctx.strokeStyle = "#1e293b";
+  for (let i = 0; i <= 4; i++) {
+    const gy = pad.t + (ph * i) / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText((0.76 - i * 0.04).toFixed(2), pad.l - 5, gy + 3);
+    ctx.textAlign = "left";
+    ctx.fillText((1.55 - i * 0.1125).toFixed(2) + "x", pad.l + pw + 4, gy + 3);
+  }
+
+  const series = [
+    ["5-Fold ROC (左軸)", arr.map(d => d.cv5_out_of_sample.cv5_core_roc_auc), mapRoc, "#38bdf8"],
+    ["UMAP Lift (右軸)", arr.map(d => d.umap_2d.knn15_lift), mapLift, "#10b981"],
+    ["CP Lift (右軸)", arr.map(d => d.cp_2d.knn15_lift), mapLift, "#f59e0b"],
+  ];
+  series.forEach(([lbl, vals, mf, col], si) => {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    vals.forEach((v, i) => {
+      const px = mapX(i), py = mf(v);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    vals.forEach((v, i) => {
+      ctx.beginPath();
+      ctx.arc(mapX(i), mf(v), 4, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+    });
+    ctx.fillStyle = col;
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.fillText(`● ${lbl}`, pad.l + si * 135, 16);
+  });
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "10px sans-serif";
+  ctx.textAlign = "center";
+  arr.forEach((d, i) => {
+    ctx.fillText(d.core_label, mapX(i), h - 22);
+    ctx.fillStyle = "#64748b";
+    ctx.fillText(`(${d.core_total_dim}d)`, mapX(i), h - 9);
+    ctx.fillStyle = "#cbd5e1";
+  });
+  ctx.textAlign = "left";
+}
+
+function drawTab6Manifold() {
+  const stage = document.getElementById("t6-man-stage").value;
+  const metric = document.getElementById("t6-man-metric").value;
+  const obj = RECENT.manifold_comparison?.exp_a_noblitz_full14_stages?.[stage] || {};
+  const entries = Object.entries(obj).map(([k, v]) => [k, Number(v[metric] ?? 0)]).sort((a, b) => b[1] - a[1]);
+  const cv = document.getElementById("cv-t6-man");
+  const { ctx, w, h } = setupCanvas(cv);
+  if (!entries.length) return;
+  const pad = { l: 122, r: 58, t: 22, b: 18 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const rh = ph / entries.length;
+  const maxV = Math.max(...entries.map(e => e[1])) * 1.12 || 1;
+  const minV = metric.includes("roc") ? 0.45 : (metric.includes("lift") ? 0.9 : 0);
+  entries.forEach(([nm, val], i) => {
+    const y = pad.t + i * rh;
+    const col = nm.includes("t-SNE") ? "#f59e0b" : (nm.includes("UMAP") ? "#10b981" : "#38bdf8");
+    const frac = Math.max(0.02, (val - minV) / Math.max(0.05, maxV - minV));
+    const bw = frac * pw;
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(nm, pad.l - 8, y + rh * 0.60);
+    ctx.fillStyle = col;
+    ctx.fillRect(pad.l, y + rh * 0.18, bw, rh * 0.56);
+    ctx.fillStyle = "#f8fafc";
+    ctx.textAlign = "left";
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.fillText(metric.includes("lift") ? val.toFixed(3) + "x" : val.toFixed(4), pad.l + bw + 5, y + rh * 0.60);
+  });
+  ctx.textAlign = "left";
+}
+
+function setT6MlGroup(g, btn) {
+  t6MlGroup = g;
+  ["bin", "mc", "sc"].forEach(k => document.getElementById("t6-ml-btn-" + k).classList.toggle("active", k === g));
+  drawTab6Multilabel();
+}
+
+function drawTab6Multilabel() {
+  const ml = RECENT.tulca_multilabel || {};
+  const src = t6MlGroup === "bin" ? ml.binary_12_noblitz : (t6MlGroup === "mc" ? ml.multiclass_4_noblitz : ml.strict_11p_shortcut_free_6);
+  const titles = { bin: "12種 バイナリラベル比較", mc: "4種 多クラスラベル比較", sc: "6種 Strict 11p ショートカット除去比較" };
+  document.getElementById("t6-ml-title").textContent = `${titles[t6MlGroup]} (5-Fold ROC-AUC: Semantic AI vs Raw vs Rule)`;
+  const rows = Object.entries(src || {}).map(([k, v]) => ({
+    label: (v.label || k).replace(/\n/g, " "),
+    sem: v.Semantic_AI_TULCA?.cv5_roc_auc ?? 0,
+    raw: v.Raw_TULCA?.cv5_roc_auc ?? 0,
+    rule: v.Rule_TULCA?.cv5_roc_auc ?? 0,
+  }));
+  const cv = document.getElementById("cv-t6-ml");
+  const { ctx, w, h } = setupCanvas(cv);
+  if (!rows.length) return;
+  const pad = { l: 210, r: 52, t: 24, b: 20 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const rh = ph / rows.length;
+  const mapX = v => Math.max(0, (v - 0.45) / 0.55) * pw;
+
+  ctx.strokeStyle = "#334155";
+  ctx.setLineDash([4, 4]);
+  const x5 = pad.l + mapX(0.5);
+  ctx.beginPath(); ctx.moveTo(x5, pad.t); ctx.lineTo(x5, pad.t + ph); ctx.stroke();
+  ctx.setLineDash([]);
+
+  rows.forEach((r, i) => {
+    const y = pad.t + i * rh;
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "10.5px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(r.label, pad.l - 8, y + rh * 0.56);
+
+    const bh = Math.max(3, rh * 0.22);
+    ctx.fillStyle = "#ef4444"; ctx.fillRect(pad.l, y + rh * 0.14, mapX(r.sem), bh);
+    ctx.fillStyle = "#38bdf8"; ctx.fillRect(pad.l, y + rh * 0.14 + bh + 1, mapX(r.raw), bh);
+    ctx.fillStyle = "#64748b"; ctx.fillRect(pad.l, y + rh * 0.14 + 2 * (bh + 1), mapX(r.rule), bh);
+    ctx.fillStyle = "#fca5a5";
+    ctx.textAlign = "left";
+    ctx.font = "bold 9.5px sans-serif";
+    ctx.fillText(r.sem.toFixed(3), pad.l + mapX(r.sem) + 4, y + rh * 0.14 + bh);
+  });
+  ctx.textAlign = "left";
+}
+
+function selectT6Figure(key, btn) {
+  document.querySelectorAll("#t6-fig-btns .btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const fg = (RECENT.figures_tab6 || []).find(f => f.key === key);
+  if (!fg) return;
+  document.getElementById("t6-fig-cap").textContent = `${fg.title} (${fg.file})`;
+  document.getElementById("t6-fig-img").src = `/api/figure/${key}`;
+}
+
+// ==================== TAB 7: SAME-TACTIC, RETRAINING, ORIG SA-TDGFORMER & LABELED DATA ====================
+function initTab7() {
+  if (!RECENT) return;
+  // 7A summary table
+  const tb = document.getElementById("tbody-t7-h2h");
+  tb.innerHTML = "";
+  const cohorts = ["3x1_Trips", "1High_Press", "2High_Off", "3x1_Trips_x_2High"];
+  const sem = RECENT.same_tactic_deep_retrain?.angle1_paradigms || {};
+  const orig = RECENT.same_tactic_orig_satdgformer?.angle1_paradigms || {};
+  const odiag = RECENT.same_tactic_orig_satdgformer?.angle1_diagnostics || {};
+  cohorts.forEach(c => {
+    const s = sem[c] || {}, o = orig[c] || {}, od = odiag[c] || {};
+    const vals = [
+      s.Raw_TULCA?.cv5_roc_auc, s.Rule_TULCA?.cv5_roc_auc, s.Global_Frozen_SSL?.cv5_roc_auc,
+      s.WarmStart_Tactic_SSL?.cv5_roc_auc, s.Outcome_Aware_FT?.cv5_roc_auc,
+      o.Orig_Pretrained_All9985?.cv5_roc_auc, o.Orig_Global_NoBlitz?.cv5_roc_auc,
+      od.Orig_Global_Direct_D512_TULCA?.cv5_roc_auc, od.Orig_Global_Flat512_LR?.cv5_roc_auc,
+      o.Orig_Outcome_Aware_FT?.cv5_roc_auc,
+    ];
+    const maxV = Math.max(...vals.filter(v => v != null));
+    const cell = v => v == null ? "-" : `<td class="${v === maxV ? 'best-cell' : ''}">${v.toFixed(3)}</td>`;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><strong>${c}</strong></td>` + vals.map(cell).join("");
+    tb.appendChild(tr);
+  });
+
+  // 7C Real Twin Play Cards
+  const tbox = document.getElementById("t7-twin-cards");
+  tbox.innerHTML = "";
+  const twins = RECENT.same_tactic_baseline?.part4_tactical_twins || {};
+  Object.entries(twins).forEach(([matchup, obj]) => {
+    const hdr = document.createElement("div");
+    hdr.style.cssText = "font-weight:700;color:#7dd3fc;font-size:12px;margin-top:4px;";
+    hdr.textContent = `${matchup} (序盤13選手 RMS誤差 = ${obj.early_13player_rms_yd}yd)`;
+    tbox.appendChild(hdr);
+    [["win", "成功 / 崩壊ツイン", obj.twin_success], ["stop", "阻止 / 失敗ツイン", obj.twin_failure]].forEach(([cls, lbl, s]) => {
+      if (!s) return;
+      const div = document.createElement("div");
+      div.className = "twin-card " + cls;
+      div.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>${lbl}: ${s.offTeam} vs ${s.defTeam} (${s.yards}yd, EPA ${s.epa})</strong><span style="color:#38bdf8;">OOF AI=${s.oof_ai_prob}</span></div><div style="color:#94a3b8;font-size:10.5px;margin-top:3px;">${s.description}</div>`;
+      div.onclick = () => { if (s.row_idx != null) loadPlay("noblitz", s.row_idx, "arrived"); };
+      tbox.appendChild(div);
+    });
+  });
+
+  // 7E Gallery
+  const fbox = document.getElementById("t7-fig-btns");
+  fbox.innerHTML = "";
+  (RECENT.figures_tab7 || []).forEach((fg, i) => {
+    const b = document.createElement("button");
+    b.className = "btn" + (i === 0 ? " active" : "");
+    b.textContent = `[${fg.group}] ${fg.title}`;
+    b.onclick = () => selectT7Figure(fg.key, b);
+    fbox.appendChild(b);
+  });
+  if ((RECENT.figures_tab7 || []).length) selectT7Figure(RECENT.figures_tab7[0].key, fbox.firstChild);
+
+  renderT7LabelBrowser();
+}
+
+function switchTab7Sub(sub, btn) {
+  curT7Sub = sub;
+  document.querySelectorAll("#tab7 .btn.finding").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  ["h2h", "sub", "twin", "lbl", "gal"].forEach(k => document.getElementById("t7-pane-" + k).classList.toggle("active", k === sub));
+  requestAnimationFrame(drawTab7Active);
+}
+
+function drawTab7Active() {
+  if (!RECENT) return;
+  if (curT7Sub === "h2h") drawTab7H2H();
+  else if (curT7Sub === "sub") renderT7SubAndTransfer();
+  else if (curT7Sub === "twin") drawTab7TwinCurve();
+  else if (curT7Sub === "lbl") renderT7LabelBrowser();
+}
+
+function setT7DiagMode(mode) {
+  t7DiagMode = mode;
+  document.getElementById("t7-diag-rob").classList.toggle("active", mode === "rob");
+  document.getElementById("t7-diag-att").classList.toggle("active", mode === "att");
+  drawTab7H2H();
+}
+
+function drawTab7H2H() {
+  if (!RECENT) return;
+  const ck = document.getElementById("t7-cohort").value;
+  const sp = RECENT.same_tactic_deep_retrain.angle1_paradigms[ck];
+  const op = RECENT.same_tactic_orig_satdgformer.angle1_paradigms[ck];
+  const od = RECENT.same_tactic_orig_satdgformer.angle1_diagnostics[ck];
+  document.getElementById("t7-h2h-title").textContent = `${ck} — 11手法 直接対決 (5-Fold CV ROC-AUC)`;
+
+  const bars = [
+    ["Raw", sp.Raw_TULCA.cv5_roc_auc, "#64748b"],
+    ["Rule", sp.Rule_TULCA.cv5_roc_auc, "#475569"],
+    ["Sem Glob", sp.Global_Frozen_SSL.cv5_roc_auc, "#38bdf8"],
+    ["Sem Scr", sp.Tactic_Scratch_SSL.cv5_roc_auc, "#0ea5e9"],
+    ["Sem Warm", sp.WarmStart_Tactic_SSL.cv5_roc_auc, "#0284c7"],
+    ["Sem OA", sp.Outcome_Aware_FT.cv5_roc_auc, "#10b981"],
+    ["Orig Pre9985", op.Orig_Pretrained_All9985.cv5_roc_auc, "#94a3b8"],
+    ["Orig PCA32", op.Orig_Global_NoBlitz.cv5_roc_auc, "#f59e0b"],
+    ["Orig D512", od.Orig_Global_Direct_D512_TULCA.cv5_roc_auc, "#15803d"],
+    ["Orig Flat512", od.Orig_Global_Flat512_LR.cv5_roc_auc, "#a855f7"],
+    ["Orig OA", op.Orig_Outcome_Aware_FT.cv5_roc_auc, "#ef4444"],
+  ];
+
+  const cv = document.getElementById("cv-t7-h2h");
+  const { ctx, w, h } = setupCanvas(cv);
+  const pad = { l: 42, r: 14, t: 22, b: 52 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const mapY = v => pad.t + ph - ((v - 0.50) / 0.30) * ph;
+  ctx.strokeStyle = "#1e293b";
+  for (let yv = 0.50; yv <= 0.801; yv += 0.05) {
+    const gy = mapY(yv);
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+    ctx.fillStyle = "#94a3b8"; ctx.font = "10px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(yv.toFixed(2), pad.l - 5, gy + 3);
+  }
+  const step = pw / bars.length;
+  const bw = step * 0.68;
+  bars.forEach(([lbl, val, col], i) => {
+    const cx = pad.l + step * (i + 0.5);
+    const yt = mapY(val);
+    ctx.fillStyle = col;
+    ctx.fillRect(cx - bw / 2, yt, bw, pad.t + ph - yt);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 9.5px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(val.toFixed(3), cx, yt - 4);
+    ctx.save();
+    ctx.translate(cx, pad.t + ph + 8);
+    ctx.rotate(-0.42);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "9.5px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(lbl, 0, 0);
+    ctx.restore();
+  });
+  ctx.textAlign = "left";
+
+  // Right diagnostic panel
+  const dcv = document.getElementById("cv-t7-diag");
+  const { ctx: dc, w: dw, h: dh } = setupCanvas(dcv);
+  if (t7DiagMode === "rob") {
+    document.getElementById("t7-diag-title").textContent = `${ck} — Clean / Shift-Only(3yd) / Shift+Jitter(3+1yd)`;
+    document.getElementById("t7-diag-sub").textContent = "棒=Clean, 黄線=Shift 3yd, 赤▼=Shift+Jitter";
+    const items = [
+      ["Raw", op.Raw_TULCA.cv5_roc_auc, op.Raw_TULCA.cv5_shift_only_roc_auc, op.Raw_TULCA.cv5_noisy_roc_auc],
+      ["Orig Glob", op.Orig_Global_NoBlitz.cv5_roc_auc, op.Orig_Global_NoBlitz.cv5_shift_only_roc_auc, op.Orig_Global_NoBlitz.cv5_noisy_roc_auc],
+      ["Orig OA", op.Orig_Outcome_Aware_FT.cv5_roc_auc, op.Orig_Outcome_Aware_FT.cv5_shift_only_roc_auc, op.Orig_Outcome_Aware_FT.cv5_noisy_roc_auc],
+      ["Sem Glob*", sp.Global_Frozen_SSL.cv5_roc_auc, sp.Global_Frozen_SSL.cv5_roc_auc, sp.Global_Frozen_SSL.cv5_noisy_roc_auc],
+      ["Sem OA*", sp.Outcome_Aware_FT.cv5_roc_auc, sp.Outcome_Aware_FT.cv5_roc_auc, sp.Outcome_Aware_FT.cv5_noisy_roc_auc],
+    ];
+    const pd = { l: 42, r: 16, t: 22, b: 36 };
+    const w2 = dw - pd.l - pd.r, h2 = dh - pd.t - pd.b;
+    const mY = v => pd.t + h2 - ((v - 0.45) / 0.35) * h2;
+    dc.strokeStyle = "#1e293b";
+    for (let yv = 0.45; yv <= 0.801; yv += 0.05) {
+      const gy = mY(yv); dc.beginPath(); dc.moveTo(pd.l, gy); dc.lineTo(pd.l + w2, gy); dc.stroke();
+      dc.fillStyle = "#94a3b8"; dc.font = "10px sans-serif"; dc.textAlign = "right"; dc.fillText(yv.toFixed(2), pd.l - 5, gy + 3);
+    }
+    const st = w2 / items.length, b2 = st * 0.56;
+    items.forEach(([nm, cl, sh, sj], i) => {
+      const cx = pd.l + st * (i + 0.5);
+      dc.fillStyle = i >= 3 ? "#0ea5e9" : (i === 0 ? "#64748b" : "#3b82f6");
+      dc.fillRect(cx - b2 / 2, mY(cl), b2, pd.t + h2 - mY(cl));
+      dc.strokeStyle = "#facc15"; dc.lineWidth = 3;
+      dc.beginPath(); dc.moveTo(cx - b2 / 2, mY(sh)); dc.lineTo(cx + b2 / 2, mY(sh)); dc.stroke();
+      dc.fillStyle = "#ef4444";
+      dc.beginPath(); dc.arc(cx, mY(sj), 5, 0, Math.PI * 2); dc.fill();
+      dc.fillStyle = "#e2e8f0"; dc.textAlign = "center"; dc.font = "10px sans-serif";
+      dc.fillText(nm, cx, dh - 14);
+      dc.font = "bold 9px sans-serif"; dc.fillStyle = "#fca5a5";
+      dc.fillText(sj.toFixed(2), cx, mY(sj) + 13);
+    });
+    dc.textAlign = "left";
+  } else {
+    document.getElementById("t7-diag-title").textContent = `${ck} — TULCA 空間注意エネルギー (M_pos)`;
+    document.getElementById("t7-diag-sub").textContent = "Sem OA-FT で Ball注意が 25%→1〜2% に激減";
+    const sa = RECENT.same_tactic_deep_retrain.angle1_attention[ck];
+    const oa = RECENT.same_tactic_orig_satdgformer.angle1_attention[ck];
+    const grp = mp => {
+      const out4 = mp[2] + mp[6] + mp[7] + mp[13];
+      return [mp[0], mp[1], out4, 1.0 - mp[0] - mp[1] - out4];
+    };
+    const rows = [
+      ["Sem Glob", grp(sa.Global_Frozen_SSL.m_pos), "#38bdf8"],
+      ["Sem OA-FT", grp(sa.Outcome_Aware_FT.m_pos), "#10b981"],
+      ["Orig Glob", grp(oa.Orig_Global_NoBlitz.m_pos), "#f59e0b"],
+      ["Orig OA-FT", grp(oa.Orig_Outcome_Aware_FT.m_pos), "#ef4444"],
+    ];
+    const pd = { l: 42, r: 16, t: 28, b: 36 };
+    const w2 = dw - pd.l - pd.r, h2 = dh - pd.t - pd.b;
+    const cats = ["Ball (0)", "QB (1)", "Outside-4", "Interior-8"];
+    const mY = v => pd.t + h2 - (v / 0.65) * h2;
+    cats.forEach((cname, ci) => {
+      const gx = pd.l + (w2 / 4) * ci + 8;
+      const bw2 = (w2 / 4 - 22) / 4;
+      rows.forEach(([rl, vals, col], ri) => {
+        const yt = mY(vals[ci]);
+        dc.fillStyle = col;
+        dc.fillRect(gx + ri * bw2, yt, bw2 - 2, pd.t + h2 - yt);
+      });
+      dc.fillStyle = "#e2e8f0"; dc.font = "10.5px sans-serif"; dc.textAlign = "center";
+      dc.fillText(cname, gx + (bw2 * 4) / 2, dh - 14);
+    });
+    rows.forEach(([rl, , col], ri) => {
+      dc.fillStyle = col; dc.font = "bold 9.5px sans-serif"; dc.textAlign = "left";
+      dc.fillText(`■ ${rl}`, pd.l + ri * 86, 16);
+    });
+  }
+}
+
+function setT7SubModel(m) {
+  t7SubModel = m;
+  document.getElementById("t7-sub-sem").classList.toggle("active", m === "sem");
+  document.getElementById("t7-sub-orig").classList.toggle("active", m === "orig");
+  renderT7SubAndTransfer();
+}
+
+function renderT7SubAndTransfer() {
+  const isSem = t7SubModel === "sem";
+  const cohorts = ["3x1_Trips", "1High_Press", "2High_Off", "3x1_Trips_x_2High"];
+  const subs = ["Full-14", "No-Ball-13", "Inside-9", "Outside-4", "Defense-7", "Offense-6"];
+  const srcSub = isSem ? RECENT.same_tactic_deep_retrain.angle3_entity_subtensors : RECENT.same_tactic_orig_satdgformer.angle3_entity_subtensors;
+  const oaKey = isSem ? "Outcome_Aware_FT" : "Orig_Outcome_Aware_FT";
+  const wmKey = isSem ? "WarmStart_Tactic_SSL" : "Orig_WarmStart_Tactic";
+  document.getElementById("t7-sub-tbl-title").textContent = `${isSem ? "Semantic SA-TDGFormer" : "Original SA-TDGFormer (PCA32)"} — ゼロボール部分テンソル (OA-FT ROC / Warm / ΔvsRaw)`;
+
+  let html = `<thead><tr><th>Subsystem</th>${cohorts.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>`;
+  subs.forEach(sk => {
+    html += `<tr><td>${sk}</td>`;
+    cohorts.forEach(ck => {
+      const o = srcSub[ck][sk];
+      const vOa = o[oaKey].cv5_roc_auc, vWm = o[wmKey].cv5_roc_auc, vRaw = o.Raw_TULCA.cv5_roc_auc;
+      const d = vOa - vRaw;
+      const bg = d >= 0 ? `rgba(239,68,68,${Math.min(0.65, d * 4.2)})` : `rgba(56,189,248,${Math.min(0.55, -d * 4.2)})`;
+      html += `<td style="background:${bg};"><strong>${vOa.toFixed(3)}</strong> (W:${vWm.toFixed(3)}, ${d >= 0 ? '+' : ''}${d.toFixed(3)})</td>`;
+    });
+    html += "</tr>";
+  });
+  html += "</tbody>";
+  document.getElementById("tbl-t7-sub").innerHTML = html;
+
+  const trObj = isSem ? RECENT.same_tactic_deep_retrain.angle4_transfer : RECENT.same_tactic_orig_satdgformer.angle4_transfer;
+  const dMat = isSem ? trObj.defense_4x4_semantic : trObj.defense_4x4_orig;
+  const oMat = isSem ? trObj.offense_3x3_semantic : trObj.offense_3x3_orig;
+  const dRaw = isSem ? trObj.defense_4x4_raw : trObj.defense_4x4_raw_ref;
+  const oRaw = isSem ? trObj.offense_3x3_raw : trObj.offense_3x3_raw_ref;
+  document.getElementById("t7-def-tr-sub").textContent = `Off-Diag: ${dMat.mean_offdiag.toFixed(3)} vs Raw ${dRaw.mean_offdiag.toFixed(3)}`;
+  document.getElementById("t7-off-tr-sub").textContent = `Off-Diag: ${oMat.mean_offdiag.toFixed(3)} vs Raw ${oRaw.mean_offdiag.toFixed(3)}`;
+
+  const renderMat = (elId, mObj, rObj) => {
+    const shortG = g => g.replace(" (Cov1/P3)", "").replace(" (Cov3)", "").replace(" (Cov2)", "").replace(" (Cov4/T2)", "").replace("Condensed_", "");
+    let h = `<thead><tr><th>Train \\ Test</th>${mObj.groups.map(g => `<th>${shortG(g)}</th>`).join("")}</tr></thead><tbody>`;
+    mObj.matrix.forEach((row, i) => {
+      h += `<tr><td>${shortG(mObj.groups[i])}</td>`;
+      row.forEach((v, j) => {
+        const d = v - rObj.matrix[i][j];
+        const bg = `rgba(16,185,129,${Math.max(0.08, Math.min(0.65, (v - 0.54) * 3.0))})`;
+        h += `<td style="background:${bg};"><strong>${v.toFixed(3)}</strong><br><span style="font-size:9.5px;color:#e2e8f0;">(${d >= 0 ? '+' : ''}${d.toFixed(3)})</span></td>`;
+      });
+      h += "</tr>";
+    });
+    document.getElementById(elId).innerHTML = h + "</tbody>";
+  };
+  renderMat("tbl-t7-def-tr", dMat, dRaw);
+  renderMat("tbl-t7-off-tr", oMat, oRaw);
+}
+
+function setT7TwinCohort(c) {
+  t7TwinCohort = c;
+  document.getElementById("t7-tw-3x1").classList.toggle("active", c === "3x1_Trips");
+  document.getElementById("t7-tw-1h").classList.toggle("active", c === "1High_Press");
+  drawTab7TwinCurve();
+}
+
+function drawTab7TwinCurve() {
+  const sTw = RECENT.same_tactic_deep_retrain.angle5_matched_twins[t7TwinCohort].paired_d_curve;
+  const oTw = RECENT.same_tactic_orig_satdgformer.angle5_matched_twins[t7TwinCohort].paired_d_curve;
+  const cv = document.getElementById("cv-t7-twin");
+  const { ctx, w, h } = setupCanvas(cv);
+  const pad = { l: 46, r: 18, t: 26, b: 32 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const mapX = i => pad.l + (pw * i) / 15;
+  const mapY = v => pad.t + ph - ((v + 0.65) / 1.35) * ph;
+
+  ctx.strokeStyle = "#334155";
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, mapY(0)); ctx.lineTo(pad.l + pw, mapY(0)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "#1e293b";
+  [-0.5, 0.5].forEach(gv => {
+    ctx.beginPath(); ctx.moveTo(pad.l, mapY(gv)); ctx.lineTo(pad.l + pw, mapY(gv)); ctx.stroke();
+    ctx.fillStyle = "#94a3b8"; ctx.font = "10px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(gv.toFixed(1), pad.l - 6, mapY(gv) + 3);
+  });
+  ctx.fillStyle = "#94a3b8"; ctx.textAlign = "right"; ctx.fillText("0.0", pad.l - 6, mapY(0) + 3);
+
+  const lines = [
+    ["Sem OOF d", sTw.warmstart_semantic_oof_d, "#10b981", []],
+    ["Orig OOF d", oTw.orig_warmstart_oof_d, "#38bdf8", [6, 3]],
+    ["Phys Cushion d", sTw.phys_cushion_d, "#f59e0b", []],
+    ["Phys −Pressure d", sTw.phys_neg_pressure_d, "#a855f7", [3, 3]],
+  ];
+  lines.forEach(([nm, vals, col, dash], li) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.setLineDash(dash);
+    ctx.beginPath();
+    vals.forEach((v, i) => { if (i === 0) ctx.moveTo(mapX(i), mapY(v)); else ctx.lineTo(mapX(i), mapY(v)); });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = col; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(`● ${nm}`, pad.l + li * 102, 16);
+  });
+  ctx.fillStyle = "#cbd5e1"; ctx.textAlign = "center"; ctx.font = "9.5px sans-serif";
+  for (let i = 0; i < 16; i += 2) ctx.fillText(`T${i + 1}`, mapX(i), h - 10);
+  ctx.textAlign = "left";
+}
+
+function setT7LabelScope(s) {
+  t7LabelScope = s;
+  document.getElementById("t7-lbl-nb").classList.toggle("active", s === "noblitz2492");
+  document.getElementById("t7-lbl-all").classList.toggle("active", s === "all9941");
+  renderT7LabelBrowser();
+}
+
+function renderT7LabelBrowser() {
+  const sc = RECENT.tactic_labeling?.scopes?.[t7LabelScope];
+  if (!sc) return;
+  document.getElementById("t7-lbl-meta").textContent = `プレー=${sc.n_plays.toLocaleString()} (崩壊${sc.n_breakdowns}) / トラッキング=${sc.tracking_rows.toLocaleString()}行`;
+  const shells = ["1High_Press (Cov1/P3)", "1High_Off (Cov3)", "2High_Press (Cov2)", "2High_Off (Cov4/T2)"];
+  const forms = ["3x1_Trips", "2x2_Balanced", "Condensed_Bunch", "Other"];
+  let h = `<thead><tr><th>off_form \\ def_shell</th>${shells.map(s => `<th>${s.replace(" (Cov1/P3)","").replace(" (Cov3)","").replace(" (Cov2)","").replace(" (Cov4/T2)","")}</th>`).join("")}</tr></thead><tbody>`;
+  forms.forEach(of => {
+    const rowObj = sc.crosstab_off_form_x_def_shell[of] || {};
+    h += `<tr><td>${of}</td>`;
+    shells.forEach(ds => {
+      const cnt = rowObj[ds] ?? 0;
+      const bg = `rgba(56,189,248,${Math.min(0.60, cnt / (t7LabelScope === "all9941" ? 1400 : 380))})`;
+      const clk = t7LabelScope === "noblitz2492" ? `onclick="selectTacticCell('${of}','${ds}')"` : "";
+      h += `<td class="ct-cell" style="background:${bg};" ${clk}>${cnt.toLocaleString()}</td>`;
+    });
+    h += "</tr>";
+  });
+  document.getElementById("tbl-t7-ct").innerHTML = h + "</tbody>";
+  document.getElementById("t7-lbl-files").innerHTML =
+    `<strong>出力ファイル (${t7LabelScope}):</strong><br>` +
+    `• Play CSV: <code>${sc.play_csv}</code> (${sc.play_csv_mb} MB)<br>` +
+    `• NPZ: <code>${sc.labeled_npz}</code> (${sc.labeled_npz_mb} MB)<br>` +
+    `• Tracking CSV: <code>${sc.labeled_tracking_csv}</code> (${sc.tracking_csv_mb} MB)`;
+}
+
+function selectTacticCell(of, ds) {
+  t7SelectedOffForm = of;
+  t7SelectedDefShell = ds;
+  const list = RECENT.tactic_sample_plays[`${of}||${ds}`] || [];
+  document.getElementById("t7-lbl-playhdr").textContent = `${of} × ${ds} (${list.length}件表示・クリックで再生)`;
+  document.getElementById("btn-jump-tab2").style.display = "inline-block";
+  const box = document.getElementById("t7-lbl-playlist");
+  box.innerHTML = "";
+  list.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "play-item" + (p[6] ? " bd" : "");
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>${p[1]} vs ${p[2]} (${p[3]} | ${p[4]}yd | EPA ${p[5]})</strong><span style="color:#7dd3fc;">幅${p[7]} / CB${p[8]}</span></div><div style="color:#94a3b8;margin-top:2px;">${p[9]}</div>`;
+    div.onclick = () => loadPlay("noblitz", p[0], "arrived");
+    box.appendChild(div);
+  });
+}
+
+function jumpTacticToTab2() {
+  if (!t7SelectedOffForm || !t7SelectedDefShell) return;
+  document.getElementById("lab-ds").value = "noblitz";
+  document.getElementById("lab-off-form").value = t7SelectedOffForm;
+  document.getElementById("lab-def-shell").value = t7SelectedDefShell;
+  document.getElementById("lab-target").value = "breakdown";
+  const tab2Btn = document.querySelectorAll(".nav-tab")[1];
+  switchMainTab("tab2", tab2Btn);
+  runLiveTulca();
+}
+
+function selectT7Figure(key, btn) {
+  document.querySelectorAll("#t7-fig-btns .btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const fg = (RECENT.figures_tab7 || []).find(f => f.key === key);
+  if (!fg) return;
+  document.getElementById("t7-fig-cap").textContent = `${fg.title} (${fg.file})`;
+  document.getElementById("t7-fig-img").src = `/api/figure/${key}`;
 }
 </script>
 </body>

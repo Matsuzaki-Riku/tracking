@@ -1,0 +1,506 @@
+"""
+Standalone Per-Tactic Original SA-TDGFormer × Direct D=512 TULCA Studio (`tactic_tulca_app.py`).
+
+Dedicated FastAPI web application for exploring, comparing, and live-recomputing
+4th-order TULCA across 11 tactic-specific Original SA-TDGFormer models on No-Blitz (N=2,492):
+  - 3 Offense Tactics: 3x1_Trips, 2x2_Balanced, Condensed_Bunch
+  - 4 Defense Tactics: 1High_Press (Cov1/P3), 1High_Off (Cov3), 2High_Press (Cov2), 2High_Off (Cov4/T2)
+  - 4 Exact Matchups : 3x1×1-High, 3x1×2-High, 2x2×1-High, 2x2×2-High
+
+Each tactic offers BOTH Tactic-Scratch SSL & Warm-Start Tactic SSL (+ Global No-Blitz & Raw baselines)
+using Direct D=512 4D TULCA (zero PCA32 bottleneck!) and a compact 32d hybrid-basis Live-TULCA tensor.
+
+Run:
+  /home/riku/SA_TDGFormer/.venv/bin/python /home/riku/SA_TDGFormer/tactic_tulca_app.py --port 8520
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from collections import OrderedDict
+from pathlib import Path
+from typing import Dict, List, Optional
+
+import numpy as np
+import pandas as pd
+import tensorly as tl
+import uvicorn
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse
+from pydantic import BaseModel
+from sklearn.decomposition import PCA
+from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.preprocessing import StandardScaler
+from tulca import TULCA
+import umap
+
+from noblitz_comprehensive_experiments import prepare_graph_tensors
+
+
+BASE_DIR = Path("/home/riku/SA_TDGFormer")
+DATA_DIR = Path("/home/riku/data/nfl")
+LABELED_NPZ = BASE_DIR / "data/tactic_labeled/nfl_plays_T64_noblitz_arrived_tactic_labeled.npz"
+RAW_NB_NPZ = BASE_DIR / "data/nfl_plays_T64_noblitz_arrived.npz"
+PRETHROW_NPZ = BASE_DIR / "data/nfl_plays_T64_noblitz_prethrow.npz"
+STUDIO_DIR = BASE_DIR / "outputs/per_tactic_studio"
+MODELS_DIR = STUDIO_DIR / "models"
+MASTER_REPORT = STUDIO_DIR / "master_tactic_studio_report.json"
+HTML_PATH = BASE_DIR / "static/tactic_studio.html"
+
+RAW_FEAT_NAMES = ["x_rel", "y_rel", "speed_s"]
+
+app = FastAPI(title="Per-Tactic SA-TDGFormer × Direct D=512 TULCA Studio")
+
+STATE: Dict = {
+    "master": {},
+    "tactics": {},     # tid -> {"summary": dict, "arrays": dict}
+    "plays": {},       # shared N=2,492 arrays
+    "live_cache": OrderedDict(),
+}
+MAX_LIVE_CACHE = 40
+
+
+def compute_fisher_2d(pts: np.ndarray, y: np.ndarray) -> float:
+    p0 = pts[y == 0]
+    p1 = pts[y == 1]
+    if len(p0) < 2 or len(p1) < 2:
+        return 0.0
+    diff_sq = float(np.sum((p1.mean(axis=0) - p0.mean(axis=0)) ** 2))
+    var_sum = float(np.var(p0, axis=0).sum() + np.var(p1, axis=0).sum() + 1e-9)
+    return diff_sq / var_sum
+
+
+def project_z_2d(Z: np.ndarray, y: np.ndarray, method: str) -> np.ndarray:
+    F_flat = tl.unfold(Z, 0).astype(np.float32)
+    if F_flat.shape[1] < 2:
+        pts = np.column_stack([F_flat[:, 0], np.zeros(len(F_flat))])
+    elif method == "cp" and min(Z.shape[1:]) >= 2:
+        try:
+            _, factors = tl.decomposition.parafac(
+                Z.astype(np.float32, copy=False), rank=2, init="svd", random_state=42, n_iter_max=25, tol=1e-4
+            )
+            pts = factors[0].copy()
+        except Exception:
+            pts = PCA(n_components=2, random_state=42).fit_transform(F_flat)
+    elif method == "umap":
+        try:
+            n_nb = min(20, max(8, len(y) // 8))
+            pts = umap.UMAP(n_components=2, n_neighbors=n_nb, min_dist=0.25, metric="cosine", random_state=42).fit_transform(F_flat)
+        except Exception:
+            pts = PCA(n_components=2, random_state=42).fit_transform(F_flat)
+    else:
+        pts = PCA(n_components=2, random_state=42).fit_transform(F_flat)
+
+    pts = (pts - pts.mean(axis=0)) / (pts.std(axis=0) + 1e-8)
+    if (y == 1).any() and (y == 0).any():
+        if pts[y == 1, 0].mean() < pts[y == 0, 0].mean():
+            pts[:, 0] *= -1.0
+        if pts[y == 1, 1].mean() < pts[y == 0, 1].mean():
+            pts[:, 1] *= -1.0
+    return pts.astype(np.float32)
+
+
+def startup_load() -> None:
+    t0 = time.time()
+    z = np.load(LABELED_NPZ, allow_pickle=False)
+    plays_df = pd.read_csv(
+        DATA_DIR / "plays.csv",
+        usecols=["gameId", "playId", "possessionTeam", "down", "yardsToGo", "playDescription"],
+    )
+    games_df = pd.read_csv(DATA_DIR / "games.csv", usecols=["gameId", "homeTeamAbbr", "visitorTeamAbbr", "week"])
+
+    game_ids = z["game_ids"].astype(np.int64)
+    play_ids = z["play_ids"].astype(np.int64)
+    meta = (
+        pd.DataFrame({"gameId": game_ids, "playId": play_ids})
+        .merge(plays_df, on=["gameId", "playId"], how="left")
+        .merge(games_df, on="gameId", how="left")
+    )
+    off_team = meta["possessionTeam"].fillna("UNK").astype(str).to_numpy()
+    def_team = np.where(meta["possessionTeam"] == meta["homeTeamAbbr"], meta["visitorTeamAbbr"], meta["homeTeamAbbr"]).astype(str)
+
+    xy_rms = float(z["xy_rms"])
+    s_mean = float(z["s_mean"])
+    s_std = float(z["s_std"])
+    traj_arr = z["data"].astype(np.float32).copy()
+    traj_arr[:, 0:2] *= xy_rms
+    traj_arr[:, 2] = traj_arr[:, 2] * s_std + s_mean
+
+    traj_pre = None
+    pre_lens = None
+    if PRETHROW_NPZ.exists():
+        zp = np.load(PRETHROW_NPZ)
+        pr = zp["data"].astype(np.float32).copy()
+        pr[:, 0:2] *= float(zp["xy_rms"])
+        pr[:, 2] = pr[:, 2] * float(zp["s_std"]) + float(zp["s_mean"])
+        traj_pre = pr
+        pre_lens = zp["orig_lengths"].astype(np.int32)
+
+    g_bundle = prepare_graph_tensors(RAW_NB_NPZ, "full_14")
+    X_raw = np.transpose(g_bundle["x_geom_t16"], (0, 3, 2, 1)).astype(np.float32)
+    X_tac = np.transpose(g_bundle["x_rel_phys_t16"], (0, 3, 2, 1)).astype(np.float32)
+
+    epa = z["epa"].astype(np.float32)
+    epa = np.where(np.isnan(epa), 0.0, epa)
+    yards = z["playResult"].astype(np.float32)
+    yards = np.where(np.isnan(yards), 0.0, yards)
+
+    STATE["plays"] = {
+        "game_ids": game_ids,
+        "play_ids": play_ids,
+        "off_team": off_team,
+        "def_team": def_team,
+        "week": pd.to_numeric(meta["week"], errors="coerce").fillna(0).astype(int).to_numpy(),
+        "down": pd.to_numeric(meta["down"], errors="coerce").fillna(0).astype(int).to_numpy(),
+        "yards_to_go": pd.to_numeric(meta["yardsToGo"], errors="coerce").fillna(10.0).to_numpy(dtype=np.float32),
+        "desc": meta["playDescription"].fillna("").astype(str).to_numpy(),
+        "off_form": z["off_form"].astype(str),
+        "def_shell": z["def_shell"].astype(str),
+        "shell_2": z["shell_2"].astype(str),
+        "route_cluster": z["route_cluster"].astype(str),
+        "off_spread0_yd": z["off_spread0_yd"].astype(np.float32),
+        "cb_depth0_yd": z["cb_depth0_yd"].astype(np.float32),
+        "pers_o": z["personnelO"].astype(str),
+        "pers_d": z["personnelD"].astype(str),
+        "pass_result": z["passResult"].astype(str),
+        "yards": yards,
+        "epa": epa,
+        "is_bd": z["is_breakdown"].astype(np.int64),
+        "origin_x0": z["origin_x0"].astype(np.float32),
+        "origin_y0": z["origin_y0"].astype(np.float32),
+        "orig_lengths": z["orig_lengths"].astype(np.int32),
+        "pre_lengths": pre_lens,
+        "traj_arrived": traj_arr,
+        "traj_prethrow": traj_pre,
+        "X_raw": X_raw,
+        "X_tactical": X_tac,
+        "node_names": list(g_bundle["node_names"]),
+        "tactical_names": list(g_bundle["feature_names"]),
+    }
+
+    if not MASTER_REPORT.exists():
+        raise FileNotFoundError(f"Missing {MASTER_REPORT}; run train_per_tactic_tulca_studio.py first.")
+    STATE["master"] = json.loads(MASTER_REPORT.read_text(encoding="utf-8"))
+
+    for tsum in STATE["master"]["tactics"]:
+        tid = tsum["id"]
+        bz = np.load(MODELS_DIR / tid / "tulca_bundle.npz")
+        arrays = {k: bz[k] for k in bz.files}
+        STATE["tactics"][tid] = {"summary": tsum, "arrays": arrays}
+
+    print(f"[Per-Tactic Studio] Loaded {len(STATE['tactics'])} tactic models & {len(game_ids):,} plays in {time.time() - t0:.2f}s!")
+
+
+@app.on_event("startup")
+def _on_startup() -> None:
+    startup_load()
+
+
+@app.get("/")
+def serve_root():
+    if not HTML_PATH.exists():
+        return HTMLResponse("<h1>Building tactic_studio.html...</h1>")
+    return FileResponse(HTML_PATH)
+
+
+@app.get("/api/catalog")
+def get_catalog() -> dict:
+    return {
+        "meta": STATE["master"]["meta"],
+        "tactics": STATE["master"]["tactics"],
+        "node_names": STATE["plays"]["node_names"],
+        "tactical_names": STATE["plays"]["tactical_names"],
+    }
+
+
+@app.get("/api/tactic/{tactic_id}")
+def get_tactic_detail(tactic_id: str) -> dict:
+    if tactic_id not in STATE["tactics"]:
+        raise HTTPException(status_code=404, detail=f"Unknown tactic: {tactic_id}")
+    entry = STATE["tactics"][tactic_id]
+    a = entry["arrays"]
+    p = STATE["plays"]
+    ridx = a["row_idx"].astype(int)
+
+    models_out = {}
+    for mk in ("scratch", "warmstart", "global", "raw"):
+        models_out[mk] = {
+            "disc_pca_x": np.round(a[f"{mk}_disc_pca"][:, 0], 4).tolist(),
+            "disc_pca_y": np.round(a[f"{mk}_disc_pca"][:, 1], 4).tolist(),
+            "disc_cp_x": np.round(a[f"{mk}_disc_cp"][:, 0], 4).tolist(),
+            "disc_cp_y": np.round(a[f"{mk}_disc_cp"][:, 1], 4).tolist(),
+            "disc_umap_x": np.round(a[f"{mk}_disc_umap"][:, 0], 4).tolist(),
+            "disc_umap_y": np.round(a[f"{mk}_disc_umap"][:, 1], 4).tolist(),
+            "disc_tsne_x": np.round(a[f"{mk}_disc_tsne"][:, 0], 4).tolist(),
+            "disc_tsne_y": np.round(a[f"{mk}_disc_tsne"][:, 1], 4).tolist(),
+            "cont_pca_x": np.round(a[f"{mk}_cont_pca"][:, 0], 4).tolist(),
+            "cont_pca_y": np.round(a[f"{mk}_cont_pca"][:, 1], 4).tolist(),
+            "cont_umap_x": np.round(a[f"{mk}_cont_umap"][:, 0], 4).tolist(),
+            "cont_umap_y": np.round(a[f"{mk}_cont_umap"][:, 1], 4).tolist(),
+            "axis1_score": np.round(a[f"{mk}_axis1_score"], 4).tolist(),
+        }
+
+    return {
+        "summary": entry["summary"],
+        "models_coords": models_out,
+        "plays": {
+            "row_idx": ridx.tolist(),
+            "y_bd": a["y_bd"].astype(int).tolist(),
+            "off_team": p["off_team"][ridx].tolist(),
+            "def_team": p["def_team"][ridx].tolist(),
+            "week": p["week"][ridx].tolist(),
+            "pass_result": p["pass_result"][ridx].tolist(),
+            "yards": np.round(p["yards"][ridx], 1).tolist(),
+            "epa": np.round(p["epa"][ridx], 2).tolist(),
+            "off_form": p["off_form"][ridx].tolist(),
+            "def_shell": p["def_shell"][ridx].tolist(),
+            "off_spread_yd": np.round(p["off_spread0_yd"][ridx], 1).tolist(),
+            "cb_depth_yd": np.round(p["cb_depth0_yd"][ridx], 1).tolist(),
+            "desc": [str(s)[:115] for s in p["desc"][ridx]],
+        },
+        "node_names": p["node_names"],
+        "tactical_names": p["tactical_names"],
+    }
+
+
+class LiveTacticTulcaRequest(BaseModel):
+    tactic_id: str = "off_3x1_Trips"
+    model_variant: str = "scratch"      # "scratch" | "warmstart" | "global" | "raw"
+    target_mode: str = "breakdown"      # "breakdown" | "yards20" | "complete" | "epa_pos" | "opponent_tactic"
+    pos_indices: List[int] = list(range(14))
+    time_start: int = 1
+    time_end: int = 16
+    w_tg_0: float = 0.0
+    w_tg_1: float = 0.0
+    w_bg_0: float = 1.0
+    w_bg_1: float = 1.0
+    gamma_b_frac: float = 0.30
+    n_comp: int = 4
+    proj_method: str = "pca"            # "pca" | "cp" | "umap"
+
+
+@app.post("/api/live_tactic_tulca")
+def compute_live_tactic_tulca(req: LiveTacticTulcaRequest) -> dict:
+    t0 = time.perf_counter()
+    if req.tactic_id not in STATE["tactics"]:
+        raise HTTPException(status_code=404, detail=f"Unknown tactic: {req.tactic_id}")
+    entry = STATE["tactics"][req.tactic_id]
+    grp = entry["summary"]["group"]
+    a = entry["arrays"]
+    p = STATE["plays"]
+    ridx = a["row_idx"].astype(int)
+
+    local_mask = np.ones(len(ridx), dtype=bool)
+    if req.target_mode == "breakdown":
+        y_full = a["y_bd"].astype(np.int64)
+        c0_name, c1_name = "通常守備 (Normal)", "守備崩壊 (Breakdown)"
+    elif req.target_mode == "yards20":
+        y_full = (p["yards"][ridx] >= 20.0).astype(np.int64)
+        c0_name, c1_name = "20yd未満", "20yd以上爆発"
+    elif req.target_mode == "complete":
+        y_full = (p["pass_result"][ridx] == "C").astype(np.int64)
+        c0_name, c1_name = "不成功 / INT", "パス成功 (Complete)"
+    elif req.target_mode == "epa_pos":
+        y_full = (p["epa"][ridx] > 0.0).astype(np.int64)
+        c0_name, c1_name = "失敗 (EPA ≦ 0)", "成功 (EPA > 0)"
+    elif req.target_mode == "opponent_tactic":
+        if grp == "offense":
+            y_full = (p["shell_2"][ridx] == "2-High").astype(np.int64)
+            c0_name, c1_name = "相手守備: 1-High", "相手守備: 2-High"
+        elif grp == "defense":
+            of_sub = p["off_form"][ridx]
+            local_mask &= np.isin(of_sub, ["3x1_Trips", "2x2_Balanced"])
+            y_full = (of_sub == "3x1_Trips").astype(np.int64)
+            c0_name, c1_name = "相手攻撃: 2x2_Balanced", "相手攻撃: 3x1_Trips"
+        else:
+            y_full = (p["pass_result"][ridx] == "C").astype(np.int64)
+            c0_name, c1_name = "不成功 / INT", "パス成功 (Complete)"
+    else:
+        raise HTTPException(status_code=400, detail=f"Unknown target_mode: {req.target_mode}")
+
+    lidx = np.flatnonzero(local_mask)
+    y_sub = y_full[lidx]
+    if len(lidx) < 30 or int((y_sub == 0).sum()) < 5 or int((y_sub == 1).sum()) < 5:
+        raise HTTPException(status_code=400, detail="選択条件でのサンプル数が不足しています（両クラス5件以上必要）。")
+
+    if req.model_variant in ("scratch", "warmstart", "global"):
+        X_base = a[f"{req.model_variant}_X_live"].astype(np.float32)
+    elif req.model_variant == "raw":
+        X_base = p["X_raw"][ridx]
+    else:
+        raise HTTPException(status_code=400, detail=f"Unknown model_variant: {req.model_variant}")
+
+    pos_idx = sorted({i for i in req.pos_indices if 0 <= i < 14})
+    if len(pos_idx) < 2:
+        raise HTTPException(status_code=400, detail="位置ノードを2つ以上選択してください。")
+    t_s = max(1, min(15, req.time_start))
+    t_e = max(t_s + 1, min(16, req.time_end))
+    time_idx = list(range(t_s - 1, t_e))
+
+    nc = max(2, min(4, req.n_comp))
+    n_comps = (
+        max(1, min(len(pos_idx), nc)),
+        max(1, min(len(time_idx), nc)),
+        max(1, min(X_base.shape[3], nc)),
+    )
+    gb_frac = max(0.02, float(req.gamma_b_frac))
+
+    ckey = (req.tactic_id, req.model_variant, req.target_mode, tuple(pos_idx), tuple(time_idx), n_comps)
+    cache: OrderedDict = STATE["live_cache"]
+    if ckey in cache:
+        cache_hit = True
+        tm, X_std = cache.pop(ckey)
+        cache[ckey] = (tm, X_std)
+        gb_val = gb_frac * (X_std.size / max(X_std.shape[1:]))
+        tm.alphas_ = [None] * 3
+        tm.fit_with_new_weights(
+            w_tg=np.array([req.w_tg_0, req.w_tg_1], dtype=np.float64),
+            w_bg=np.array([req.w_bg_0, req.w_bg_1], dtype=np.float64),
+            w_bw=np.array([1.0, 1.0], dtype=np.float64),
+            gamma_a=1e-3 * gb_val,
+            gamma_b=gb_val,
+        )
+    else:
+        cache_hit = False
+        X_sub = X_base[np.ix_(lidx, pos_idx, time_idx, list(range(X_base.shape[3])))]
+        X_std_f64 = tl.fold(StandardScaler().fit_transform(tl.unfold(X_sub, 0)), 0, X_sub.shape).astype(np.float64)
+        X_std = X_std_f64.astype(np.float32)
+        gb_val = gb_frac * (X_std_f64.size / max(X_std_f64.shape[1:]))
+        tm = TULCA(
+            n_components=np.array(n_comps),
+            w_tg=np.array([req.w_tg_0, req.w_tg_1], dtype=np.float64),
+            w_bg=np.array([req.w_bg_0, req.w_bg_1], dtype=np.float64),
+            w_bw=np.array([1.0, 1.0], dtype=np.float64),
+            gamma_a=1e-3 * gb_val,
+            gamma_b=gb_val,
+        )
+        tm.fit(X_std_f64, y_sub)
+        cache[ckey] = (tm, X_std)
+        if len(cache) > MAX_LIVE_CACHE:
+            cache.popitem(last=False)
+
+    Z = X_std
+    for mi, M in enumerate(tm.Ms_):
+        Z = tl.tenalg.mode_dot(Z, M.astype(np.float32).T, mi + 1)
+
+    pts_2d = project_z_2d(Z, y_sub, req.proj_method)
+    fisher_2d = compute_fisher_2d(pts_2d, y_sub)
+
+    F_core = tl.unfold(Z, 0).astype(np.float64)
+    mu0, mu1 = F_core[y_sub == 0].mean(axis=0), F_core[y_sub == 1].mean(axis=0)
+    cov_p = np.cov(F_core, rowvar=False) + 1e-2 * np.eye(F_core.shape[1])
+    scores = F_core @ np.linalg.solve(cov_p, mu1 - mu0)
+    roc_auc = float(roc_auc_score(y_sub, scores))
+    pr_auc = float(average_precision_score(y_sub, scores))
+
+    M_pos, M_time, M_feat = tm.Ms_[0].copy(), tm.Ms_[1].copy(), tm.Ms_[2].copy()
+    sem_st = np.tensordot(X_std, M_feat[:, 0].astype(np.float32), axes=([3], [0]))
+    if sem_st[y_sub == 1].mean() < sem_st[y_sub == 0].mean():
+        sem_st = -sem_st
+    st_diff = sem_st[y_sub == 1].mean(axis=0) - sem_st[y_sub == 0].mean(axis=0)
+
+    g_ridx = ridx[lidx]
+    tac_sub = p["X_tactical"][np.ix_(g_ridx, pos_idx, time_idx, list(range(8)))]
+    non_ball = [li for li, ov in enumerate(pos_idx) if ov != 0]
+    use_v = non_ball if non_ball else list(range(len(pos_idx)))
+    w_vt = np.abs(M_pos[use_v, 0:1]).astype(np.float32) * np.abs(M_time[None, :, 0]).astype(np.float32)
+    w_vt = w_vt / (float(w_vt.sum()) + 1e-12)
+    tac_play = np.tensordot(tac_sub[:, use_v, :, :], w_vt, axes=([1, 2], [0, 1]))
+
+    ax1 = pts_2d[:, 0].astype(np.float64) - float(pts_2d[:, 0].mean())
+    ax1_n = float(np.sqrt(np.sum(ax1 ** 2)) + 1e-12)
+    tac_corrs = []
+    for ch, nm in enumerate(p["tactical_names"]):
+        tc = tac_play[:, ch].astype(np.float64) - float(tac_play[:, ch].mean())
+        r = float(np.sum(ax1 * tc) / (ax1_n * float(np.sqrt(np.sum(tc ** 2)) + 1e-12)))
+        tac_corrs.append({"name": nm, "r": round(r, 4)})
+
+    ep = np.sum(M_pos ** 2, axis=1)
+    et = np.sum(M_time ** 2, axis=1)
+
+    return {
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+        "cache_hit": cache_hit,
+        "class_names": [c0_name, c1_name],
+        "num_class0": int((y_sub == 0).sum()),
+        "num_class1": int((y_sub == 1).sum()),
+        "subtensor_shape": [int(len(lidx)), len(pos_idx), len(time_idx), int(X_base.shape[3])],
+        "metrics": {
+            "fisher_2d": round(fisher_2d, 4),
+            "roc_auc": round(roc_auc, 4),
+            "pr_auc": round(pr_auc, 4),
+        },
+        "scatter": {
+            "x": np.round(pts_2d[:, 0], 4).tolist(),
+            "y": np.round(pts_2d[:, 1], 4).tolist(),
+            "target": y_sub.tolist(),
+            "row_idx": g_ridx.tolist(),
+            "off_team": p["off_team"][g_ridx].tolist(),
+            "def_team": p["def_team"][g_ridx].tolist(),
+            "yards": np.round(p["yards"][g_ridx], 1).tolist(),
+            "epa": np.round(p["epa"][g_ridx], 2).tolist(),
+            "pass_result": p["pass_result"][g_ridx].tolist(),
+        },
+        "factors": {
+            "pos_labels": [p["node_names"][i] for i in pos_idx],
+            "e_pos": np.round(ep / max(ep.sum(), 1e-12), 4).tolist(),
+            "time_labels": [f"T{i+1}" for i in time_idx],
+            "e_time": np.round(et / max(et.sum(), 1e-12), 4).tolist(),
+            "tactical_correlations": tac_corrs,
+            "st_diff_heatmap": np.round(st_diff, 4).tolist(),
+        },
+    }
+
+
+@app.get("/api/play/{row_idx}")
+def get_play_trajectory(row_idx: int, traj_mode: str = "arrived") -> dict:
+    p = STATE["plays"]
+    if row_idx < 0 or row_idx >= len(p["game_ids"]):
+        raise HTTPException(status_code=404, detail="Play index out of range")
+
+    use_pre = (traj_mode == "prethrow") and (p["traj_prethrow"] is not None)
+    traj = p["traj_prethrow"][row_idx] if use_pre else p["traj_arrived"][row_idx]
+    dur_sec = round(float((p["pre_lengths"][row_idx] if use_pre else p["orig_lengths"][row_idx]) * 0.1), 1)
+    oy0 = float(p["origin_y0"][row_idx])
+
+    return {
+        "traj_mode": "prethrow" if use_pre else "arrived",
+        "duration_sec": dur_sec,
+        "gameId": int(p["game_ids"][row_idx]),
+        "playId": int(p["play_ids"][row_idx]),
+        "offTeam": str(p["off_team"][row_idx]),
+        "defTeam": str(p["def_team"][row_idx]),
+        "week": int(p["week"][row_idx]),
+        "down": int(p["down"][row_idx]),
+        "yardsToGo": float(p["yards_to_go"][row_idx]),
+        "passResult": str(p["pass_result"][row_idx]),
+        "yards": float(p["yards"][row_idx]),
+        "epa": round(float(p["epa"][row_idx]), 2),
+        "isBreakdown": int(p["is_bd"][row_idx]),
+        "offForm": str(p["off_form"][row_idx]),
+        "defShell": str(p["def_shell"][row_idx]),
+        "shell2": str(p["shell_2"][row_idx]),
+        "offSpreadYd": round(float(p["off_spread0_yd"][row_idx]), 1),
+        "cbDepthYd": round(float(p["cb_depth0_yd"][row_idx]), 1),
+        "description": str(p["desc"][row_idx]),
+        "sideline_bottom_y": round(-oy0, 2),
+        "sideline_top_y": round(53.3 - oy0, 2),
+        "node_names": p["node_names"],
+        "x": np.round(traj[0], 2).tolist(),
+        "y": np.round(traj[1], 2).tolist(),
+        "s": np.round(traj[2], 2).tolist(),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run Per-Tactic SA-TDGFormer x Direct D=512 TULCA Studio.")
+    parser.add_argument("--host", type=str, default="0.0.0.0")
+    parser.add_argument("--port", type=int, default=8520)
+    args = parser.parse_args()
+    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+
+
+if __name__ == "__main__":
+    main()

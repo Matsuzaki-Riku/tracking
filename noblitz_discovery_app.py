@@ -57,7 +57,47 @@ DATA_DIR = Path("/home/riku/data/nfl")
 SUITE_DIR = BASE_DIR / "outputs/noblitz_suite"
 STRICT_DIR = BASE_DIR / "outputs/strict_11p_nickel"
 APP_NFL2018_PATH = BASE_DIR / "outputs/app_nfl2018/payload.json"
+TACTIC_LABELED_DIR = BASE_DIR / "data/tactic_labeled"
 STATIC_DIR = BASE_DIR / "static"
+
+OFF_FORM_CHOICES = ["3x1_Trips", "2x2_Balanced", "Condensed_Bunch", "Other"]
+DEF_SHELL_CHOICES = [
+    "1High_Press (Cov1/P3)",
+    "1High_Off (Cov3)",
+    "2High_Press (Cov2)",
+    "2High_Off (Cov4/T2)",
+    "1-High",
+    "2-High",
+]
+
+FIGURES_TAB6 = [
+    {"key": "rpu_1", "group": "人数削減UMAP", "title": "No-Blitz 人数削減 UMAP (V=14→5)", "file": "outputs/reduced_players_umap/1_noblitz_reduced_players_umap_grid.png"},
+    {"key": "rpu_2", "group": "人数削減UMAP", "title": "Strict 11p×Nickel 人数削減 UMAP", "file": "outputs/reduced_players_umap/2_strict_11p_nickel_reduced_umap.png"},
+    {"key": "rpu_3", "group": "人数削減UMAP", "title": "片側陣営 SSL vs TULCA+UMAP", "file": "outputs/reduced_players_umap/3_single_side_ssl_vs_tulca_umap.png"},
+    {"key": "core_1", "group": "コアサイズ", "title": "No-Blitz Full-14 コアサイズ CP vs UMAP", "file": "outputs/core_tensor_size_study/1_noblitz_full14_core_size_cp_vs_umap.png"},
+    {"key": "core_2", "group": "コアサイズ", "title": "人数削減コアサイズ CP vs UMAP", "file": "outputs/core_tensor_size_study/2_reduced_players_core_size_cp_vs_umap.png"},
+    {"key": "core_3", "group": "コアサイズ", "title": "コアサイズ定量トレードオフ (3×3×3/4×4×4最適)", "file": "outputs/core_tensor_size_study/3_core_size_quantitative_tradeoffs.png"},
+    {"key": "man_1", "group": "9手法多様体", "title": "3段階×9手法多様体・分解ギャラリー", "file": "outputs/manifold_comparison/1_three_stage_8methods_noblitz.png"},
+    {"key": "man_2", "group": "9手法多様体", "title": "人数削減後 9手法比較", "file": "outputs/manifold_comparison/2_reduced_players_8methods_post_tulca.png"},
+    {"key": "man_3", "group": "9手法多様体", "title": "Out-of-Sample & t-SNE Perplexity解析", "file": "outputs/manifold_comparison/3_out_of_sample_and_tsne_analysis.png"},
+    {"key": "ml_1", "group": "16種ラベル", "title": "12種バイナリラベル比較", "file": "outputs/tulca_multilabel_study/1_binary_12labels_benchmark.png"},
+    {"key": "ml_2", "group": "16種ラベル", "title": "多クラス (K=3,4) TULCA 2Dギャラリー", "file": "outputs/tulca_multilabel_study/2_multiclass_tulca_2d_gallery.png"},
+    {"key": "ml_3", "group": "16種ラベル", "title": "ラベル駆動 TULCA注意シフト", "file": "outputs/tulca_multilabel_study/3_tulca_label_driven_attention_shift.png"},
+]
+
+FIGURES_TAB7 = [
+    {"key": "st_1", "group": "基準(凍結SSL)", "title": "同一戦術内 成功vs失敗 ベンチマーク", "file": "outputs/same_tactic_study/1_same_tactic_benchmark.png"},
+    {"key": "st_2", "group": "基準(凍結SSL)", "title": "同一戦術の成否要因 (Cohen's d)", "file": "outputs/same_tactic_study/2_why_same_tactics_succeed_or_fail.png"},
+    {"key": "st_3", "group": "基準(凍結SSL)", "title": "戦術ツイン実プレー軌跡比較", "file": "outputs/same_tactic_study/3_tactical_twin_real_plays.png"},
+    {"key": "dr_1", "group": "再学習(Semantic)", "title": "Angle 1: 6パラダイム再学習比較", "file": "outputs/same_tactic_deep_retrain/1_retraining_paradigms_comparison.png"},
+    {"key": "dr_2", "group": "再学習(Semantic)", "title": "Angle 2&3: 時間ホライズン & 部分テンソル", "file": "outputs/same_tactic_deep_retrain/2_horizon_and_entity_attribution.png"},
+    {"key": "dr_3", "group": "再学習(Semantic)", "title": "Angle 4: 転移行列 & M_pos/M_time変化", "file": "outputs/same_tactic_deep_retrain/3_cross_tactic_transfer_and_attention.png"},
+    {"key": "dr_4", "group": "再学習(Semantic)", "title": "Angle 5: マッチドツイン乖離 & 2D潜空間", "file": "outputs/same_tactic_deep_retrain/4_matched_twin_divergence_and_latent.png"},
+    {"key": "orig_1", "group": "元SA-TDGFormer", "title": "Angle 1: 元SA-TDGFormer vs Semantic比較", "file": "outputs/same_tactic_orig_satdgformer/1_orig_vs_semantic_paradigms.png"},
+    {"key": "orig_2", "group": "元SA-TDGFormer", "title": "Angle 2&3: 元モデル ホライズン & 部分テンソル", "file": "outputs/same_tactic_orig_satdgformer/2_orig_horizons_and_entities.png"},
+    {"key": "orig_3", "group": "元SA-TDGFormer", "title": "Angle 4: 元モデル 転移行列 & 注意分布", "file": "outputs/same_tactic_orig_satdgformer/3_orig_transfer_and_attention.png"},
+    {"key": "orig_4", "group": "元SA-TDGFormer", "title": "Angle 5: 元モデル ツイン乖離 & 2D潜空間", "file": "outputs/same_tactic_orig_satdgformer/4_orig_twins_and_latent.png"},
+]
 
 RAW_FEAT_NAMES = ["x_rel", "y_rel", "speed_s"]
 
@@ -292,6 +332,32 @@ class LivePopulationBundle:
         sub[(epa >= 1.5) & (yds >= 20.0)] = 3
         self.subtype_code = sub
 
+        # Attach precomputed geometric tactic labels (instant lookup from CSV; fallback only if unmatched)
+        t_cols = ["gameId", "playId", "off_form", "def_shell", "shell_2", "matchup_tactic", "route_cluster", "off_spread0_yd", "cb_depth0_yd"]
+        t_csv = TACTIC_LABELED_DIR / ("play_tactic_labels_noblitz2492.csv" if ds_id == "noblitz" else "play_tactic_labels_all9941.csv")
+        t_df = pd.read_csv(t_csv, usecols=t_cols) if t_csv.exists() else pd.DataFrame(columns=t_cols)
+        t_merged = keys_df.merge(t_df, on=["gameId", "playId"], how="left")
+        if t_merged["off_form"].isna().any():
+            from same_tactic_success_vs_failure_study import classify_tactics
+
+            fb = classify_tactics(plays_npz_path)
+            fb["matchup_tactic"] = fb["off_form"].astype(str) + " x " + fb["shell_2"].astype(str)
+            fb_idx = fb.set_index(["gameId", "playId"])
+            for miss_i in np.flatnonzero(t_merged["off_form"].isna().to_numpy()):
+                key = (int(self.game_ids[miss_i]), int(self.play_ids[miss_i]))
+                if key in fb_idx.index:
+                    row = fb_idx.loc[key]
+                    for c in t_cols[2:]:
+                        t_merged.at[miss_i, c] = row[c]
+
+        self.off_form = t_merged["off_form"].fillna("Other").astype(str).to_numpy()
+        self.def_shell = t_merged["def_shell"].fillna("1High_Press (Cov1/P3)").astype(str).to_numpy()
+        self.shell_2 = t_merged["shell_2"].fillna("1-High").astype(str).to_numpy()
+        self.matchup_tactic = t_merged["matchup_tactic"].fillna("").astype(str).to_numpy()
+        self.route_cluster = t_merged["route_cluster"].fillna("").astype(str).to_numpy()
+        self.off_spread0_yd = pd.to_numeric(t_merged["off_spread0_yd"], errors="coerce").fillna(0.0).to_numpy().astype(np.float32)
+        self.cb_depth0_yd = pd.to_numeric(t_merged["cb_depth0_yd"], errors="coerce").fillna(0.0).to_numpy().astype(np.float32)
+
 
 app = FastAPI(title="SA-TDGFormer × TULCA Discovery Studio")
 
@@ -301,6 +367,7 @@ STATE: Dict = {
     "populations": {},
     "team_data": {},
     "nfl2018": {},
+    "recent_studies": {},
     "figure_map": {},
 }
 TULCA_CACHE: OrderedDict = OrderedDict()
@@ -463,7 +530,66 @@ def startup_load() -> None:
             f["key"]: BASE_DIR / f["file"]
             for f in STATE["nfl2018"].get("figures", [])
         }
-    print(f"[Discovery Studio] Loaded 13 experiments, {len(STATE['populations'])} 4D populations, 32/25 team profiles, and 2018 NFL payload in {time.time() - t0:.2f}s!")
+
+    # 5. Load all post-Tab-5 study reports & register 23 figures
+    def _load_json(rel: str) -> dict:
+        p = BASE_DIR / rel
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+    st_base = _load_json("outputs/same_tactic_study/same_tactic_report.json")
+    for _, tw_obj in st_base.get("part4_tactical_twins", {}).items():
+        for side_k in ("twin_success", "twin_failure"):
+            side = tw_obj.get(side_k)
+            if isinstance(side, dict) and "gameId" in side and "playId" in side:
+                side["row_idx"] = nb.key_to_idx.get((int(side["gameId"]), int(side["playId"])))
+
+    # Pre-index compact real plays per (off_form || def_shell) in No-Blitz for Tab 7D browser
+    tactic_sample_plays: Dict[str, List] = {}
+    for of in OFF_FORM_CHOICES:
+        for ds in DEF_SHELL_CHOICES[:4]:
+            idxs = np.flatnonzero((nb.off_form == of) & (nb.def_shell == ds))
+            if len(idxs) == 0:
+                continue
+            order = sorted(
+                idxs.tolist(),
+                key=lambda i: (-int(nb.y_breakdown[i]), -abs(float(nb.epa[i]))),
+            )[:30]
+            tactic_sample_plays[f"{of}||{ds}"] = [
+                [
+                    int(i),
+                    str(nb.off_team[i]),
+                    str(nb.def_team[i]),
+                    str(nb.pass_result[i]),
+                    round(float(nb.yards[i]), 1),
+                    round(float(nb.epa[i]), 2),
+                    int(nb.y_breakdown[i]),
+                    round(float(nb.off_spread0_yd[i]), 1),
+                    round(float(nb.cb_depth0_yd[i]), 1),
+                    str(nb.desc[i])[:105],
+                ]
+                for i in order
+            ]
+
+    STATE["recent_studies"] = {
+        "reduced_players_umap": _load_json("outputs/reduced_players_umap/reduced_players_umap_report.json"),
+        "core_tensor_size": _load_json("outputs/core_tensor_size_study/core_tensor_size_report.json"),
+        "manifold_comparison": _load_json("outputs/manifold_comparison/manifold_comparison_report.json"),
+        "tulca_multilabel": _load_json("outputs/tulca_multilabel_study/tulca_multilabel_report.json"),
+        "same_tactic_baseline": st_base,
+        "same_tactic_deep_retrain": _load_json("outputs/same_tactic_deep_retrain/deep_retrain_report.json"),
+        "same_tactic_orig_satdgformer": _load_json("outputs/same_tactic_orig_satdgformer/orig_satdgformer_report.json"),
+        "tactic_labeling": _load_json("data/tactic_labeled/tactic_labeling_summary.json"),
+        "tactic_sample_plays": tactic_sample_plays,
+        "figures_tab6": FIGURES_TAB6,
+        "figures_tab7": FIGURES_TAB7,
+    }
+    for fg in FIGURES_TAB6 + FIGURES_TAB7:
+        STATE["figure_map"][fg["key"]] = BASE_DIR / fg["file"]
+
+    print(
+        f"[Discovery Studio] Loaded 13 experiments, {len(STATE['populations'])} 4D populations, "
+        f"32/25 team profiles, 2018 NFL payload, recent studies & {len(STATE['figure_map'])} figures in {time.time() - t0:.2f}s!"
+    )
 
 
 @app.on_event("startup")
@@ -486,6 +612,8 @@ def get_overview() -> dict:
             "raw_names": RAW_FEAT_NAMES,
             "off_teams": off_teams,
             "def_teams": def_teams,
+            "off_forms": OFF_FORM_CHOICES,
+            "def_shells": DEF_SHELL_CHOICES,
         }
 
     return {
@@ -518,6 +646,13 @@ def get_nfl2018_data() -> dict:
     return STATE["nfl2018"]
 
 
+@app.get("/api/recent_studies")
+def get_recent_studies() -> dict:
+    if not STATE["recent_studies"]:
+        raise HTTPException(status_code=404, detail="Recent studies payload not loaded")
+    return STATE["recent_studies"]
+
+
 @app.get("/api/figure/{fig_key}")
 def get_report_figure(fig_key: str):
     fpath = STATE["figure_map"].get(fig_key)
@@ -534,6 +669,8 @@ class LiveTulcaRequest(BaseModel):
 
     off_team_filter: str = "ALL"
     def_team_filter: str = "ALL"
+    off_form_filter: str = "ALL"
+    def_shell_filter: str = "ALL"
     down_filter: int = 0
     completions_only: bool = False
 
@@ -570,6 +707,13 @@ def compute_live_tulca(req: LiveTulcaRequest) -> dict:
         mask &= b.off_team == req.off_team_filter
     if req.def_team_filter != "ALL":
         mask &= b.def_team == req.def_team_filter
+    if req.off_form_filter != "ALL":
+        mask &= b.off_form == req.off_form_filter
+    if req.def_shell_filter != "ALL":
+        if req.def_shell_filter in ("1-High", "2-High"):
+            mask &= b.shell_2 == req.def_shell_filter
+        else:
+            mask &= b.def_shell == req.def_shell_filter
 
     # Build target vector & task-specific subsetting
     if req.target_mode == "breakdown":
@@ -599,6 +743,13 @@ def compute_live_tulca(req: LiveTulcaRequest) -> dict:
     elif req.target_mode == "def_team_vs_rest":
         y_full = (b.def_team == req.focus_team).astype(np.int64)
         c0_name, c1_name = "他チーム守備", f"{req.focus_team} 守備"
+    elif req.target_mode == "shell_2high_vs_1high":
+        y_full = (b.shell_2 == "2-High").astype(np.int64)
+        c0_name, c1_name = "1-High 守備殻 (Cov1/3)", "2-High 守備殻 (Cov2/4)"
+    elif req.target_mode == "off_trips_vs_2x2":
+        mask &= np.isin(b.off_form, ["3x1_Trips", "2x2_Balanced"])
+        y_full = (b.off_form == "3x1_Trips").astype(np.int64)
+        c0_name, c1_name = "2x2_Balanced", "3x1_Trips"
     else:
         raise HTTPException(status_code=400, detail=f"Unknown target_mode: {req.target_mode}")
 
@@ -646,6 +797,8 @@ def compute_live_tulca(req: LiveTulcaRequest) -> dict:
         req.focus_team,
         req.off_team_filter,
         req.def_team_filter,
+        req.off_form_filter,
+        req.def_shell_filter,
         req.down_filter,
         req.completions_only,
         tuple(pos_idx),
@@ -805,6 +958,13 @@ def get_play_trajectory(dataset: str, row_idx: int, traj_mode: str = "arrived") 
         "yards": float(b.yards[row_idx]),
         "epa": round(float(b.epa[row_idx]), 2),
         "isBreakdown": int(b.y_breakdown[row_idx]),
+        "offForm": str(b.off_form[row_idx]),
+        "defShell": str(b.def_shell[row_idx]),
+        "shell2": str(b.shell_2[row_idx]),
+        "matchupTactic": str(b.matchup_tactic[row_idx]),
+        "routeCluster": str(b.route_cluster[row_idx]),
+        "offSpreadYd": round(float(b.off_spread0_yd[row_idx]), 1),
+        "cbDepthYd": round(float(b.cb_depth0_yd[row_idx]), 1),
         "description": str(b.desc[row_idx]),
         "sideline_bottom_y": round(-oy0, 2),
         "sideline_top_y": round(53.3 - oy0, 2),
