@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>戦術別 SA-TDGFormer × Direct D=512 TULCA スタジオ</title>
+<title>戦術別 SA-TDGFormer 両モデル比較 × 5軸14評価指標スタジオ</title>
 <style>
   :root {
     --bg: #080f1d;
@@ -36,43 +36,43 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     flex-shrink: 0;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand h1 { margin: 0; font-size: 14.5px; font-weight: 700; color: #f8fafc; }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand h1 { margin: 0; font-size: 14px; font-weight: 700; color: #f8fafc; }
   .tag {
-    background: rgba(16, 185, 129, 0.14);
-    color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.42);
-    padding: 2px 8px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    padding: 2px 7px;
     border-radius: 999px;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 600;
+    white-space: nowrap;
   }
-  .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-tabs { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
   .nav-tab {
     background: var(--surface);
     color: var(--muted);
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 5px 11px;
-    font-size: 11.5px;
+    padding: 5px 9px;
+    font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.12s;
+    white-space: nowrap;
   }
   .nav-tab:hover { color: var(--text); border-color: var(--accent); }
   .nav-tab.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
 
   .shell { flex: 1; min-height: 0; display: flex; }
   .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-  .tab-pane { display: none; flex: 1; min-height: 0; padding: 10px; overflow-y: auto; flex-direction: column; gap: 9px; }
+  .tab-pane { display: none; flex: 1; min-height: 0; padding: 9px; overflow-y: auto; flex-direction: column; gap: 8px; }
   .tab-pane.active { display: flex; }
 
-  /* Right 1:1 NFL Field Dock */
   .dock {
-    width: 410px;
+    width: 400px;
     flex-shrink: 0;
     background: #0c1424;
     border-left: 1px solid var(--border);
@@ -80,353 +80,238 @@
     flex-direction: column;
     min-height: 0;
   }
-  .dock-hdr {
-    padding: 8px 12px;
-    background: #131e34;
-    border-bottom: 1px solid var(--border);
-    font-size: 12px;
-    font-weight: 700;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .dock-ctrl {
-    padding: 7px 10px;
-    background: #10192b;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
+  .dock-hdr { padding: 7px 11px; background: #131e34; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .dock-ctrl { padding: 7px 10px; background: #10192b; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 5px; }
   .dock-canvas { flex: 1; min-height: 220px; position: relative; }
-  .dock-meta {
-    padding: 8px 10px;
-    background: #10192b;
-    border-top: 1px solid var(--border);
-    font-size: 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .tactic-badge {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    font-size: 10.5px;
-    padding: 3px 6px;
-    border-radius: 5px;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    color: #bae6fd;
-  }
+  .dock-meta { padding: 8px 10px; background: #10192b; border-top: 1px solid var(--border); font-size: 11px; display: flex; flex-direction: column; gap: 5px; }
+  .tactic-badge { display: inline-flex; flex-wrap: wrap; gap: 4px; font-size: 10.3px; padding: 3px 6px; border-radius: 5px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); color: #bae6fd; }
   .tactic-badge strong { color: #fef08a; }
 
-  /* Shared Components */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .card-hdr {
-    padding: 6px 10px;
-    background: #17233b;
-    border-bottom: 1px solid var(--border);
-    font-size: 12px;
-    font-weight: 700;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-  .sub { font-size: 10.5px; font-weight: 400; color: var(--muted); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+  .card-hdr { padding: 6px 10px; background: #17233b; border-bottom: 1px solid var(--border); font-size: 11.8px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; }
+  .sub { font-size: 10.3px; font-weight: 400; color: var(--muted); }
   .card-body { flex: 1; min-height: 0; min-width: 0; position: relative; }
   canvas.cv { width: 100%; height: 100%; display: block; }
 
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .btn {
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 4px 8px;
-    font-size: 11px;
-    cursor: pointer;
-    font-family: inherit;
-    transition: all 0.12s;
-  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 4px 8px; font-size: 10.8px; cursor: pointer; font-family: inherit; }
   .btn:hover { border-color: var(--accent); background: #243556; }
   .btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
-  select, input[type="range"] { font-family: inherit; }
-  select {
-    background: #0a1020;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 4px 7px;
-    font-size: 11.5px;
-  }
+  .btn.arch-sem.active { background: #0284c7; border-color: #7dd3fc; }
+  .btn.arch-orig.active { background: #059669; border-color: #6ee7b7; }
+  select { background: #0a1020; color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11px; font-family: inherit; }
   input[type="range"] { accent-color: var(--accent); cursor: pointer; }
 
-  .tactic-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    align-items: center;
-    background: #0e1627;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 6px 8px;
-    flex-shrink: 0;
-  }
-  .grp-lbl { font-size: 10px; font-weight: 700; color: var(--muted); margin: 0 3px 0 6px; text-transform: uppercase; }
+  .tactic-strip { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; background: #0e1627; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; flex-shrink: 0; }
+  .grp-lbl { font-size: 10px; font-weight: 700; color: var(--muted); margin: 0 2px 0 6px; }
   .grp-lbl:first-child { margin-left: 0; }
-  .t-pill {
-    background: #17233b;
-    color: #cbd5e1;
-    border: 1px solid #2c4064;
-    border-radius: 999px;
-    padding: 3px 9px;
-    font-size: 10.8px;
-    cursor: pointer;
-    transition: all 0.12s;
-  }
-  .t-pill:hover { border-color: var(--accent); color: #fff; }
+  .t-pill { background: #17233b; color: #cbd5e1; border: 1px solid #2c4064; border-radius: 999px; padding: 2px 8px; font-size: 10.5px; cursor: pointer; }
   .t-pill.off.active { background: #dc2626; border-color: #fca5a5; color: #fff; font-weight: 700; }
   .t-pill.def.active { background: #2563eb; border-color: #93c5fd; color: #fff; font-weight: 700; }
   .t-pill.match.active { background: #059669; border-color: #6ee7b7; color: #fff; font-weight: 700; }
 
-  .kpis { display: flex; gap: 7px; flex-wrap: wrap; flex-shrink: 0; }
-  .kpi {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 9px;
-    font-size: 11px;
-  }
-  .kpi strong { color: var(--accent); font-size: 12.5px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .kpis { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 10.8px; }
+  .kpi strong { color: var(--accent); font-size: 12px; margin-left: 3px; font-variant-numeric: tabular-nums; }
   .kpi.good strong { color: #34d399; }
   .kpi.warn strong { color: #fbbf24; }
 
-  .grid-t1 {
-    flex: 1;
-    min-height: 450px;
-    display: grid;
-    grid-template-columns: 1.15fr 1.15fr 1fr;
-    grid-template-rows: 1.25fr 0.9fr;
-    gap: 9px;
-  }
-  .lab-wrap { flex: 1; min-height: 0; display: flex; gap: 9px; }
-  .lab-side { width: 290px; flex-shrink: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .grid-t1 { flex: 1; min-height: 440px; display: grid; grid-template-columns: 1.15fr 1.15fr 1fr; grid-template-rows: 1.2fr 0.9fr; gap: 8px; }
+  .lab-wrap { flex: 1; min-height: 0; display: flex; gap: 8px; }
+  .lab-side { width: 285px; flex-shrink: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
   .ctrl-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 11px; }
-  .ctrl-box h3 { margin: 0 0 6px; font-size: 11.5px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 3px; }
-  .sl-line { display: grid; grid-template-columns: 52px 1fr 34px; gap: 5px; align-items: center; margin: 2px 0; font-size: 10.5px; }
+  .ctrl-box h3 { margin: 0 0 5px; font-size: 11.2px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 3px; }
+  .sl-line { display: grid; grid-template-columns: 50px 1fr 34px; gap: 4px; align-items: center; margin: 2px 0; font-size: 10.3px; }
   .chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
-  .chip { padding: 2px 6px; font-size: 10px; border-radius: 4px; border: 1px solid var(--border); background: #0d1526; color: var(--muted); cursor: pointer; }
-  .chip.on { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #e0f2fe; font-weight: 600; }
-  .lab-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: 1.1fr 0.9fr; gap: 9px; }
+  .chip { padding: 2px 5px; font-size: 9.8px; border-radius: 4px; border: 1px solid var(--border); background: #0d1526; color: var(--muted); cursor: pointer; }
+  .chip.on { background: rgba(56,189,248,0.2); border-color: var(--accent); color: #e0f2fe; font-weight: 600; }
+  .lab-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: 1.1fr 0.9fr; gap: 8px; }
 
-  table.tbl { width: 100%; border-collapse: collapse; font-size: 11.2px; font-variant-numeric: tabular-nums; }
-  table.tbl th, table.tbl td { padding: 5px 7px; border-bottom: 1px solid #1e2d4a; text-align: right; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 10.8px; font-variant-numeric: tabular-nums; }
+  table.tbl th, table.tbl td { padding: 5px 6px; border-bottom: 1px solid #1e2d4a; text-align: right; white-space: nowrap; }
   table.tbl th { background: #16223a; color: var(--accent); position: sticky; top: 0; z-index: 2; }
   table.tbl td:first-child, table.tbl th:first-child { text-align: left; }
   table.tbl tbody tr:hover { background: #1c2c4a; cursor: pointer; }
   .best { color: #34d399; font-weight: 700; }
+  .sem-best { color: #7dd3fc; font-weight: 700; }
 
   .play-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 8px; overflow-y: auto; }
-  .play-card {
-    background: #10192b;
-    border: 1px solid var(--border);
-    border-left: 3px solid #3b82f6;
-    border-radius: 6px;
-    padding: 7px 9px;
-    font-size: 11px;
-    cursor: pointer;
-    transition: all 0.12s;
-  }
+  .play-card { background: #10192b; border: 1px solid var(--border); border-left: 3px solid #3b82f6; border-radius: 6px; padding: 7px 9px; font-size: 11px; cursor: pointer; }
   .play-card.bd { border-left-color: #ef4444; }
   .play-card:hover { border-color: var(--accent); background: #1a2946; }
 
-  #tip {
-    position: fixed;
-    pointer-events: none;
-    background: rgba(8, 15, 29, 0.96);
-    border: 1px solid var(--accent);
-    border-radius: 6px;
-    padding: 6px 8px;
-    font-size: 11px;
-    color: #f8fafc;
-    z-index: 9999;
-    display: none;
-    max-width: 280px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-  }
+  .metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 8px; overflow-y: auto; }
+  .m-card { background: #10192b; border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-size: 11px; line-height: 1.4; }
+  .m-card .m-axis { font-size: 9.8px; color: #7dd3fc; font-weight: 700; }
+  .m-card .m-name { font-size: 12.2px; font-weight: 700; color: #f8fafc; margin: 2px 0; }
+  .m-card .m-new { background: #059669; color: #fff; border-radius: 4px; padding: 1px 5px; font-size: 9px; margin-left: 6px; font-weight: 700; }
+  .m-card code { background: #070d19; padding: 1px 5px; border-radius: 4px; color: #fde68a; font-size: 10.5px; }
+  .fig-img { width: 100%; max-height: 58vh; object-fit: contain; background: #fff; border-radius: 6px; }
+  .cl-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; flex-shrink: 0; }
+  .cl-card { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid #38bdf8; border-radius: 8px; padding: 8px 10px; font-size: 10.6px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+  .cl-card.active { background: #182744; border-color: #7dd3fc; box-shadow: 0 0 0 1px rgba(125,211,252,0.45); }
+  .cl-card h4 { margin: 0; font-size: 12px; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
+  .cl-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; font-variant-numeric: tabular-nums; color: #cbd5e1; }
+  .cl-stat-grid strong { color: #f8fafc; }
+
+  #tip { position: fixed; pointer-events: none; background: rgba(8,15,29,0.96); border: 1px solid var(--accent); border-radius: 6px; padding: 6px 8px; font-size: 11px; color: #f8fafc; z-index: 9999; display: none; max-width: 280px; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <h1>戦術別 SA-TDGFormer × Direct D=512 TULCA スタジオ</h1>
-    <span class="tag">11戦術 × (Scratch &amp; Warm-Start) · No-Blitz</span>
+    <h1>戦術別 SA-TDGFormer 両モデル比較 × 5軸14評価指標スタジオ</h1>
+    <span class="tag">Semantic(32d) vs Original(D=512) · 11戦術 · 守備崩壊 / パス成否</span>
   </div>
   <div class="nav-tabs">
-    <button class="nav-tab active" onclick="switchTab('tab1', this)">1. 戦術別 2D可視化 (11モデル)</button>
-    <button class="nav-tab" onclick="switchTab('tab2', this)">2. 戦術別 ライブ TULCA ラボ</button>
-    <button class="nav-tab" onclick="switchTab('tab3', this)">3. 全11戦術 横断比較＆注意マップ</button>
-    <button class="nav-tab" onclick="switchTab('tab4', this)">4. 戦術内 実プレー＆極端プレー</button>
+    <button class="nav-tab active" onclick="switchTab('tab1', this)">1. 戦術別 2D可視化</button>
+    <button class="nav-tab" onclick="switchTab('tab2', this)">2. ライブ TULCA ラボ</button>
+    <button class="nav-tab" onclick="switchTab('tab3', this)">3. 全11戦術＆14指標比較</button>
+    <button class="nav-tab" onclick="switchTab('tab4', this)">4. 実プレー＆極端プレー</button>
+    <button class="nav-tab" onclick="switchTab('tab5', this)">5. 評価指標ガイド＆図表</button>
+    <button class="nav-tab" onclick="switchTab('tab6', this)">6. クラスタ特徴・成否解析</button>
+    <button class="nav-tab" onclick="switchTab('tab7', this)">7. 新条件11種比較</button>
   </div>
 </header>
 
 <div class="shell">
   <div class="main">
-    <!-- ==================== TAB 1: PER-TACTIC 2D VISUALIZATION ==================== -->
+    <!-- TAB 1 -->
     <section id="tab1" class="tab-pane active">
       <div class="tactic-strip" id="tactic-pills"></div>
-
       <div class="row" style="justify-content:space-between;">
         <div class="row">
-          <span class="sub">学習方式:</span>
-          <button class="btn active" id="m-scratch" onclick="setModelMode('scratch')">Scratch SSL (独立学習)</button>
-          <button class="btn" id="m-warmstart" onclick="setModelMode('warmstart')">Warm-Start SSL (追加学習)</button>
-          <button class="btn" id="m-global" onclick="setModelMode('global')">Global No-Blitz (参考)</button>
-
-          <span class="sub" style="margin-left:8px;">TULCA:</span>
-          <button class="btn active" id="tm-disc" onclick="setTulcaMode('disc')">判別 (BD vs Normal)</button>
-          <button class="btn" id="tm-cont" onclick="setTulcaMode('cont')">対照 (崩壊多様性)</button>
-
-          <span class="sub" style="margin-left:8px;">2D射影:</span>
+          <span class="sub">目的変数:</span>
+          <button class="btn active" id="tgt-bd" onclick="setTarget('breakdown')">守備崩壊</button>
+          <button class="btn" id="tgt-pc" onclick="setTarget('complete')">パス成否</button>
+          <span class="sub" style="margin-left:5px;">モデル:</span>
+          <button class="btn arch-sem active" id="a-sem" onclick="setArch('sem')">Semantic (32d)</button>
+          <button class="btn arch-orig" id="a-orig" onclick="setArch('orig')">Original (D=512)</button>
+          <span class="sub" style="margin-left:6px;">学習:</span>
+          <button class="btn active" id="m-scratch" onclick="setModelMode('scratch')">Scratch</button>
+          <button class="btn" id="m-warmstart" onclick="setModelMode('warmstart')">Warm-Start</button>
+          <button class="btn" id="m-global" onclick="setModelMode('global')">Global</button>
+          <span class="sub" style="margin-left:6px;">TULCA:</span>
+          <button class="btn active" id="tm-disc" onclick="setTulcaMode('disc')">判別</button>
+          <button class="btn" id="tm-cont" onclick="setTulcaMode('cont')">対照</button>
           <select id="sel-proj" onchange="drawTab1()">
-            <option value="pca" selected>PCA (コア線形)</option>
-            <option value="umap">UMAP (非線形近傍)</option>
-            <option value="tsne">t-SNE (局所構造)</option>
-            <option value="cp">CP分解 (Rank-2)</option>
+            <option value="umap_euc" selected>UMAP (TULCA後・Euclidean)</option>
+            <option value="umap">UMAP (TULCA後・Cosine)</option>
+            <option value="pre_umap">Pre-TULCA UMAP (TULCAなし比較)</option>
+            <option value="pca">PCA</option>
+            <option value="tsne">t-SNE</option>
+            <option value="cp">CP Rank-2</option>
+          </select>
+          <select id="sel-color" onchange="drawTab1()">
+            <option value="bd" selected>色: 守備崩壊 (Normal vs BD)</option>
+            <option value="cluster">色: 4戦術クラスタ (C1〜C4)</option>
+            <option value="outcome4">色: 4段階結果 (崩壊/好獲得/罠/不成功)</option>
           </select>
         </div>
-        <div class="sub" id="t1-title-note">-</div>
+        <span class="sub" id="t1-note">-</span>
       </div>
 
       <div class="kpis">
-        <div class="kpi">プレー数 / 崩壊:<strong id="k1-n">-</strong></div>
-        <div class="kpi good">Direct D512 5-Fold ROC:<strong id="k1-roc">-</strong></div>
-        <div class="kpi">Δ vs Raw:<strong id="k1-d-raw">-</strong></div>
-        <div class="kpi good">Δ vs Flat 512d:<strong id="k1-d-flat">-</strong></div>
-        <div class="kpi good">未知 2D Fisher:<strong id="k1-fish">-</strong></div>
-        <div class="kpi warn">全データ 2D kNN Lift:<strong id="k1-lift">-</strong></div>
+        <div class="kpi">N / BD:<strong id="k1-n">-</strong></div>
+        <div class="kpi good">ROC-AUC [95%CI]:<strong id="k1-roc">-</strong></div>
+        <div class="kpi good">Lift@10%:<strong id="k1-lift">-</strong></div>
+        <div class="kpi good">MCC:<strong id="k1-mcc">-</strong></div>
+        <div class="kpi warn">Core D_M:<strong id="k1-dm">-</strong></div>
+        <div class="kpi">Shift ROC:<strong id="k1-sh">-</strong></div>
+        <div class="kpi">BFPAR:<strong id="k1-bfpar">-</strong></div>
+        <div class="kpi good">未知UMAP ROC:<strong id="k1-uroc">-</strong></div>
+        <div class="kpi">UMAP T_15:<strong id="k1-tr">-</strong></div>
       </div>
 
       <div class="grid-t1">
         <div class="card">
-          <div class="card-hdr">
-            <span id="t1-left-hdr">戦術別 SA-TDGFormer + Direct D512 TULCA (点クリックで再生)</span>
-            <span class="sub" id="t1-left-sub">-</span>
-          </div>
+          <div class="card-hdr"><span id="t1-lhdr">モデル + 4D TULCA (点クリックで再生)</span><span class="sub" id="t1-lsub">-</span></div>
           <div class="card-body"><canvas id="cv-t1-model" class="cv"></canvas></div>
         </div>
         <div class="card">
-          <div class="card-hdr">
-            <span>比較: 同一戦術 Raw (x,y,s) + TULCA</span>
-            <span class="sub" id="t1-right-sub">-</span>
-          </div>
+          <div class="card-hdr"><span>比較: 同一戦術 Raw (x,y,s) + TULCA</span><span class="sub" id="t1-rsub">-</span></div>
           <div class="card-body"><canvas id="cv-t1-raw" class="cv"></canvas></div>
         </div>
         <div class="card">
-          <div class="card-hdr">
-            <span>物理・戦術8指標との相関 r (TULCA第1軸)</span>
-            <span class="sub">赤=選択モデル / 青=Raw</span>
-          </div>
+          <div class="card-hdr"><span>物理・戦術8指標との相関 r</span><span class="sub">赤=選択モデル / 青=Raw</span></div>
           <div class="card-body"><canvas id="cv-t1-corr" class="cv"></canvas></div>
         </div>
         <div class="card" style="grid-column: span 2;">
-          <div class="card-hdr">
-            <span>空間モード注意エネルギー M_pos (14ノード: Scratch vs Warm-Start vs Global)</span>
-            <span class="sub">黄=Scratch / 緑=Warm-Start / 青=Global</span>
-          </div>
+          <div class="card-hdr"><span>空間注意エネルギー M_pos (Scratch / Warm-Start / Global)</span><span class="sub">黄=Scratch / 緑=Warm / 青=Global</span></div>
           <div class="card-body"><canvas id="cv-t1-mpos" class="cv"></canvas></div>
         </div>
         <div class="card">
-          <div class="card-hdr">
-            <span>時間モード注意エネルギー M_time (T1→T16)</span>
-            <span class="sub">ルート展開フェーズ比較</span>
-          </div>
+          <div class="card-hdr"><span>時間注意エネルギー M_time (T1→T16)</span><span class="sub">展開フェーズ比較</span></div>
           <div class="card-body"><canvas id="cv-t1-mtime" class="cv"></canvas></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: LIVE PER-TACTIC TULCA LAB ==================== -->
+    <!-- TAB 2 -->
     <section id="tab2" class="tab-pane">
       <div class="kpis">
         <div class="kpi">サブテンソル:<strong id="k2-shape">-</strong></div>
         <div class="kpi">0 vs 1:<strong id="k2-cnt">-</strong></div>
         <div class="kpi good">2D Fisher:<strong id="k2-fish">-</strong></div>
-        <div class="kpi good">コア ROC-AUC:<strong id="k2-roc">-</strong></div>
-        <div class="kpi">計算時間:<strong id="k2-ms">-</strong></div>
-        <span class="sub" style="margin-left:auto;">※ Direct D=512 (判別4+対照4+残差PCA24=32d) ハイブリッド基底使用</span>
+        <div class="kpi good">コア ROC:<strong id="k2-roc">-</strong></div>
+        <div class="kpi">時間:<strong id="k2-ms">-</strong></div>
       </div>
-
       <div class="lab-wrap">
         <div class="lab-side">
           <div class="ctrl-box">
-            <h3>1. 戦術・モデル・比較ラベル</h3>
+            <h3>1. アーキテクチャ・戦術・ラベル</h3>
+            <div>アーキテクチャ</div>
+            <select id="lab-arch" style="width:100%;margin:2px 0 5px;" onchange="runLive()">
+              <option value="sem" selected>提案 Semantic SA-TDGFormer (32d)</option>
+              <option value="orig">元の SA-TDGFormer (D=512基底)</option>
+            </select>
             <div>戦術モデル</div>
-            <select id="lab-tactic" style="width:100%;margin:2px 0 6px;" onchange="runLive()"></select>
+            <select id="lab-tactic" style="width:100%;margin:2px 0 5px;" onchange="runLive()"></select>
             <div>学習バリエーション</div>
-            <select id="lab-variant" style="width:100%;margin:2px 0 6px;" onchange="runLive()">
-              <option value="scratch" selected>Scratch SSL (戦術単独学習)</option>
+            <select id="lab-variant" style="width:100%;margin:2px 0 5px;" onchange="runLive()">
+              <option value="scratch" selected>Scratch SSL (独立学習)</option>
               <option value="warmstart">Warm-Start SSL (追加学習)</option>
               <option value="global">Global No-Blitz SSL</option>
               <option value="raw">Raw (x,y,s) 比較用</option>
             </select>
-            <div>比較ターゲット (y=1 vs y=0)</div>
-            <select id="lab-target" style="width:100%;margin:2px 0 6px;" onchange="runLive()">
+            <div>比較ターゲット</div>
+            <select id="lab-target" style="width:100%;margin:2px 0 5px;" onchange="runLive()">
               <option value="breakdown" selected>守備崩壊 (EPA≧1.5 or 20+yd)</option>
-              <option value="yards20">20yd以上爆発ゲイン</option>
               <option value="complete">パス成否 (Complete vs Inc)</option>
-              <option value="epa_pos">成功 vs 失敗 (EPA &gt; 0)</option>
+              <option value="productive_comp">C1: 有効パス成功 vs 罠パス成功</option>
+              <option value="first_down">C2: 1st Down 更新成否</option>
+              <option value="high_yac">C3: 未来 YAC≧5yd (到着前のみ)</option>
+              <option value="epa_pos">C4: 全プレー成功 (EPA &gt; 0)</option>
+              <option value="safety_rotation">C5: スナップ後セーフティ回転</option>
+              <option value="vertical_stack">C6: 投球前縦スタック (VLev&lt;0)</option>
+              <option value="downfield_10">C7: 中深層 (Air≧10yd) vs 浅層</option>
+              <option value="extended_pocket">C8: ポケット延長・スクランブル</option>
+              <option value="heavy_personnel">C9: 重厚パーソネル vs 11</option>
+              <option value="third_down">C10: 3rd Down 勝負プレー</option>
+              <option value="yards20">20yd以上爆発ゲイン</option>
               <option value="opponent_tactic">相手戦術 (攻→1H/2H, 守→3x1/2x2)</option>
             </select>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-              <div>
-                <div>コアサイズ</div>
-                <select id="lab-nc" style="width:100%;" onchange="runLive()">
-                  <option value="2">2×2×2</option>
-                  <option value="3">3×3×3</option>
-                  <option value="4" selected>4×4×4</option>
-                </select>
-              </div>
-              <div>
-                <div>2D射影</div>
-                <select id="lab-proj" style="width:100%;" onchange="runLive()">
-                  <option value="pca" selected>PCA</option>
-                  <option value="cp">CP Rank-2</option>
-                  <option value="umap">UMAP</option>
-                </select>
-              </div>
+              <div><div>コア</div><select id="lab-nc" style="width:100%;" onchange="runLive()"><option value="2">2³</option><option value="3">3³</option><option value="4" selected>4³</option></select></div>
+              <div><div>射影</div><select id="lab-proj" style="width:100%;" onchange="runLive()"><option value="umap" selected>UMAP (Cos)</option><option value="umap_euc">UMAP (Euc)</option><option value="pca">PCA</option><option value="cp">CP</option></select></div>
             </div>
           </div>
-
           <div class="ctrl-box">
-            <h3>2. TULCA 重み (判別 ↔ 対照)</h3>
+            <h3>2. TULCA 重み</h3>
             <div class="row" style="margin-bottom:4px;">
               <button class="btn active" onclick="setLabW(0,0,1,1,this)">判別</button>
               <button class="btn" onclick="setLabW(0,1,1,0,this)">対照(y=1)</button>
               <button class="btn" onclick="setLabW(1,0,0,1,this)">対照(y=0)</button>
             </div>
-            <div class="sl-line"><span>w_tg[0]</span><input type="range" id="lw-tg0" min="0" max="2" step="0.1" value="0" oninput="onLabSlide()"><span id="lv-tg0">0.0</span></div>
-            <div class="sl-line"><span>w_tg[1]</span><input type="range" id="lw-tg1" min="0" max="2" step="0.1" value="0" oninput="onLabSlide()"><span id="lv-tg1">0.0</span></div>
-            <div class="sl-line"><span>w_bg[0]</span><input type="range" id="lw-bg0" min="0" max="2" step="0.1" value="1" oninput="onLabSlide()"><span id="lv-bg0">1.0</span></div>
-            <div class="sl-line"><span>w_bg[1]</span><input type="range" id="lw-bg1" min="0" max="2" step="0.1" value="1" oninput="onLabSlide()"><span id="lv-bg1">1.0</span></div>
+            <div class="sl-line"><span>w_tg0</span><input type="range" id="lw-tg0" min="0" max="2" step="0.1" value="0" oninput="onLabSlide()"><span id="lv-tg0">0.0</span></div>
+            <div class="sl-line"><span>w_tg1</span><input type="range" id="lw-tg1" min="0" max="2" step="0.1" value="0" oninput="onLabSlide()"><span id="lv-tg1">0.0</span></div>
+            <div class="sl-line"><span>w_bg0</span><input type="range" id="lw-bg0" min="0" max="2" step="0.1" value="1" oninput="onLabSlide()"><span id="lv-bg0">1.0</span></div>
+            <div class="sl-line"><span>w_bg1</span><input type="range" id="lw-bg1" min="0" max="2" step="0.1" value="1" oninput="onLabSlide()"><span id="lv-bg1">1.0</span></div>
             <div class="sl-line"><span>γ_b</span><input type="range" id="lw-gb" min="0.05" max="0.9" step="0.05" value="0.30" oninput="onLabSlide()"><span id="lv-gb">0.30</span></div>
           </div>
-
           <div class="ctrl-box">
-            <h3>3. 位置ノード・時間切り出し</h3>
-            <div class="row" style="margin-bottom:4px;">
+            <h3>3. ノード・時間切り出し</h3>
+            <div class="row" style="margin-bottom:3px;">
               <button class="btn" onclick="setLabNodes([0,1,2,3,4,5,6,7,8,9,10,11,12,13])">全14</button>
               <button class="btn" onclick="setLabNodes([1,2,3,4,5,6,7,8,9,10,11,12,13])">球なし13</button>
               <button class="btn" onclick="setLabNodes([1,3,4,5,8,9,10,11,12])">内側9</button>
@@ -435,102 +320,161 @@
               <button class="btn" onclick="setLabNodes([1,2,3,4,5,6])">攻撃6</button>
             </div>
             <div class="chips" id="lab-chips"></div>
-            <div class="sl-line" style="margin-top:6px;"><span>開始T</span><input type="range" id="lt-s" min="1" max="15" value="1" oninput="onLabTime()"><span id="lv-ts">T1</span></div>
+            <div class="sl-line" style="margin-top:5px;"><span>開始T</span><input type="range" id="lt-s" min="1" max="15" value="1" oninput="onLabTime()"><span id="lv-ts">T1</span></div>
             <div class="sl-line"><span>終了T</span><input type="range" id="lt-e" min="2" max="16" value="16" oninput="onLabTime()"><span id="lv-te">T16</span></div>
           </div>
         </div>
-
         <div class="lab-grid">
-          <div class="card">
-            <div class="card-hdr"><span id="lab-sc-title">ライブ TULCA 2D空間</span><span class="sub" id="lab-sc-sub">-</span></div>
-            <div class="card-body"><canvas id="cv-lab-sc" class="cv"></canvas></div>
-          </div>
-          <div class="card">
-            <div class="card-hdr"><span>物理・戦術8指標との相関 r</span><span class="sub">リアルタイム重み付き相関</span></div>
-            <div class="card-body"><canvas id="cv-lab-corr" class="cv"></canvas></div>
-          </div>
-          <div class="card">
-            <div class="card-hdr"><span>時空間差分ヒートマップ Δ(y=1 − y=0)</span><span class="sub">位置 × 時間</span></div>
-            <div class="card-body"><canvas id="cv-lab-heat" class="cv"></canvas></div>
-          </div>
-          <div class="card">
-            <div class="card-hdr"><span>時間注意エネルギー M_time</span><span class="sub">T1→T16</span></div>
-            <div class="card-body"><canvas id="cv-lab-time" class="cv"></canvas></div>
-          </div>
+          <div class="card"><div class="card-hdr"><span>ライブ TULCA 2D空間</span><span class="sub" id="lab-sc-sub">-</span></div><div class="card-body"><canvas id="cv-lab-sc" class="cv"></canvas></div></div>
+          <div class="card"><div class="card-hdr"><span>物理・戦術8指標との相関 r</span><span class="sub">リアルタイム</span></div><div class="card-body"><canvas id="cv-lab-corr" class="cv"></canvas></div></div>
+          <div class="card"><div class="card-hdr"><span>時空間差分ヒートマップ Δ(y=1 − y=0)</span><span class="sub">位置 × 時間</span></div><div class="card-body"><canvas id="cv-lab-heat" class="cv"></canvas></div></div>
+          <div class="card"><div class="card-hdr"><span>時間注意エネルギー M_time</span><span class="sub">T1→T16</span></div><div class="card-body"><canvas id="cv-lab-time" class="cv"></canvas></div></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 3: CROSS-TACTIC LEADERBOARD & ATTENTION ==================== -->
+    <!-- TAB 3 -->
     <section id="tab3" class="tab-pane">
       <div class="row">
-        <span class="sub">比較指標:</span>
-        <button class="btn active" id="lb-roc" onclick="setLbMetric('roc')">5-Fold Direct D512 ROC-AUC</button>
-        <button class="btn" id="lb-fish" onclick="setLbMetric('fish')">未知 2D Fisher 分離度</button>
-        <span class="sub" style="margin-left:10px;">注意マップ対象モデル:</span>
-        <select id="sel-att-model" onchange="drawTab3()">
-          <option value="scratch" selected>Scratch SSL (独立学習)</option>
-          <option value="warmstart">Warm-Start SSL (追加学習)</option>
-          <option value="global">Global No-Blitz SSL</option>
+        <span class="sub">表示評価指標 (14種+):</span>
+        <select id="t3-metric" onchange="drawTab3()"></select>
+        <span class="sub" style="margin-left:8px;">注意ヒートマップ系統:</span>
+        <select id="t3-att-arch" onchange="drawTab3()">
+          <option value="sem" selected>Semantic SA-TDGFormer (32d)</option>
+          <option value="orig">Original SA-TDGFormer (D=512)</option>
+        </select>
+        <select id="t3-att-var" onchange="drawTab3()">
+          <option value="scratch" selected>Scratch</option>
+          <option value="warmstart">Warm-Start</option>
+          <option value="global">Global</option>
         </select>
       </div>
       <div class="card" style="height:260px;flex-shrink:0;">
-        <div class="card-hdr">
-          <span id="t3-bar-title">全11戦術 Direct D512 性能比較 (Raw vs Global vs Scratch vs Warm-Start)</span>
-          <span class="sub">灰=Raw / 青=Global / 黄=Scratch / 緑=Warm-Start</span>
-        </div>
+        <div class="card-hdr"><span id="t3-bar-hdr">全11戦術 比較バー</span><span class="sub">灰=Raw / 濃灰=Rule / 青=Semantic Best / 緑=Original D512 Best</span></div>
         <div class="card-body"><canvas id="cv-t3-bars" class="cv"></canvas></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;min-height:260px;flex-shrink:0;">
-        <div class="card">
-          <div class="card-hdr"><span>11戦術 × 14ノード 空間注意ヒートマップ (M_pos)</span><span class="sub">正規化エネルギー</span></div>
-          <div class="card-body"><canvas id="cv-t3-mpos" class="cv"></canvas></div>
-        </div>
-        <div class="card">
-          <div class="card-hdr"><span>11戦術 × 16時間フェーズ 注意ヒートマップ (M_time)</span><span class="sub">T1→T16</span></div>
-          <div class="card-body"><canvas id="cv-t3-mtime" class="cv"></canvas></div>
-        </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:230px;flex-shrink:0;">
+        <div class="card"><div class="card-hdr"><span>11戦術 × 14ノード 空間注意 (M_pos)</span><span class="sub">正規化エネルギー</span></div><div class="card-body"><canvas id="cv-t3-mpos" class="cv"></canvas></div></div>
+        <div class="card"><div class="card-hdr"><span>11戦術 × 16時間フェーズ 注意 (M_time)</span><span class="sub">T1→T16</span></div><div class="card-body"><canvas id="cv-t3-mtime" class="cv"></canvas></div></div>
       </div>
       <div class="card" style="flex-shrink:0;overflow:auto;">
         <table class="tbl">
           <thead>
-            <tr><th>戦術 (クリックでTab 1へ)</th><th>区分</th><th>N (BD)</th><th>Raw ROC</th><th>Global D512</th><th>Scratch D512</th><th>WarmStart D512</th><th>Scratch Flat</th><th>Warm Flat</th><th>最高Δ vs Raw</th></tr>
+            <tr><th>戦術 (クリックでTab1)</th><th>N(BD)</th><th>Raw</th><th>Rule</th><th>Sem Glob</th><th>Sem Scr</th><th>Sem Warm</th><th>Orig Glob</th><th>Orig Scr</th><th>Orig Warm</th><th>優位</th></tr>
           </thead>
           <tbody id="tbody-t3"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: PLAY EXPLORER ==================== -->
+    <!-- TAB 4 -->
     <section id="tab4" class="tab-pane">
       <div class="row">
+        <span class="sub">系統:</span>
+        <select id="pe-arch" onchange="onPeChange()"><option value="sem" selected>Semantic (32d)</option><option value="orig">Original (D512)</option></select>
         <span class="sub">戦術:</span>
         <select id="pe-tactic" onchange="onPeChange()"></select>
-        <span class="sub">モデル:</span>
-        <select id="pe-model" onchange="renderPlayExplorer()">
-          <option value="scratch" selected>Scratch SSL</option>
-          <option value="warmstart">Warm-Start SSL</option>
-          <option value="global">Global No-Blitz</option>
-        </select>
+        <span class="sub">学習:</span>
+        <select id="pe-model" onchange="renderPlayExplorer()"><option value="scratch" selected>Scratch</option><option value="warmstart">Warm-Start</option><option value="global">Global</option></select>
         <button class="btn active" id="pe-f-all" onclick="setPeFilter('all')">全プレー</button>
-        <button class="btn" id="pe-f-top" onclick="setPeFilter('top_bd')">高スコア崩壊上位</button>
-        <button class="btn" id="pe-f-hid" onclick="setPeFilter('hidden_inc')">0yd不成功の隠れ崩壊</button>
-        <button class="btn" id="pe-f-stop" onclick="setPeFilter('top_stop')">鉄壁阻止上位</button>
+        <button class="btn" id="pe-f-top" onclick="setPeFilter('top_bd')">高スコア崩壊</button>
+        <button class="btn" id="pe-f-hid" onclick="setPeFilter('hidden_inc')">0yd隠れ崩壊</button>
+        <button class="btn" id="pe-f-stop" onclick="setPeFilter('top_stop')">鉄壁阻止</button>
         <span class="sub" id="pe-count" style="margin-left:auto;">-</span>
       </div>
       <div class="card" style="flex:1;min-height:420px;">
-        <div class="card-hdr"><span>TULCA第1軸スコア順 実プレー一覧 (カードクリックで右欄1:1再生)</span><span class="sub">赤左線=実測崩壊 / 青左線=阻止</span></div>
+        <div class="card-hdr"><span>TULCA第1軸スコア順 実プレー一覧</span><span class="sub">クリックで右欄1:1再生</span></div>
         <div id="pe-grid" class="play-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: METRICS GUIDE & FIGURES -->
+    <section id="tab5" class="tab-pane">
+      <div class="card" style="max-height:44vh;flex-shrink:0;">
+        <div class="card-hdr"><span>5軸 / 新規導入評価指標リファレンス（数式・値域・戦術的意味）</span><span class="sub">緑バッジ = 今回新規導入</span></div>
+        <div id="metric-cards" class="metric-grid"></div>
+      </div>
+      <div class="card" style="flex:1;min-height:300px;">
+        <div class="card-hdr">
+          <span>両アーキテクチャ &amp; 新指標 比較図表ギャラリー</span>
+          <div class="row" id="t5-fig-btns"></div>
+        </div>
+        <div class="card-body" style="padding:8px;overflow:auto;display:flex;flex-direction:column;align-items:center;">
+          <div id="t5-fig-cap" class="sub" style="margin-bottom:5px;color:#7dd3fc;font-weight:600;">-</div>
+          <img id="t5-fig-img" class="fig-img" alt="Evaluation Figure" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: CLUSTER CHARACTERISTICS & WITHIN-CLUSTER OUTCOMES -->
+    <section id="tab6" class="tab-pane">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <span class="sub">目的変数:</span>
+          <select id="t6-target" onchange="renderTab6()">
+            <option value="breakdown" selected>守備崩壊 (成功EPA&gt;0 vs 失敗≦0)</option>
+            <option value="complete">パス成否 (成功C vs 不成功I/INT)</option>
+          </select>
+          <span class="sub" style="margin-left:4px;">系統:</span>
+          <select id="t6-arch" onchange="renderTab6()">
+            <option value="orig" selected>Original SA-TDGFormer (D=512)</option>
+            <option value="sem">Proposed Semantic SA-TDGFormer (32d)</option>
+          </select>
+          <span class="sub" style="margin-left:6px;">対象:</span>
+          <select id="t6-tactic" onchange="renderTab6()">
+            <option value="__pooled__" selected>全4守備シェル統合 (N=2,492)</option>
+          </select>
+          <span class="sub" style="margin-left:6px;">詳細クラスタ:</span>
+          <button class="btn active" id="t6-c0" onclick="selectT6Cluster(0)">C1</button>
+          <button class="btn" id="t6-c1" onclick="selectT6Cluster(1)">C2</button>
+          <button class="btn" id="t6-c2" onclick="selectT6Cluster(2)">C3</button>
+          <button class="btn" id="t6-c3" onclick="selectT6Cluster(3)">C4</button>
+        </div>
+        <span class="sub" id="t6-note">カードクリックで同一クラスタ内の成功 vs 失敗要因を表示</span>
+      </div>
+      <div id="t6-cards" class="cl-cards"></div>
+      <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:8px;flex:1;min-height:310px;">
+        <div class="card">
+          <div class="card-hdr"><span id="t6-bar-hdr">同一クラスタ内 成功 (EPA&gt;0) vs 失敗 (EPA≦0) Cohen's d</span><span class="sub">右(緑)=成功時が大きい / 左(赤)=失敗時が大きい</span></div>
+          <div class="card-body"><canvas id="cv-t6-svf" class="cv"></canvas></div>
+        </div>
+        <div class="card" style="overflow:auto;">
+          <div class="card-hdr"><span id="t6-tbl-hdr">物理特徴量 比較テーブル</span><span class="sub">Mann-Whitney U</span></div>
+          <table class="tbl">
+            <thead><tr><th>特徴量</th><th id="t6-th-s">成功(EPA&gt;0)</th><th id="t6-th-f">失敗(EPA≦0)</th><th>差</th><th>d</th><th>p</th></tr></thead>
+            <tbody id="tbody-t6"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: 11 NEW CONDITIONS COMPARISON -->
+    <section id="tab7" class="tab-pane">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <span class="sub">表示条件:</span>
+          <select id="t7-cond" onchange="renderTab7()"></select>
+          <button class="btn" onclick="jumpToLabFromT7()">▶ ライブTULCAラボで開く</button>
+        </div>
+        <span class="sub" id="t7-note">10新規条件×11戦術×8モデル + INT vs 不成功(C11)</span>
+      </div>
+      <div class="card" style="height:260px;flex-shrink:0;">
+        <div class="card-hdr"><span id="t7-bar-hdr">選択条件 全11戦術 5-Fold ROC-AUC 比較</span><span class="sub">灰=Raw / 濃灰=Rule / 青=Semantic Best / 緑=Original D512 Best</span></div>
+        <div class="card-body"><canvas id="cv-t7-bars" class="cv"></canvas></div>
+      </div>
+      <div class="card" style="flex:1;overflow:auto;">
+        <div class="card-hdr"><span>全12条件（新規10＋守備崩壊＋パス成否）総合リーダーボード</span><span class="sub">行クリックで上グラフ切替</span></div>
+        <table class="tbl">
+          <thead><tr><th>条件</th><th>区分</th><th>Raw</th><th>Rule</th><th>Sem Best</th><th>Orig Best</th><th>Jitter(O/S/Ru)</th><th>勝者</th></tr></thead>
+          <tbody id="tbody-t7"></tbody>
+        </table>
       </div>
     </section>
   </div>
 
-  <!-- RIGHT PERMANENT 1:1 NFL FIELD DOCK -->
+  <!-- RIGHT 1:1 NFL FIELD DOCK -->
   <aside class="dock">
-    <div class="dock-hdr">
-      <span>1:1 NFL フィールド軌跡ビューア</span>
-      <span id="d-badge" class="sub">点またはカードをクリック</span>
-    </div>
+    <div class="dock-hdr"><span>1:1 NFL フィールド軌跡ビューア</span><span id="d-badge" class="sub">点をクリック</span></div>
     <div class="dock-ctrl">
       <div class="row">
         <span class="sub">表示:</span>
@@ -556,9 +500,9 @@
       <div class="row">
         <button class="btn" id="btn-anim" onclick="toggleAnim()">▶ 再生</button>
         <input type="range" id="sl-f" min="0" max="63" value="63" style="flex:1;" oninput="onScrub()" />
-        <span id="d-frame" class="sub" style="width:66px;text-align:right;font-variant-numeric:tabular-nums;">T16 (64/64)</span>
+        <span id="d-frame" class="sub" style="width:66px;text-align:right;">T16 (64/64)</span>
       </div>
-      <div id="d-desc" style="color:#cbd5e1;font-size:10.5px;max-height:46px;overflow-y:auto;line-height:1.35;">左の散布図の点やプレーカードをクリックすると、1:1等方スケールで軌跡を再生します。</div>
+      <div id="d-desc" style="color:#cbd5e1;font-size:10.5px;max-height:46px;overflow-y:auto;line-height:1.35;">点またはプレーカードをクリックすると、1:1等方スケールで軌跡を再生します。</div>
     </div>
   </aside>
 </div>
@@ -567,92 +511,104 @@
 
 <script>
 let CATALOG = null;
-const TCACHE = {};
-let curTab = "tab1";
-let curTactic = "off_3x1_Trips";
-let curModel = "scratch";
-let curTulcaMode = "disc";
-let lbMetric = "roc";
-let peFilter = "all";
-
+const TCACHE = { sem: {}, orig: {} };
+let curTab = "tab1", curTarget = "breakdown", curArch = "sem", curTactic = "off_3x1_Trips", curModel = "scratch", curTulcaMode = "disc", peFilter = "all", t6Cluster = 0;
+const CL_COLORS_BD = ["#1d4ed8", "#0891b2", "#d97706", "#dc2626"];
+const CL_COLORS_PC = ["#dc2626", "#d97706", "#0891b2", "#1d4ed8"];
+let CL_COLORS = CL_COLORS_BD;
+const CL_LABELS = ["C1: 浅層罠", "C2: 遅延フラット", "C3: 中距離空白", "C4: 深層縦スタック"];
+const OUT4_COLORS = ["#64748b", "#f59e0b", "#0ea5e9", "#dc2626"];
+const OUT4_LABELS = ["不成功/INT", "罠パス成功", "好獲得", "守備崩壊"];
 let hitT1L = [], hitT1R = [], hitLab = [];
 let labNodes = new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13]);
-let labData = null;
-let labTimer = null;
-
+let labData = null, labTimer = null;
 let curPlay = null, curPlayIdx = null, curWin = "arrived", curMask = "all", curFrame = 63, animId = null;
 
 function setupCanvas(cv) {
   const rect = cv.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  const w = Math.max(120, Math.floor(rect.width));
-  const h = Math.max(90, Math.floor(rect.height));
-  if (cv.width !== w * dpr || cv.height !== h * dpr) {
-    cv.width = w * dpr; cv.height = h * dpr;
-  }
+  const w = Math.max(120, Math.floor(rect.width)), h = Math.max(90, Math.floor(rect.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   const ctx = cv.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
   return { ctx, w, h };
 }
-
 function showTip(ev, html) {
   const t = document.getElementById("tip");
-  t.innerHTML = html;
-  t.style.display = "block";
+  t.innerHTML = html; t.style.display = "block";
   t.style.left = Math.min(window.innerWidth - 295, ev.clientX + 12) + "px";
   t.style.top = Math.min(window.innerHeight - 130, ev.clientY + 12) + "px";
 }
 function hideTip() { document.getElementById("tip").style.display = "none"; }
 
 async function init() {
-  const r = await fetch("/api/catalog");
-  CATALOG = await r.json();
+  CATALOG = await (await fetch("/api/catalog")).json();
+  if (!CATALOG.available_archs.includes(curArch)) curArch = CATALOG.available_archs[0];
 
-  // Build tactic pills & dropdowns
   const pills = document.getElementById("tactic-pills");
   const labSel = document.getElementById("lab-tactic");
   const peSel = document.getElementById("pe-tactic");
+  const t6Sel = document.getElementById("t6-tactic");
   pills.innerHTML = ""; labSel.innerHTML = ""; peSel.innerHTML = "";
-
-  const grpOrder = [["offense", "攻"], ["defense", "守"], ["matchup", "対戦"]];
-  grpOrder.forEach(([gk, gl]) => {
-    const sp = document.createElement("span");
-    sp.className = "grp-lbl";
-    sp.textContent = gl + ":";
-    pills.appendChild(sp);
+  [["offense", "攻"], ["defense", "守"], ["matchup", "対戦"]].forEach(([gk, gl]) => {
+    const sp = document.createElement("span"); sp.className = "grp-lbl"; sp.textContent = gl + ":"; pills.appendChild(sp);
     CATALOG.tactics.filter(t => t.group === gk).forEach(t => {
       const b = document.createElement("button");
       b.className = `t-pill ${gk === "offense" ? "off" : (gk === "defense" ? "def" : "match")}` + (t.id === curTactic ? " active" : "");
-      b.dataset.tid = t.id;
-      b.textContent = `${t.short_label} (${t.n_plays})`;
+      b.dataset.tid = t.id; b.textContent = `${t.short_label} (${t.n_plays})`;
       b.onclick = () => selectTactic(t.id);
       pills.appendChild(b);
-
       labSel.add(new Option(`[${gl}] ${t.short_label} (N=${t.n_plays})`, t.id));
       peSel.add(new Option(`[${gl}] ${t.short_label} (N=${t.n_plays})`, t.id));
+      if (t6Sel) t6Sel.add(new Option(`[${gl}] ${t.short_label} (N=${t.n_plays})`, t.id));
     });
   });
 
+  // Tab 3 metric dropdown & Tab 5 dictionary cards / figures
+  const msel = document.getElementById("t3-metric");
+  const mcards = document.getElementById("metric-cards");
+  msel.innerHTML = ""; mcards.innerHTML = "";
+  (CATALOG.multi_metrics?.metric_catalog || []).forEach(mc => {
+    msel.add(new Option(`${mc.name} (${mc.symbol})${mc.is_new ? " [NEW]" : ""}`, mc.key));
+    const div = document.createElement("div"); div.className = "m-card";
+    div.innerHTML = `<div class="m-axis">${mc.axis}</div><div class="m-name">${mc.name} (${mc.symbol})${mc.is_new ? '<span class="m-new">NEW</span>' : ''}</div><div><code>${mc.formula}</code> <span class="sub">値域 ${mc.range} / ${mc.higher_is_better ? "高いほど良" : "低いほど良"}</span></div><div style="color:#cbd5e1;margin-top:3px;">${mc.desc}</div>`;
+    mcards.appendChild(div);
+  });
+  const fbox = document.getElementById("t5-fig-btns");
+  fbox.innerHTML = "";
+  (CATALOG.multi_metrics?.figures || []).forEach((fg, i) => {
+    const b = document.createElement("button"); b.className = "btn" + (i === 0 ? " active" : "");
+    b.textContent = `図${i + 1}`; b.onclick = () => selectFig(fg.key, b); fbox.appendChild(b);
+  });
+  if ((CATALOG.multi_metrics?.figures || []).length) selectFig(CATALOG.multi_metrics.figures[0].key, fbox.firstChild);
+
   renderLabChips();
-  bindScatterCanvas("cv-t1-model", () => hitT1L);
-  bindScatterCanvas("cv-t1-raw", () => hitT1R);
-  bindScatterCanvas("cv-lab-sc", () => hitLab);
+  bindScatter("cv-t1-model", () => hitT1L);
+  bindScatter("cv-t1-raw", () => hitT1R);
+  bindScatter("cv-lab-sc", () => hitLab);
 
-  await ensureTactic(curTactic);
+  const t7Sel = document.getElementById("t7-cond");
+  if (t7Sel && CATALOG.beyond_conditions?.conditions_catalog) {
+    t7Sel.innerHTML = "";
+    CATALOG.beyond_conditions.conditions_catalog.forEach(co => t7Sel.add(new Option(`${co.short} — ${co.title_ja}`, co.id)));
+  }
+
+  await ensureTactic(curArch, curTactic, curTarget);
   drawTab1();
-  const firstBd = TCACHE[curTactic].plays.y_bd.indexOf(1);
-  if (firstBd >= 0) loadPlay(TCACHE[curTactic].plays.row_idx[firstBd], "arrived");
-
-  window.addEventListener("resize", () => redraw());
+  const bdIdx = TCACHE[curArch][curTarget][curTactic].plays.y_bd.indexOf(1);
+  if (bdIdx >= 0) loadPlay(TCACHE[curArch][curTarget][curTactic].plays.row_idx[bdIdx], "arrived");
+  window.addEventListener("resize", redraw);
 }
 
-async function ensureTactic(tid) {
-  if (!TCACHE[tid]) {
-    const r = await fetch(`/api/tactic/${tid}`);
-    TCACHE[tid] = await r.json();
+async function ensureTactic(arch, tid, tgt) {
+  const useTgt = tgt || curTarget;
+  if (!TCACHE[arch]) TCACHE[arch] = {};
+  if (!TCACHE[arch][useTgt]) TCACHE[arch][useTgt] = {};
+  if (!TCACHE[arch][useTgt][tid]) {
+    TCACHE[arch][useTgt][tid] = await (await fetch(`/api/tactic/${tid}?arch=${arch}&target=${useTgt}`)).json();
   }
-  return TCACHE[tid];
+  return TCACHE[arch][useTgt][tid];
 }
 
 function switchTab(id, btn) {
@@ -663,6 +619,8 @@ function switchTab(id, btn) {
   document.getElementById(id).classList.add("active");
   if (id === "tab2" && !labData) runLive();
   else if (id === "tab4") onPeChange();
+  else if (id === "tab6") renderTab6();
+  else if (id === "tab7") renderTab7();
   else requestAnimationFrame(redraw);
 }
 
@@ -670,507 +628,599 @@ function redraw() {
   if (curTab === "tab1") drawTab1();
   else if (curTab === "tab2" && labData) drawLab();
   else if (curTab === "tab3") drawTab3();
+  else if (curTab === "tab6") renderTab6();
+  else if (curTab === "tab7") renderTab7();
   drawField();
 }
 
+async function setTarget(tgt) {
+  curTarget = tgt;
+  document.getElementById("tgt-bd").classList.toggle("active", tgt === "breakdown");
+  document.getElementById("tgt-pc").classList.toggle("active", tgt === "complete");
+  CL_COLORS = tgt === "complete" ? CL_COLORS_PC : CL_COLORS_BD;
+  const t7Sel = document.getElementById("t7-cond");
+  if (t7Sel && CATALOG.beyond_conditions?.conditions_catalog) {
+    t7Sel.innerHTML = "";
+    CATALOG.beyond_conditions.conditions_catalog.forEach(co => t7Sel.add(new Option(`${co.short} — ${co.title_ja}`, co.id)));
+  }
+
+  await ensureTactic(curArch, curTactic, curTarget);
+  drawTab1();
+}
+async function setArch(a) {
+  curArch = a;
+  document.getElementById("a-sem").classList.toggle("active", a === "sem");
+  document.getElementById("a-orig").classList.toggle("active", a === "orig");
+  const t7Sel = document.getElementById("t7-cond");
+  if (t7Sel && CATALOG.beyond_conditions?.conditions_catalog) {
+    t7Sel.innerHTML = "";
+    CATALOG.beyond_conditions.conditions_catalog.forEach(co => t7Sel.add(new Option(`${co.short} — ${co.title_ja}`, co.id)));
+  }
+
+  await ensureTactic(curArch, curTactic, curTarget);
+  drawTab1();
+}
 async function selectTactic(tid) {
   curTactic = tid;
   document.querySelectorAll(".t-pill").forEach(p => p.classList.toggle("active", p.dataset.tid === tid));
-  await ensureTactic(tid);
+  const t7Sel = document.getElementById("t7-cond");
+  if (t7Sel && CATALOG.beyond_conditions?.conditions_catalog) {
+    t7Sel.innerHTML = "";
+    CATALOG.beyond_conditions.conditions_catalog.forEach(co => t7Sel.add(new Option(`${co.short} — ${co.title_ja}`, co.id)));
+  }
+
+  await ensureTactic(curArch, curTactic, curTarget);
   drawTab1();
 }
+function setModelMode(m) { curModel = m; ["scratch","warmstart","global"].forEach(k => document.getElementById("m-"+k).classList.toggle("active", k===m)); drawTab1(); }
+function setTulcaMode(tm) { curTulcaMode = tm; ["disc","cont"].forEach(k => document.getElementById("tm-"+k).classList.toggle("active", k===tm)); drawTab1(); }
 
-function setModelMode(m) {
-  curModel = m;
-  ["scratch", "warmstart", "global"].forEach(k => document.getElementById("m-" + k).classList.toggle("active", k === m));
-  drawTab1();
-}
-
-function setTulcaMode(tm) {
-  curTulcaMode = tm;
-  ["disc", "cont"].forEach(k => document.getElementById("tm-" + k).classList.toggle("active", k === tm));
-  drawTab1();
-}
-
-function drawScatter(cv, xs, ys, ysBin, ridx, offs, defs, yds, epas, prs, c0Name, c1Name) {
+function drawScatter(cv, xs, ys, ysBin, ridx, offs, defs, yds, epas, prs, c0, c1, opts) {
   const { ctx, w, h } = setupCanvas(cv);
-  const pad = { l: 34, r: 16, t: 16, b: 24 };
+  const pad = { l: 30, r: 14, t: 18, b: 20 };
   const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
   const sx = (maxX - minX) || 1, sy = (maxY - minY) || 1;
-  const mapX = v => pad.l + ((v - (minX - sx * 0.06)) / (sx * 1.12)) * pw;
-  const mapY = v => pad.t + ph - ((v - (minY - sy * 0.06)) / (sy * 1.12)) * ph;
-
-  ctx.strokeStyle = "#1e293b";
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(mapX(0), pad.t); ctx.lineTo(mapX(0), pad.t + ph); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(pad.l, mapY(0)); ctx.lineTo(pad.l + pw, mapY(0)); ctx.stroke();
-
+  const mx = v => pad.l + ((v - (minX - sx * 0.06)) / (sx * 1.12)) * pw;
+  const my = v => pad.t + ph - ((v - (minY - sy * 0.06)) / (sy * 1.12)) * ph;
+  ctx.strokeStyle = "#1e293b"; ctx.beginPath(); ctx.moveTo(mx(0), pad.t); ctx.lineTo(mx(0), pad.t + ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, my(0)); ctx.lineTo(pad.l + pw, my(0)); ctx.stroke();
+  const cmode = opts?.colorMode || "bd";
+  const c4 = opts?.cluster_c4 || null;
+  const o4 = opts?.outcome_4way || null;
+  const air = opts?.air_yards || null;
+  const vlev = opts?.vlev_throw_yd || null;
+  const sept = opts?.sep_throw_yd || null;
+  const sepa = opts?.sep_arrival_yd || null;
   const pts = [];
-  // Draw class 0 first, class 1 on top
-  for (const targetVal of [0, 1]) {
+  const drawPt = (i, col, isBd) => {
+    const px = mx(xs[i]), py = my(ys[i]);
+    ctx.beginPath();
+    if (isBd) {
+      ctx.moveTo(px, py - 4.4); ctx.lineTo(px - 3.8, py + 3.2); ctx.lineTo(px + 3.8, py + 3.2); ctx.closePath();
+      ctx.fillStyle = col; ctx.fill();
+    } else {
+      ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+    }
+    pts.push({
+      px, py, row_idx: ridx[i], y: ysBin[i], off: offs[i], def: defs[i], yds: yds[i], epa: epas[i], pr: prs[i],
+      cl: c4 ? c4[i] : null, air: air ? air[i] : null, vlev: vlev ? vlev[i] : null,
+      sept: sept ? sept[i] : null, sepa: sepa ? sepa[i] : null, o4: o4 ? o4[i] : null,
+    });
+  };
+  for (const tv of [0, 1]) {
     for (let i = 0; i < xs.length; i++) {
-      if (ysBin[i] !== targetVal) continue;
-      const px = mapX(xs[i]), py = mapY(ys[i]);
-      ctx.beginPath();
-      ctx.arc(px, py, targetVal ? 4.0 : 2.9, 0, Math.PI * 2);
-      ctx.fillStyle = targetVal ? "rgba(239,68,68,0.82)" : "rgba(56,189,248,0.38)";
-      ctx.fill();
-      pts.push({ px, py, row_idx: ridx[i], y: targetVal, off: offs[i], def: defs[i], yds: yds[i], epa: epas[i], pr: prs[i] });
+      if (ysBin[i] !== tv) continue;
+      let col = tv ? "rgba(239,68,68,0.85)" : "rgba(56,189,248,0.40)";
+      if (cmode === "cluster" && c4) col = CL_COLORS[c4[i]] + (tv ? "ee" : "80");
+      else if (cmode === "outcome4" && o4) col = OUT4_COLORS[o4[i]] + (o4[i] === 3 ? "ee" : "a8");
+      drawPt(i, col, tv === 1);
     }
   }
-  // Centroids
-  [0, 1].forEach(c => {
-    const idx = xs.map((_, i) => i).filter(i => ysBin[i] === c);
-    if (!idx.length) return;
-    const cx = mapX(idx.reduce((a, i) => a + xs[i], 0) / idx.length);
-    const cy = mapY(idx.reduce((a, i) => a + ys[i], 0) / idx.length);
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
-    ctx.fillStyle = c ? "#dc2626" : "#0284c7";
-    ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  });
-  ctx.font = "10px sans-serif";
-  ctx.fillStyle = "#7dd3fc"; ctx.fillText(`● ${c0Name}`, pad.l + 4, 13);
-  ctx.fillStyle = "#fca5a5"; ctx.fillText(`● ${c1Name}`, pad.l + 110, 13);
+  ctx.font = "bold 9px sans-serif";
+  if (cmode === "cluster" && c4) {
+    for (let c = 0; c < 4; c++) {
+      const idx = xs.map((_, i) => i).filter(i => c4[i] === c);
+      if (!idx.length) continue;
+      const cx = mx(idx.reduce((a, i) => a + xs[i], 0) / idx.length), cy = my(idx.reduce((a, i) => a + ys[i], 0) / idx.length);
+      ctx.fillStyle = CL_COLORS[c]; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(cx - 12, cy - 8, 24, 16, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(`C${c + 1}`, cx, cy + 3);
+      ctx.textAlign = "left"; ctx.fillStyle = CL_COLORS[c]; ctx.fillText(`●C${c + 1}`, pad.l + c * 36, 12);
+    }
+  } else if (cmode === "outcome4" && o4) {
+    OUT4_LABELS.forEach((lbl, k) => { ctx.fillStyle = OUT4_COLORS[k]; ctx.fillText(`●${lbl}`, pad.l + k * 66, 12); });
+  } else {
+    [0, 1].forEach(c => {
+      const idx = xs.map((_, i) => i).filter(i => ysBin[i] === c);
+      if (!idx.length) return;
+      const cx = mx(idx.reduce((a, i) => a + xs[i], 0) / idx.length), cy = my(idx.reduce((a, i) => a + ys[i], 0) / idx.length);
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.fillStyle = c ? "#dc2626" : "#0284c7";
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle = "#7dd3fc"; ctx.fillText(`● ${c0}`, pad.l + 4, 12);
+    ctx.fillStyle = "#fca5a5"; ctx.fillText(`▲ ${c1}`, pad.l + 84, 12);
+  }
   return pts;
 }
 
-function bindScatterCanvas(cvId, getHits) {
+function bindScatter(cvId, getHits) {
   const cv = document.getElementById(cvId);
   cv.addEventListener("mousemove", ev => {
-    const rect = cv.getBoundingClientRect();
-    const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
     let best = null, bd = 100;
-    for (const p of getHits()) {
-      const d = (p.px - mx) ** 2 + (p.py - my) ** 2;
-      if (d < bd) { bd = d; best = p; }
-    }
+    for (const p of getHits()) { const d = (p.px - mx) ** 2 + (p.py - my) ** 2; if (d < bd) { bd = d; best = p; } }
     if (best) {
       cv.style.cursor = "pointer";
-      showTip(ev, `<strong>${best.off} vs ${best.def}</strong><br>${best.pr} | ${best.yds}yd | EPA ${best.epa}<br><span style="color:${best.y ? '#fca5a5' : '#7dd3fc'}">${best.y ? 'Class 1' : 'Class 0'}</span> (クリックで軌跡再生)`);
-    } else {
-      cv.style.cursor = "default";
-      hideTip();
-    }
+      const extra = best.air != null ? `<br><span style="color:#7dd3fc;">C${(best.cl??0)+1} | Air ${best.air}yd | VLev ${best.vlev>=0?'+':''}${best.vlev}yd | Sep ${best.sept}→${best.sepa}</span>` : "";
+      showTip(ev, `<strong>${best.off} vs ${best.def}</strong><br>${best.pr} | ${best.yds}yd | EPA ${best.epa}${extra}`);
+    } else { cv.style.cursor = "default"; hideTip(); }
   });
   cv.addEventListener("mouseleave", hideTip);
   cv.addEventListener("click", ev => {
-    const rect = cv.getBoundingClientRect();
-    const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
     let best = null, bd = 144;
-    for (const p of getHits()) {
-      const d = (p.px - mx) ** 2 + (p.py - my) ** 2;
-      if (d < bd) { bd = d; best = p; }
-    }
+    for (const p of getHits()) { const d = (p.px - mx) ** 2 + (p.py - my) ** 2; if (d < bd) { bd = d; best = p; } }
     if (best) loadPlay(best.row_idx, curWin);
   });
 }
 
 function drawTab1() {
-  const d = TCACHE[curTactic];
+  const d = TCACHE[curArch]?.[curTarget]?.[curTactic];
   if (!d) return;
-  const s = d.summary;
-  const ms = s.models[curModel];
-  const mr = s.models.raw;
-  const projSel = document.getElementById("sel-proj");
-  let proj = projSel.value;
-  if (curTulcaMode === "cont" && (proj === "tsne" || proj === "cp")) proj = "pca";
+  const s = d.summary, ms = s.models[curModel], mr = s.models.raw;
+  const mmKey = `${curArch}_${curModel}`;
+  const isPc = curTarget === "complete";
+  CL_COLORS = isPc ? CL_COLORS_PC : CL_COLORS_BD;
+  const mm = isPc
+    ? CATALOG.pcomp_metrics?.per_tactic?.[curTactic]?.[mmKey]
+    : CATALOG.multi_metrics?.per_tactic?.[curTactic]?.[mmKey];
+  let proj = document.getElementById("sel-proj").value;
+  if (curTulcaMode === "cont" && (proj === "tsne" || proj === "cp" || proj === "pre_umap" || proj === "umap_euc")) proj = "umap";
+  if (isPc && (proj === "tsne" || proj === "cp")) proj = "umap_euc";
 
-  const keyX = `${curTulcaMode}_${proj}_x`;
-  const keyY = `${curTulcaMode}_${proj}_y`;
+  document.getElementById("t1-note").textContent = `${isPc ? "[パス成否]" : "[守備崩壊]"} ${curArch === "sem" ? "Semantic(32d)" : "Original(D512)"} · ${s.title}`;
+  document.getElementById("k1-n").textContent = isPc ? `${s.n_plays} / C:${s.n_complete ?? "-"}` : `${s.n_plays} / ${s.n_breakdowns}`;
+  if (mm) {
+    document.getElementById("k1-roc").textContent = isPc
+      ? `${mm.roc_auc.toFixed(3)}`
+      : `${mm.roc_auc.toFixed(3)} [${mm.roc_ci95_low.toFixed(2)},${mm.roc_ci95_high.toFixed(2)}]`;
+    document.getElementById("k1-lift").textContent = isPc ? `Inc ${(mm.inc_lift_top10 ?? 1).toFixed(2)}x` : `${mm.lift_top10.toFixed(2)}x`;
+    document.getElementById("k1-mcc").textContent = mm.mcc.toFixed(3);
+    document.getElementById("k1-dm").textContent = mm.unseen_core_mahalanobis.toFixed(2);
+    document.getElementById("k1-sh").textContent = mm.shift_only_roc.toFixed(3);
+    document.getElementById("k1-bfpar").textContent = mm.bfpar != null ? `${(mm.bfpar * 100).toFixed(1)}%` : "-";
+    document.getElementById("k1-uroc").textContent = mm.oof_umap_rbf_roc != null ? mm.oof_umap_rbf_roc.toFixed(3) : "-";
+    document.getElementById("k1-tr").textContent = mm.umap_trustworthiness_k15 != null ? mm.umap_trustworthiness_k15.toFixed(3) : "-";
+  }
   const metObj = curTulcaMode === "disc" ? ms.full_disc_2d[proj] : ms.full_cont_2d[proj];
   const metRaw = curTulcaMode === "disc" ? mr.full_disc_2d[proj] : mr.full_cont_2d[proj];
+  const projLbl = proj === "pre_umap" ? "Pre-TULCA UMAP" : (proj === "umap_euc" ? "UMAP-Euc" : proj.toUpperCase());
+  document.getElementById("t1-lhdr").textContent = `${s.short_label} · ${curArch === "sem" ? "Semantic" : "Orig D512"} ${curModel} (${projLbl})`;
+  const liftTag = isPc ? "Inc近傍" : "BD近傍";
+  const fmtSub = m => m ? `F=${m.fisher_2d.toFixed(3)} / ROC=${m.roc_2d.toFixed(3)} / ${liftTag}=${(m.knn15_lift ?? 1).toFixed(2)}x` : "-";
+  document.getElementById("t1-lsub").textContent = fmtSub(metObj);
+  document.getElementById("t1-rsub").textContent = fmtSub(metRaw);
 
-  document.getElementById("t1-title-note").textContent = `${s.title} | ${s.reused_from_prev ? '既存チェックポイント再利用' : '新規学習済み'}`;
-  document.getElementById("k1-n").textContent = `${s.n_plays} / ${s.n_breakdowns} (${(s.bd_rate * 100).toFixed(1)}%)`;
-  document.getElementById("k1-roc").textContent = ms.cv5_tulca_d512.cv5_roc_auc.toFixed(4);
-  const dRaw = ms.cv5_tulca_d512.cv5_roc_auc - mr.cv5_tulca_d512.cv5_roc_auc;
-  document.getElementById("k1-d-raw").textContent = (dRaw >= 0 ? "+" : "") + dRaw.toFixed(4);
-  document.getElementById("k1-d-flat").textContent = ms.gain_vs_flat != null ? ((ms.gain_vs_flat >= 0 ? "+" : "") + ms.gain_vs_flat.toFixed(4)) : "-";
-  document.getElementById("k1-fish").textContent = ms.cv5_tulca_d512.cv5_unseen_2d_fisher.toFixed(4);
-  document.getElementById("k1-lift").textContent = metObj ? `${metObj.knn15_lift.toFixed(3)}x` : "-";
-
-  const mLbl = curModel === "scratch" ? "Scratch SSL" : (curModel === "warmstart" ? "Warm-Start SSL" : "Global No-Blitz");
-  document.getElementById("t1-left-hdr").textContent = `${s.short_label} · ${mLbl} + Direct D512 TULCA (${proj.toUpperCase()})`;
-  document.getElementById("t1-left-sub").textContent = metObj ? `Fisher=${metObj.fisher_2d.toFixed(3)} / 2D-ROC=${metObj.roc_2d.toFixed(3)}` : "-";
-  document.getElementById("t1-right-sub").textContent = metRaw ? `Fisher=${metRaw.fisher_2d.toFixed(3)} / 2D-ROC=${metRaw.roc_2d.toFixed(3)}` : "-";
-
-  const mc = d.models_coords[curModel];
-  const rc = d.models_coords.raw;
-  const pl = d.plays;
-  hitT1L = drawScatter(document.getElementById("cv-t1-model"), mc[keyX], mc[keyY], pl.y_bd, pl.row_idx, pl.off_team, pl.def_team, pl.yards, pl.epa, pl.pass_result, "通常守備", "守備崩壊");
-  hitT1R = drawScatter(document.getElementById("cv-t1-raw"), rc[keyX], rc[keyY], pl.y_bd, pl.row_idx, pl.off_team, pl.def_team, pl.yards, pl.epa, pl.pass_result, "通常守備", "守備崩壊");
-
+  const mc = d.models_coords[curModel], rc = d.models_coords.raw, pl = d.plays;
+  let kx = `${curTulcaMode}_${proj}_x`, ky = `${curTulcaMode}_${proj}_y`;
+  if (proj === "pre_umap") { kx = "pre_umap_x"; ky = "pre_umap_y"; }
+  if (!mc[kx] || !mc[kx].length) { kx = `${curTulcaMode}_umap_x`; ky = `${curTulcaMode}_umap_y`; }
+  const rx = (rc[kx] && rc[kx].length) ? kx : `${curTulcaMode}_umap_x`;
+  const ry = (rc[ky] && rc[ky].length) ? ky : `${curTulcaMode}_umap_y`;
+  const scOpts = {
+    colorMode: document.getElementById("sel-color")?.value || "bd",
+    cluster_c4: pl.cluster_c4,
+    outcome_4way: pl.outcome_4way,
+    air_yards: pl.air_yards,
+    vlev_throw_yd: pl.vlev_throw_yd,
+    sep_throw_yd: pl.sep_throw_yd,
+    sep_arrival_yd: pl.sep_arrival_yd,
+  };
+  const l0 = isPc ? "Inc/INT" : "Normal", l1 = isPc ? "Complete" : "BD";
+  hitT1L = drawScatter(document.getElementById("cv-t1-model"), mc[kx], mc[ky], pl.y_bd, pl.row_idx, pl.off_team, pl.def_team, pl.yards, pl.epa, pl.pass_result, l0, l1, scOpts);
+  hitT1R = drawScatter(document.getElementById("cv-t1-raw"), rc[rx], rc[ry], pl.y_bd, pl.row_idx, pl.off_team, pl.def_team, pl.yards, pl.epa, pl.pass_result, l0, l1, scOpts);
   drawCorrBars(document.getElementById("cv-t1-corr"), ms.physical_correlations, mr.physical_correlations);
   drawMposGrouped(document.getElementById("cv-t1-mpos"), s.models, d.node_names);
   drawMtimeLines(document.getElementById("cv-t1-mtime"), s.models);
 }
 
-function drawCorrBars(cv, corrsA, corrsB) {
+function drawCorrBars(cv, cA, cB) {
   const { ctx, w, h } = setupCanvas(cv);
-  const pad = { l: 118, r: 42, t: 16, b: 14 };
-  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-  const rh = ph / corrsA.length;
-  const mapX = r => pad.l + ((r + 1) / 2) * pw;
-  ctx.strokeStyle = "#334155"; ctx.beginPath(); ctx.moveTo(mapX(0), pad.t); ctx.lineTo(mapX(0), pad.t + ph); ctx.stroke();
-  corrsA.forEach((it, i) => {
-    const y = pad.t + i * rh;
-    const x0 = mapX(0);
-    const xA = mapX(it.r);
-    ctx.fillStyle = "#ef4444";
-    ctx.fillRect(Math.min(x0, xA), y + rh * 0.16, Math.abs(xA - x0), Math.max(4, rh * 0.32));
-    if (corrsB && corrsB[i]) {
-      const xB = mapX(corrsB[i].r);
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(Math.min(x0, xB), y + rh * 0.50, Math.abs(xB - x0), Math.max(3, rh * 0.25));
-    }
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "9.8px sans-serif"; ctx.textAlign = "right";
+  const pad = { l: 112, r: 42, t: 14, b: 12 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b, rh = ph / cA.length;
+  const mx = r => pad.l + ((r + 1) / 2) * pw;
+  ctx.strokeStyle = "#334155"; ctx.beginPath(); ctx.moveTo(mx(0), pad.t); ctx.lineTo(mx(0), pad.t + ph); ctx.stroke();
+  cA.forEach((it, i) => {
+    const y = pad.t + i * rh, x0 = mx(0), xA = mx(it.r);
+    ctx.fillStyle = "#ef4444"; ctx.fillRect(Math.min(x0, xA), y + rh * 0.16, Math.abs(xA - x0), Math.max(4, rh * 0.34));
+    if (cB && cB[i]) { const xB = mx(cB[i].r); ctx.fillStyle = "#38bdf8"; ctx.fillRect(Math.min(x0, xB), y + rh * 0.52, Math.abs(xB - x0), Math.max(3, rh * 0.24)); }
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "9.5px sans-serif"; ctx.textAlign = "right";
     ctx.fillText(it.name.replace("nearest_opp_", "opp_"), pad.l - 5, y + rh * 0.56);
     ctx.fillStyle = "#fca5a5"; ctx.textAlign = "left"; ctx.font = "bold 9px sans-serif";
     ctx.fillText((it.r >= 0 ? "+" : "") + it.r.toFixed(2), pad.l + pw + 3, y + rh * 0.56);
   });
   ctx.textAlign = "left";
 }
-
-function drawMposGrouped(cv, models, nodeNames) {
+function drawMposGrouped(cv, models, names) {
   const { ctx, w, h } = setupCanvas(cv);
-  const pad = { l: 38, r: 12, t: 18, b: 44 };
-  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-  const maxV = Math.max(0.28, ...["scratch", "warmstart", "global"].flatMap(k => models[k].e_pos));
-  const mapY = v => pad.t + ph - (v / maxV) * ph;
-  const step = pw / 14;
-  const bw = (step - 5) / 3;
-  const cols = [["scratch", "#f59e0b"], ["warmstart", "#10b981"], ["global", "#38bdf8"]];
+  const pad = { l: 36, r: 10, t: 16, b: 42 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxV = Math.max(0.28, ...["scratch","warmstart","global"].flatMap(k => models[k].e_pos));
+  const my = v => pad.t + ph - (v / maxV) * ph, step = pw / 14, bw = (step - 5) / 3;
+  const cols = [["scratch","#f59e0b"],["warmstart","#10b981"],["global","#38bdf8"]];
   for (let v = 0; v < 14; v++) {
     const gx = pad.l + step * v + 2;
-    cols.forEach(([k, col], ci) => {
-      const val = models[k].e_pos[v];
-      ctx.fillStyle = col;
-      ctx.fillRect(gx + ci * bw, mapY(val), bw - 1, pad.t + ph - mapY(val));
-    });
-    ctx.save();
-    ctx.translate(gx + step / 2 - 2, pad.t + ph + 6);
-    ctx.rotate(-0.55);
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "9px sans-serif"; ctx.textAlign = "right";
-    ctx.fillText(nodeNames[v].replace("Off_", "O").replace("Def_", "D"), 0, 0);
-    ctx.restore();
+    cols.forEach(([k, col], ci) => { ctx.fillStyle = col; ctx.fillRect(gx + ci * bw, my(models[k].e_pos[v]), bw - 1, pad.t + ph - my(models[k].e_pos[v])); });
+    ctx.save(); ctx.translate(gx + step / 2 - 2, pad.t + ph + 5); ctx.rotate(-0.52);
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "8.8px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(names[v].replace("Off_","O").replace("Def_","D"), 0, 0); ctx.restore();
   }
-  ctx.fillStyle = "#94a3b8"; ctx.font = "9.5px sans-serif"; ctx.textAlign = "right";
-  ctx.fillText(maxV.toFixed(2), pad.l - 4, pad.t + 6);
-  ctx.fillText("0.00", pad.l - 4, pad.t + ph);
-  ctx.textAlign = "left";
+  ctx.fillStyle = "#94a3b8"; ctx.font = "9px sans-serif"; ctx.textAlign = "right";
+  ctx.fillText(maxV.toFixed(2), pad.l - 4, pad.t + 6); ctx.fillText("0.00", pad.l - 4, pad.t + ph); ctx.textAlign = "left";
 }
-
 function drawMtimeLines(cv, models) {
   const { ctx, w, h } = setupCanvas(cv);
-  const pad = { l: 36, r: 12, t: 18, b: 24 };
-  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-  const maxV = Math.max(0.18, ...["scratch", "warmstart", "global"].flatMap(k => models[k].e_time));
-  const mapX = i => pad.l + (pw * i) / 15;
-  const mapY = v => pad.t + ph - (v / maxV) * ph;
-  [["scratch", "#f59e0b"], ["warmstart", "#10b981"], ["global", "#38bdf8"]].forEach(([k, col], li) => {
-    ctx.strokeStyle = col; ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    models[k].e_time.forEach((v, i) => { if (i === 0) ctx.moveTo(mapX(i), mapY(v)); else ctx.lineTo(mapX(i), mapY(v)); });
-    ctx.stroke();
-    ctx.fillStyle = col; ctx.font = "bold 9px sans-serif";
-    ctx.fillText(`● ${k}`, pad.l + li * 74, 12);
+  const pad = { l: 34, r: 10, t: 16, b: 22 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxV = Math.max(0.18, ...["scratch","warmstart","global"].flatMap(k => models[k].e_time));
+  const mx = i => pad.l + (pw * i) / 15, my = v => pad.t + ph - (v / maxV) * ph;
+  [["scratch","#f59e0b"],["warmstart","#10b981"],["global","#38bdf8"]].forEach(([k, col], li) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+    models[k].e_time.forEach((v, i) => i ? ctx.lineTo(mx(i), my(v)) : ctx.moveTo(mx(i), my(v))); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = "bold 9px sans-serif"; ctx.fillText(`● ${k}`, pad.l + li * 70, 11);
   });
   ctx.fillStyle = "#94a3b8"; ctx.font = "9px sans-serif"; ctx.textAlign = "center";
-  for (let i = 0; i < 16; i += 3) ctx.fillText(`T${i + 1}`, mapX(i), h - 6);
-  ctx.textAlign = "left";
+  for (let i = 0; i < 16; i += 3) ctx.fillText(`T${i + 1}`, mx(i), h - 5); ctx.textAlign = "left";
 }
 
-// ==================== TAB 2: LIVE TULCA LAB ====================
+// TAB 2
 function renderLabChips() {
-  const box = document.getElementById("lab-chips");
-  box.innerHTML = "";
+  const box = document.getElementById("lab-chips"); box.innerHTML = "";
   CATALOG.node_names.forEach((nm, i) => {
-    const sp = document.createElement("span");
-    sp.className = "chip" + (labNodes.has(i) ? " on" : "");
-    sp.textContent = nm.replace("Off_", "O").replace("Def_", "D");
-    sp.onclick = () => {
-      if (labNodes.has(i) && labNodes.size > 2) labNodes.delete(i);
-      else labNodes.add(i);
-      renderLabChips(); runLive();
-    };
+    const sp = document.createElement("span"); sp.className = "chip" + (labNodes.has(i) ? " on" : "");
+    sp.textContent = nm.replace("Off_","O").replace("Def_","D");
+    sp.onclick = () => { if (labNodes.has(i) && labNodes.size > 2) labNodes.delete(i); else labNodes.add(i); renderLabChips(); runLive(); };
     box.appendChild(sp);
   });
 }
 function setLabNodes(arr) { labNodes = new Set(arr); renderLabChips(); runLive(); }
-function setLabW(t0, t1, b0, b1, btn) {
-  btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById("lw-tg0").value = t0; document.getElementById("lw-tg1").value = t1;
-  document.getElementById("lw-bg0").value = b0; document.getElementById("lw-bg1").value = b1;
-  onLabSlide();
-}
-function onLabSlide() {
-  ["tg0", "tg1", "bg0", "bg1", "gb"].forEach(k => document.getElementById("lv-" + k).textContent = parseFloat(document.getElementById("lw-" + k).value).toFixed(2));
-  clearTimeout(labTimer); labTimer = setTimeout(runLive, 90);
-}
-function onLabTime() {
-  let s = parseInt(document.getElementById("lt-s").value, 10), e = parseInt(document.getElementById("lt-e").value, 10);
-  if (e <= s) { e = Math.min(16, s + 1); document.getElementById("lt-e").value = e; }
-  document.getElementById("lv-ts").textContent = "T" + s; document.getElementById("lv-te").textContent = "T" + e;
-  clearTimeout(labTimer); labTimer = setTimeout(runLive, 120);
-}
-
+function setLabW(t0,t1,b0,b1,btn) { btn.parentElement.querySelectorAll(".btn").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); document.getElementById("lw-tg0").value=t0; document.getElementById("lw-tg1").value=t1; document.getElementById("lw-bg0").value=b0; document.getElementById("lw-bg1").value=b1; onLabSlide(); }
+function onLabSlide() { ["tg0","tg1","bg0","bg1","gb"].forEach(k => document.getElementById("lv-"+k).textContent = parseFloat(document.getElementById("lw-"+k).value).toFixed(2)); clearTimeout(labTimer); labTimer = setTimeout(runLive, 90); }
+function onLabTime() { let s=parseInt(document.getElementById("lt-s").value,10), e=parseInt(document.getElementById("lt-e").value,10); if(e<=s){e=Math.min(16,s+1);document.getElementById("lt-e").value=e;} document.getElementById("lv-ts").textContent="T"+s; document.getElementById("lv-te").textContent="T"+e; clearTimeout(labTimer); labTimer = setTimeout(runLive, 120); }
 async function runLive() {
   const body = {
     tactic_id: document.getElementById("lab-tactic").value,
+    arch: document.getElementById("lab-arch").value,
     model_variant: document.getElementById("lab-variant").value,
     target_mode: document.getElementById("lab-target").value,
     pos_indices: Array.from(labNodes),
     time_start: parseInt(document.getElementById("lt-s").value, 10),
     time_end: parseInt(document.getElementById("lt-e").value, 10),
-    w_tg_0: parseFloat(document.getElementById("lw-tg0").value),
-    w_tg_1: parseFloat(document.getElementById("lw-tg1").value),
-    w_bg_0: parseFloat(document.getElementById("lw-bg0").value),
-    w_bg_1: parseFloat(document.getElementById("lw-bg1").value),
+    w_tg_0: parseFloat(document.getElementById("lw-tg0").value), w_tg_1: parseFloat(document.getElementById("lw-tg1").value),
+    w_bg_0: parseFloat(document.getElementById("lw-bg0").value), w_bg_1: parseFloat(document.getElementById("lw-bg1").value),
     gamma_b_frac: parseFloat(document.getElementById("lw-gb").value),
     n_comp: parseInt(document.getElementById("lab-nc").value, 10),
     proj_method: document.getElementById("lab-proj").value,
   };
   const r = await fetch("/api/live_tactic_tulca", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!r.ok) { const er = await r.json(); alert(er.detail || "計算エラー"); return; }
-  labData = await r.json();
-  drawLab();
+  if (!r.ok) { const er = await r.json(); alert(er.detail || "エラー"); return; }
+  labData = await r.json(); drawLab();
 }
-
 function drawLab() {
   if (!labData) return;
-  document.getElementById("k2-shape").textContent = "[" + labData.subtensor_shape.join(", ") + "]";
+  document.getElementById("k2-shape").textContent = "[" + labData.subtensor_shape.join(",") + "]";
   document.getElementById("k2-cnt").textContent = `${labData.num_class0} vs ${labData.num_class1}`;
   document.getElementById("k2-fish").textContent = labData.metrics.fisher_2d.toFixed(4);
   document.getElementById("k2-roc").textContent = labData.metrics.roc_auc.toFixed(4);
-  document.getElementById("k2-ms").textContent = `${labData.elapsed_ms}ms ${labData.cache_hit ? '(cache)' : ''}`;
+  document.getElementById("k2-ms").textContent = `${labData.elapsed_ms}ms`;
   document.getElementById("lab-sc-sub").textContent = `${labData.class_names[0]} vs ${labData.class_names[1]}`;
-
   const sc = labData.scatter;
   hitLab = drawScatter(document.getElementById("cv-lab-sc"), sc.x, sc.y, sc.target, sc.row_idx, sc.off_team, sc.def_team, sc.yards, sc.epa, sc.pass_result, "C0", "C1");
   drawCorrBars(document.getElementById("cv-lab-corr"), labData.factors.tactical_correlations, null);
-
-  // V x T heatmap
-  const hcv = document.getElementById("cv-lab-heat");
-  const { ctx, w, h } = setupCanvas(hcv);
-  const mat = labData.factors.st_diff_heatmap;
-  const V = mat.length, T = mat[0].length;
-  const pad = { l: 58, r: 8, t: 10, b: 22 };
-  const cw = (w - pad.l - pad.r) / T, ch = (h - pad.t - pad.b) / V;
-  let maxA = 1e-6;
-  mat.forEach(row => row.forEach(v => { if (Math.abs(v) > maxA) maxA = Math.abs(v); }));
+  const { ctx, w, h } = setupCanvas(document.getElementById("cv-lab-heat"));
+  const mat = labData.factors.st_diff_heatmap, V = mat.length, T = mat[0].length;
+  const pad = { l: 54, r: 8, t: 8, b: 20 }, cw = (w - pad.l - pad.r) / T, ch = (h - pad.t - pad.b) / V;
+  let maxA = 1e-6; mat.forEach(r => r.forEach(v => { if (Math.abs(v) > maxA) maxA = Math.abs(v); }));
   for (let i = 0; i < V; i++) {
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "9px sans-serif"; ctx.textAlign = "right";
-    ctx.fillText(labData.factors.pos_labels[i].replace("Off_", "O").replace("Def_", "D"), pad.l - 4, pad.t + i * ch + ch * 0.72);
-    for (let j = 0; j < T; j++) {
-      const a = Math.abs(mat[i][j]) / maxA;
-      ctx.fillStyle = mat[i][j] >= 0 ? `rgba(239,68,68,${0.12 + 0.85 * a})` : `rgba(56,189,248,${0.12 + 0.85 * a})`;
-      ctx.fillRect(pad.l + j * cw, pad.t + i * ch, cw - 0.5, ch - 0.5);
-    }
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "8.8px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(labData.factors.pos_labels[i].replace("Off_","O").replace("Def_","D"), pad.l - 4, pad.t + i * ch + ch * 0.72);
+    for (let j = 0; j < T; j++) { const a = Math.abs(mat[i][j]) / maxA; ctx.fillStyle = mat[i][j] >= 0 ? `rgba(239,68,68,${0.12+0.85*a})` : `rgba(56,189,248,${0.12+0.85*a})`; ctx.fillRect(pad.l + j * cw, pad.t + i * ch, cw - 0.5, ch - 0.5); }
   }
-  ctx.fillStyle = "#94a3b8"; ctx.textAlign = "center"; ctx.font = "9px sans-serif";
-  for (let j = 0; j < T; j += Math.max(1, Math.floor(T / 6))) ctx.fillText(labData.factors.time_labels[j], pad.l + j * cw + cw / 2, h - 6);
-  ctx.textAlign = "left";
-
-  // Lab M_time curve
-  const tcv = document.getElementById("cv-lab-time");
-  const { ctx: tc, w: tw, h: th } = setupCanvas(tcv);
-  const et = labData.factors.e_time;
-  const maxE = Math.max(...et, 0.12) * 1.15;
-  const pd = { l: 38, r: 14, t: 16, b: 22 };
-  const pw2 = tw - pd.l - pd.r, ph2 = th - pd.t - pd.b;
-  const mX = i => pd.l + (pw2 * i) / Math.max(1, et.length - 1);
-  const mY = v => pd.t + ph2 - (v / maxE) * ph2;
-  tc.strokeStyle = "#10b981"; tc.lineWidth = 2.4;
-  tc.beginPath();
-  et.forEach((v, i) => { if (i === 0) tc.moveTo(mX(i), mY(v)); else tc.lineTo(mX(i), mY(v)); });
-  tc.stroke();
-  tc.fillStyle = "#10b981";
-  et.forEach((v, i) => { tc.beginPath(); tc.arc(mX(i), mY(v), 3.3, 0, Math.PI * 2); tc.fill(); });
-  tc.fillStyle = "#94a3b8"; tc.font = "9px sans-serif"; tc.textAlign = "center";
-  for (let i = 0; i < et.length; i += Math.max(1, Math.floor(et.length / 6))) tc.fillText(labData.factors.time_labels[i], mX(i), th - 6);
-  tc.textAlign = "left";
+  ctx.fillStyle = "#94a3b8"; ctx.textAlign = "center"; ctx.font = "8.8px sans-serif";
+  for (let j = 0; j < T; j += Math.max(1, Math.floor(T / 6))) ctx.fillText(labData.factors.time_labels[j], pad.l + j * cw + cw / 2, h - 5);
+  const { ctx: tc, w: tw, h: th } = setupCanvas(document.getElementById("cv-lab-time"));
+  const et = labData.factors.e_time, maxE = Math.max(...et, 0.12) * 1.15, pd = { l: 34, r: 12, t: 14, b: 20 };
+  const mX = i => pd.l + ((tw - pd.l - pd.r) * i) / Math.max(1, et.length - 1), mY = v => pd.t + (th - pd.t - pd.b) - (v / maxE) * (th - pd.t - pd.b);
+  tc.strokeStyle = "#10b981"; tc.lineWidth = 2.2; tc.beginPath(); et.forEach((v, i) => i ? tc.lineTo(mX(i), mY(v)) : tc.moveTo(mX(i), mY(v))); tc.stroke();
+  tc.fillStyle = "#94a3b8"; tc.textAlign = "center"; tc.font = "8.8px sans-serif";
+  for (let i = 0; i < et.length; i += Math.max(1, Math.floor(et.length / 6))) tc.fillText(labData.factors.time_labels[i], mX(i), th - 5);
 }
 
-// ==================== TAB 3: CROSS-TACTIC LEADERBOARD & ATTENTION ====================
-function setLbMetric(m) {
-  lbMetric = m;
-  document.getElementById("lb-roc").classList.toggle("active", m === "roc");
-  document.getElementById("lb-fish").classList.toggle("active", m === "fish");
-  drawTab3();
-}
-
+// TAB 3: 11-TACTIC x 14-METRIC COMPARISON
 function drawTab3() {
-  const tactics = CATALOG.tactics;
-  const isRoc = lbMetric === "roc";
-  const getV = (t, mk) => isRoc ? t.models[mk].cv5_tulca_d512.cv5_roc_auc : t.models[mk].cv5_tulca_d512.cv5_unseen_2d_fisher;
-  document.getElementById("t3-bar-title").textContent = `全11戦術 Direct D512 ${isRoc ? "5-Fold ROC-AUC" : "未知 2D Fisher"} 比較`;
+  const mm = CATALOG.multi_metrics;
+  if (!mm || !mm.per_tactic) return;
+  const mKey = document.getElementById("t3-metric").value;
+  const mMeta = mm.metric_catalog.find(c => c.key === mKey) || { name: mKey, higher_is_better: true };
+  document.getElementById("t3-bar-hdr").textContent = `全11戦術 — ${mMeta.name} (${mMeta.higher_is_better ? "高いほど良" : "低いほど良"})`;
 
-  const cv = document.getElementById("cv-t3-bars");
-  const { ctx, w, h } = setupCanvas(cv);
-  const pad = { l: 42, r: 12, t: 18, b: 60 };
-  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-  const allVals = tactics.flatMap(t => ["raw", "global", "scratch", "warmstart"].map(k => getV(t, k)));
-  const minV = isRoc ? 0.50 : 0.0;
-  const maxV = Math.max(...allVals) * 1.08;
-  const mapY = v => pad.t + ph - ((v - minV) / (maxV - minV)) * ph;
-
+  const tids = mm.tactics_order;
+  const pick = (t, arr) => mMeta.higher_is_better ? Math.max(...arr.map(k => mm.per_tactic[t][k][mKey] ?? -9e9)) : Math.min(...arr.map(k => mm.per_tactic[t][k][mKey] ?? 9e9));
+  const series = [
+    ["Raw", tids.map(t => mm.per_tactic[t].raw[mKey] ?? 0), "#94a3b8"],
+    ["Rule", tids.map(t => mm.per_tactic[t].rule[mKey] ?? 0), "#64748b"],
+    ["Sem Best", tids.map(t => pick(t, ["sem_global","sem_scratch","sem_warmstart"])), "#0284c7"],
+    ["Orig Best", tids.map(t => pick(t, ["orig_global","orig_scratch","orig_warmstart"])), "#10b981"],
+  ];
+  const { ctx, w, h } = setupCanvas(document.getElementById("cv-t3-bars"));
+  const pad = { l: 42, r: 10, t: 18, b: 56 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const allV = series.flatMap(s => s[1]);
+  let minV = Math.min(0, Math.min(...allV)), maxV = Math.max(...allV) * 1.12;
+  if (mKey.includes("roc")) { minV = 0.45; maxV = Math.max(0.80, Math.max(...allV) + 0.03); }
+  if (mKey === "bfpar") { minV = 0.65; maxV = 1.0; }
+  if (mKey.includes("trust")) { minV = 0.50; maxV = 1.0; }
+  const mapY = v => pad.t + ph - ((v - minV) / Math.max(0.05, maxV - minV)) * ph;
   ctx.strokeStyle = "#1e293b";
   for (let i = 0; i <= 4; i++) {
     const yv = minV + ((maxV - minV) * i) / 4;
     ctx.beginPath(); ctx.moveTo(pad.l, mapY(yv)); ctx.lineTo(pad.l + pw, mapY(yv)); ctx.stroke();
-    ctx.fillStyle = "#94a3b8"; ctx.font = "9.5px sans-serif"; ctx.textAlign = "right";
-    ctx.fillText(yv.toFixed(2), pad.l - 5, mapY(yv) + 3);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "9px sans-serif"; ctx.textAlign = "right"; ctx.fillText(yv.toFixed(2), pad.l - 4, mapY(yv) + 3);
   }
-  const step = pw / tactics.length;
-  const bw = (step - 8) / 4;
-  const specs = [["raw", "#64748b"], ["global", "#38bdf8"], ["scratch", "#f59e0b"], ["warmstart", "#10b981"]];
-  tactics.forEach((t, ti) => {
+  const step = pw / tids.length, bw = (step - 8) / 4;
+  tids.forEach((tid, ti) => {
     const gx = pad.l + ti * step + 4;
-    specs.forEach(([k, col], si) => {
-      const val = getV(t, k);
-      ctx.fillStyle = col;
-      ctx.fillRect(gx + si * bw, mapY(val), bw - 1, pad.t + ph - mapY(val));
-    });
-    ctx.save();
-    ctx.translate(gx + step / 2 - 4, pad.t + ph + 7);
-    ctx.rotate(-0.42);
-    ctx.fillStyle = "#e2e8f0"; ctx.font = "9.5px sans-serif"; ctx.textAlign = "right";
-    ctx.fillText(t.short_label, 0, 0);
-    ctx.restore();
+    series.forEach(([, vals, col], si) => { ctx.fillStyle = col; ctx.fillRect(gx + si * bw, mapY(vals[ti]), bw - 1, pad.t + ph - mapY(vals[ti])); });
+    ctx.save(); ctx.translate(gx + step / 2 - 4, pad.t + ph + 7); ctx.rotate(-0.40);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "9.2px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(mm.tactic_labels[tid], 0, 0); ctx.restore();
   });
   ctx.textAlign = "left";
 
-  // Heatmaps
-  const attM = document.getElementById("sel-att-model").value;
-  drawAttnHeat(document.getElementById("cv-t3-mpos"), tactics, t => t.models[attM].e_pos, CATALOG.node_names.map(s => s.replace("Off_", "O").replace("Def_", "D")), 0.25);
-  drawAttnHeat(document.getElementById("cv-t3-mtime"), tactics, t => t.models[attM].e_time, Array.from({ length: 16 }, (_, i) => `T${i + 1}`), 0.16);
+  // Dual-arch attention heatmaps
+  const aa = document.getElementById("t3-att-arch").value, av = document.getElementById("t3-att-var").value;
+  const listA = CATALOG.tactics_by_arch[aa] || CATALOG.tactics;
+  drawAttnHeat(document.getElementById("cv-t3-mpos"), listA, t => t.models[av].e_pos, CATALOG.node_names.map(s => s.replace("Off_","O").replace("Def_","D")), 0.25);
+  drawAttnHeat(document.getElementById("cv-t3-mtime"), listA, t => t.models[av].e_time, Array.from({ length: 16 }, (_, i) => `T${i + 1}`), 0.16);
 
   // Table
-  const tb = document.getElementById("tbody-t3");
-  tb.innerHTML = "";
-  tactics.forEach(t => {
-    const r = t.models.raw.cv5_tulca_d512.cv5_roc_auc;
-    const g = t.models.global.cv5_tulca_d512.cv5_roc_auc;
-    const s = t.models.scratch.cv5_tulca_d512.cv5_roc_auc;
-    const wm = t.models.warmstart.cv5_tulca_d512.cv5_roc_auc;
-    const sf = t.models.scratch.cv5_flat_512d.cv5_roc_auc;
-    const wf = t.models.warmstart.cv5_flat_512d.cv5_roc_auc;
-    const mx = Math.max(g, s, wm);
-    const dlt = mx - r;
+  const tb = document.getElementById("tbody-t3"); tb.innerHTML = "";
+  const cols = ["raw","rule","sem_global","sem_scratch","sem_warmstart","orig_global","orig_scratch","orig_warmstart"];
+  tids.forEach(tid => {
+    const row = mm.per_tactic[tid], cnt = mm.tactic_counts[tid];
+    const vs = cols.map(c => row[c][mKey]);
+    const valid = vs.filter(v => v != null);
+    const bestV = mMeta.higher_is_better ? Math.max(...valid) : Math.min(...valid);
+    const sBest = mMeta.higher_is_better ? Math.max(row.sem_global[mKey]??-9, row.sem_scratch[mKey]??-9, row.sem_warmstart[mKey]??-9) : Math.min(row.sem_global[mKey]??9, row.sem_scratch[mKey]??9, row.sem_warmstart[mKey]??9);
+    const oBest = mMeta.higher_is_better ? Math.max(row.orig_global[mKey]??-9, row.orig_scratch[mKey]??-9, row.orig_warmstart[mKey]??-9) : Math.min(row.orig_global[mKey]??9, row.orig_scratch[mKey]??9, row.orig_warmstart[mKey]??9);
+    const win = (mMeta.higher_is_better ? sBest >= oBest : sBest <= oBest) ? '<span class="sem-best">Sem</span>' : '<span class="best">Orig</span>';
     const tr = document.createElement("tr");
-    tr.onclick = () => { switchTab("tab1", document.querySelectorAll(".nav-tab")[0]); selectTactic(t.id); };
-    tr.innerHTML = `
-      <td><strong>${t.short_label}</strong></td>
-      <td style="text-align:center;">${t.group === "offense" ? "攻" : (t.group === "defense" ? "守" : "対戦")}</td>
-      <td>${t.n_plays} (${t.n_breakdowns})</td>
-      <td>${r.toFixed(3)}</td>
-      <td class="${g === mx ? 'best' : ''}">${g.toFixed(3)}</td>
-      <td class="${s === mx ? 'best' : ''}">${s.toFixed(3)}</td>
-      <td class="${wm === mx ? 'best' : ''}">${wm.toFixed(3)}</td>
-      <td>${sf.toFixed(3)}</td>
-      <td>${wf.toFixed(3)}</td>
-      <td class="${dlt >= 0 ? 'best' : ''}">${dlt >= 0 ? '+' : ''}${dlt.toFixed(3)}</td>
-    `;
+    tr.onclick = () => { switchTab("tab1", document.querySelectorAll(".nav-tab")[0]); selectTactic(tid); };
+    tr.innerHTML = `<td><strong>${mm.tactic_labels[tid]}</strong></td><td>${cnt.n}(${cnt.bd})</td>` +
+      vs.map(v => `<td class="${v === bestV ? 'best' : ''}">${v == null ? '-' : v.toFixed(3)}</td>`).join("") + `<td>${win}</td>`;
     tb.appendChild(tr);
   });
 }
 
-function drawAttnHeat(cv, tactics, getVec, colLbls, scaleMax) {
+function drawAttnHeat(cv, tactics, getVec, cols, maxS) {
   const { ctx, w, h } = setupCanvas(cv);
-  const pad = { l: 108, r: 8, t: 8, b: 36 };
-  const R = tactics.length, C = colLbls.length;
+  const pad = { l: 102, r: 8, t: 8, b: 32 }, R = tactics.length, C = cols.length;
   const cw = (w - pad.l - pad.r) / C, ch = (h - pad.t - pad.b) / R;
   tactics.forEach((t, i) => {
-    const vec = getVec(t);
-    ctx.fillStyle = "#e2e8f0"; ctx.font = "9.2px sans-serif"; ctx.textAlign = "right";
+    const vec = getVec(t); ctx.fillStyle = "#e2e8f0"; ctx.font = "9px sans-serif"; ctx.textAlign = "right";
     ctx.fillText(t.short_label, pad.l - 5, pad.t + i * ch + ch * 0.72);
-    for (let j = 0; j < C; j++) {
-      const a = Math.min(1.0, vec[j] / scaleMax);
-      ctx.fillStyle = `rgba(16,185,129,${0.08 + 0.88 * a})`;
-      ctx.fillRect(pad.l + j * cw, pad.t + i * ch, cw - 0.6, ch - 0.6);
-    }
+    for (let j = 0; j < C; j++) { const a = Math.min(1, vec[j] / maxS); ctx.fillStyle = `rgba(16,185,129,${0.08 + 0.88 * a})`; ctx.fillRect(pad.l + j * cw, pad.t + i * ch, cw - 0.6, ch - 0.6); }
   });
-  colLbls.forEach((lbl, j) => {
+  cols.forEach((lbl, j) => {
     if (C > 14 && j % 2 === 1) return;
-    ctx.save();
-    ctx.translate(pad.l + j * cw + cw / 2, pad.t + R * ch + 6);
-    ctx.rotate(-0.55);
-    ctx.fillStyle = "#94a3b8"; ctx.font = "8.8px sans-serif"; ctx.textAlign = "right";
-    ctx.fillText(lbl, 0, 0);
-    ctx.restore();
+    ctx.save(); ctx.translate(pad.l + j * cw + cw / 2, pad.t + R * ch + 5); ctx.rotate(-0.52);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "8.5px sans-serif"; ctx.textAlign = "right"; ctx.fillText(lbl, 0, 0); ctx.restore();
   });
   ctx.textAlign = "left";
 }
 
-// ==================== TAB 4: PLAY EXPLORER ====================
-async function onPeChange() {
-  const tid = document.getElementById("pe-tactic").value;
-  await ensureTactic(tid);
-  renderPlayExplorer();
-}
-function setPeFilter(f) {
-  peFilter = f;
-  ["all", "top_bd", "hidden_inc", "top_stop"].forEach(k => document.getElementById("pe-f-" + (k === "top_bd" ? "top" : (k === "hidden_inc" ? "hid" : (k === "top_stop" ? "stop" : "all")))).classList.toggle("active", k === f));
-  renderPlayExplorer();
-}
+// TAB 4
+async function onPeChange() { await ensureTactic(document.getElementById("pe-arch").value, document.getElementById("pe-tactic").value, "breakdown"); renderPlayExplorer(); }
+function setPeFilter(f) { peFilter = f; [["all","all"],["top_bd","top"],["hidden_inc","hid"],["top_stop","stop"]].forEach(([k,id]) => document.getElementById("pe-f-"+id).classList.toggle("active", k===f)); renderPlayExplorer(); }
 function renderPlayExplorer() {
-  const tid = document.getElementById("pe-tactic").value;
-  const mk = document.getElementById("pe-model").value;
-  const d = TCACHE[tid];
-  if (!d) return;
-  const sc = d.models_coords[mk].axis1_score;
-  const pl = d.plays;
-  let items = pl.row_idx.map((ridx, i) => ({
-    row_idx: ridx, score: sc[i], y: pl.y_bd[i], off: pl.off_team[i], def: pl.def_team[i],
-    pr: pl.pass_result[i], yds: pl.yards[i], epa: pl.epa[i], wk: pl.week[i], desc: pl.desc[i],
-    of: pl.off_form[i], ds: pl.def_shell[i],
-  }));
+  const a = document.getElementById("pe-arch").value, tid = document.getElementById("pe-tactic").value, mk = document.getElementById("pe-model").value;
+  const d = TCACHE[a]?.breakdown?.[tid]; if (!d) return;
+  const sc = d.models_coords[mk].axis1_score, pl = d.plays;
+  let items = pl.row_idx.map((ri, i) => ({ row_idx: ri, score: sc[i], y: pl.y_bd[i], off: pl.off_team[i], def: pl.def_team[i], pr: pl.pass_result[i], yds: pl.yards[i], epa: pl.epa[i], wk: pl.week[i], desc: pl.desc[i], of: pl.off_form[i], ds: pl.def_shell[i] }));
   if (peFilter === "top_bd") items = items.filter(x => x.y === 1).sort((a, b) => b.score - a.score);
   else if (peFilter === "hidden_inc") items = items.filter(x => x.pr === "I" || x.pr === "IN").sort((a, b) => b.score - a.score);
   else if (peFilter === "top_stop") items = items.filter(x => x.y === 0).sort((a, b) => a.score - b.score);
   else items.sort((a, b) => b.score - a.score);
-
-  document.getElementById("pe-count").textContent = `${items.length}件 (上位48件表示)`;
-  const grid = document.getElementById("pe-grid");
-  grid.innerHTML = "";
+  document.getElementById("pe-count").textContent = `${items.length}件 (上位48件)`;
+  const g = document.getElementById("pe-grid"); g.innerHTML = "";
   items.slice(0, 48).forEach(x => {
-    const div = document.createElement("div");
-    div.className = "play-card" + (x.y ? " bd" : "");
-    div.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>W${x.wk} ${x.off} vs ${x.def} (${x.pr} | ${x.yds}yd | EPA ${x.epa})</strong><span style="color:#38bdf8;font-weight:700;">Axis1=${x.score.toFixed(2)}</span></div><div style="color:#94a3b8;font-size:10px;margin-top:2px;">${x.of} × ${x.ds}</div><div style="color:#cbd5e1;font-size:10.3px;margin-top:2px;">${x.desc}</div>`;
-    div.onclick = () => loadPlay(x.row_idx, curWin);
-    grid.appendChild(div);
+    const div = document.createElement("div"); div.className = "play-card" + (x.y ? " bd" : "");
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>W${x.wk} ${x.off} vs ${x.def} (${x.pr}|${x.yds}yd|EPA ${x.epa})</strong><span style="color:#38bdf8;font-weight:700;">Axis1=${x.score.toFixed(2)}</span></div><div style="color:#94a3b8;font-size:10px;margin-top:2px;">${x.of} × ${x.ds}</div><div style="color:#cbd5e1;font-size:10px;margin-top:2px;">${x.desc}</div>`;
+    div.onclick = () => loadPlay(x.row_idx, curWin); g.appendChild(div);
   });
 }
 
-// ==================== RIGHT 1:1 NFL FIELD VIEWER ====================
+// TAB 5
+function selectFig(key, btn) {
+  document.querySelectorAll("#t5-fig-btns .btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const fg = (CATALOG.multi_metrics?.figures || []).find(f => f.key === key);
+  if (!fg) return;
+  document.getElementById("t5-fig-cap").textContent = `${fg.title} (${fg.file})`;
+  document.getElementById("t5-fig-img").src = `/api/figure/${key}`;
+}
+
+// TAB 6: CLUSTER CHARACTERISTICS & WITHIN-CLUSTER SUCCESS VS FAILURE
+function selectT6Cluster(c) {
+  t6Cluster = c;
+  [0,1,2,3].forEach(k => document.getElementById("t6-c" + k)?.classList.toggle("active", k === c));
+  renderTab6();
+}
+async function renderTab6() {
+  const tgt = document.getElementById("t6-target").value;
+  const isPc = tgt === "complete";
+  const cCols = isPc ? CL_COLORS_PC : CL_COLORS_BD;
+  const arch = document.getElementById("t6-arch").value;
+  const tid = document.getElementById("t6-tactic").value;
+  let prof = null;
+  if (tid === "__pooled__") {
+    prof = isPc ? CATALOG.pcomp_cluster_pooled?.[arch] : CATALOG.cluster_study_pooled?.[arch];
+    document.getElementById("t6-note").textContent = `${isPc ? "[パス成否]" : "[守備崩壊]"} 全4守備シェル統合 (N=2,492) · ${arch === "orig" ? "Original D=512" : "Semantic 32d"}`;
+  } else {
+    const td = await ensureTactic(arch, tid, tgt);
+    prof = td.cluster_profile;
+    document.getElementById("t6-note").textContent = `${isPc ? "[パス成否]" : "[守備崩壊]"} ${td.summary.title} · Best=${prof?.best_variant || "-"}`;
+  }
+  const cbox = document.getElementById("t6-cards");
+  cbox.innerHTML = "";
+  if (!prof || !prof.clusters) return;
+
+  prof.clusters.forEach((cl, ci) => {
+    const st = cl.stats, ms = st.means;
+    const rs = cl.representative_plays?.success?.[0];
+    const rf = cl.representative_plays?.failure?.[0];
+    const card = document.createElement("div");
+    card.className = "cl-card" + (ci === t6Cluster ? " active" : "");
+    card.style.borderTopColor = cCols[ci];
+    card.onclick = () => selectT6Cluster(ci);
+    card.innerHTML = `
+      <h4><span>${cl.code}: ${cl.name_ja}</span><span class="sub">n=${st.n}</span></h4>
+      <div class="cl-stat-grid">
+        <span>崩壊率: <strong style="color:#f87171;">${(st.bd_rate*100).toFixed(1)}%</strong></span>
+        <span>平均EPA: <strong style="color:${st.mean_epa>=0?'#34d399':'#fbbf24'};">${st.mean_epa>=0?'+':''}${st.mean_epa.toFixed(2)}</strong></span>
+        <span>パス成功: <strong style="color:#7dd3fc;">${(st.comp_rate*100).toFixed(1)}%</strong></span>
+        <span>罠パス率: <strong style="color:#fbbf24;">${(st.trap_comp_rate*100).toFixed(1)}%</strong></span>
+        <span>AirYd: <strong>${ms.air_yards.toFixed(1)}</strong></span>
+        <span>Air-YTG: <strong>${ms.air_minus_ytg_yd>=0?'+':''}${ms.air_minus_ytg_yd.toFixed(1)}</strong></span>
+        <span>投球時間: <strong>${ms.time_to_throw_s.toFixed(2)}s</strong></span>
+        <span>縦Lev(投): <strong>${ms.vlev_throw_yd>=0?'+':''}${ms.vlev_throw_yd.toFixed(1)}yd</strong></span>
+        <span>窓クリア: <strong>${ms.lane_clear_throw_yd.toFixed(2)}yd</strong></span>
+        <span>DB詰め: <strong>${ms.db_closing_yd>=0?'+':''}${ms.db_closing_yd.toFixed(2)}yd</strong></span>
+      </div>
+      <div class="row" style="margin-top:4px;">
+        ${rs ? `<button class="btn" style="flex:1;padding:3px 4px;font-size:9.8px;border-color:#10b981;color:#6ee7b7;" onclick="event.stopPropagation();loadPlay(${rs.row_idx},'arrived')">▶ ${isPc?'成功C':'崩壊/成功'} (${rs.yards}yd)</button>` : ""}
+        ${rf ? `<button class="btn" style="flex:1;padding:3px 4px;font-size:9.8px;border-color:#f59e0b;color:#fde68a;" onclick="event.stopPropagation();loadPlay(${rf.row_idx},'arrived')">▶ ${isPc?'不成功I':'罠/失敗'} (${rf.yards}yd)</button>` : ""}
+      </div>
+    `;
+    cbox.appendChild(card);
+  });
+
+  const sel = prof.clusters[t6Cluster];
+  const cmpLbl = isPc ? "パス成功 (C) vs 不成功 (I/INT)" : "成功 (EPA>0) vs 失敗 (EPA≦0)";
+  document.getElementById("t6-bar-hdr").textContent = `${sel.code} (${sel.name_ja}) 内: ${cmpLbl} Cohen's d`;
+  document.getElementById("t6-th-s").textContent = isPc ? "成功(C)" : "成功(EPA>0)";
+  document.getElementById("t6-th-f").textContent = isPc ? "不成功(I/INT)" : "失敗(EPA≦0)";
+  document.getElementById("t6-tbl-hdr").textContent = `${sel.code} 物理特徴量 比較 (n=${sel.stats.n})`;
+  const rows = [...sel.within_svf].sort((a, b) => Math.abs(b.cohens_d) - Math.abs(a.cohens_d)).slice(0, 12);
+
+  // Horizontal Cohen's d chart
+  const { ctx, w, h } = setupCanvas(document.getElementById("cv-t6-svf"));
+  const pad = { l: 138, r: 44, t: 14, b: 20 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxD = Math.max(0.35, ...rows.map(r => Math.abs(r.cohens_d))) * 1.15;
+  const mx = d => pad.l + ((d + maxD) / (2 * maxD)) * pw, rh = ph / Math.max(1, rows.length);
+  ctx.strokeStyle = "#475569"; ctx.beginPath(); ctx.moveTo(mx(0), pad.t); ctx.lineTo(mx(0), pad.t + ph); ctx.stroke();
+  rows.forEach((it, i) => {
+    const y = pad.t + i * rh, x0 = mx(0), xv = mx(it.cohens_d);
+    ctx.fillStyle = it.cohens_d >= 0 ? "#10b981" : "#ef4444";
+    ctx.fillRect(Math.min(x0, xv), y + rh * 0.2, Math.abs(xv - x0), Math.max(5, rh * 0.6));
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "9.5px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(it.label, pad.l - 6, y + rh * 0.62);
+    ctx.fillStyle = it.p_val < 0.05 ? "#fef08a" : "#94a3b8"; ctx.textAlign = "left"; ctx.font = "bold 9px sans-serif";
+    ctx.fillText(`${it.cohens_d>=0?'+':''}${it.cohens_d.toFixed(2)}${it.p_val<0.01?'**':(it.p_val<0.05?'*':'')}`, pad.l + pw + 3, y + rh * 0.62);
+  });
+  ctx.textAlign = "left";
+
+  // Table
+  const tb = document.getElementById("tbody-t6");
+  tb.innerHTML = "";
+  rows.forEach(it => {
+    const tr = document.createElement("tr");
+    const sig = it.p_val < 0.01 ? "best" : "";
+    tr.innerHTML = `<td>${it.label}</td><td>${it.succ_mean.toFixed(2)}</td><td>${it.fail_mean.toFixed(2)}</td><td>${it.diff>=0?'+':''}${it.diff.toFixed(2)}</td><td class="${sig}">${it.cohens_d>=0?'+':''}${it.cohens_d.toFixed(3)}</td><td>${it.p_val<0.001?'<0.001':it.p_val.toFixed(3)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// TAB 7: 11 NEW CONDITIONS COMPARISON
+const T7_TO_LAB = {
+  C1_productive_vs_trap_comp: "productive_comp", C2_first_down_conv: "first_down",
+  C3_high_yac_ge5_comp: "high_yac", C4_positive_epa_all: "epa_pos",
+  C5_safety_shell_rotation: "safety_rotation", C6_vertical_stack_throw: "vertical_stack",
+  C7_downfield_air_ge10: "downfield_10", C8_extended_pocket_scramble: "extended_pocket",
+  C9_personnel_heavy_vs_11: "heavy_personnel", C10_third_down_situation: "third_down",
+};
+function jumpToLabFromT7() {
+  const cid = document.getElementById("t7-cond").value;
+  document.getElementById("lab-target").value = T7_TO_LAB[cid] || "breakdown";
+  switchTab("tab2", document.querySelectorAll(".nav-tab")[1]);
+  runLive();
+}
+function renderTab7() {
+  const bc = CATALOG.beyond_conditions;
+  if (!bc || !bc.per_condition) return;
+  const cid = document.getElementById("t7-cond").value;
+  const co = bc.conditions_catalog.find(c => c.id === cid);
+  const perT = bc.per_condition[cid].per_tactic;
+  const tids = CATALOG.multi_metrics.tactics_order;
+  document.getElementById("t7-bar-hdr").textContent = `${co ? co.short + " — " + co.title_ja : cid} (11戦術 5-Fold ROC-AUC)`;
+  const sB = t => Math.max(perT[t].sem_global.roc_auc, perT[t].sem_scratch.roc_auc, perT[t].sem_warmstart.roc_auc);
+  const oB = t => Math.max(perT[t].orig_global.roc_auc, perT[t].orig_scratch.roc_auc, perT[t].orig_warmstart.roc_auc);
+  const series = [
+    ["Raw", tids.map(t => perT[t].raw.roc_auc), "#94a3b8"],
+    ["Rule", tids.map(t => perT[t].rule.roc_auc), "#475569"],
+    ["Sem", tids.map(sB), "#0284c7"],
+    ["Orig", tids.map(oB), "#10b981"],
+  ];
+  const { ctx, w, h } = setupCanvas(document.getElementById("cv-t7-bars"));
+  const pad = { l: 42, r: 10, t: 18, b: 54 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const allV = series.flatMap(s => s[1]);
+  const minV = 0.45, maxV = Math.max(0.82, Math.max(...allV) + 0.04);
+  const mapY = v => pad.t + ph - ((v - minV) / (maxV - minV)) * ph;
+  ctx.strokeStyle = "#1e293b";
+  for (let i = 0; i <= 4; i++) {
+    const yv = minV + ((maxV - minV) * i) / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, mapY(yv)); ctx.lineTo(pad.l + pw, mapY(yv)); ctx.stroke();
+    ctx.fillStyle = "#94a3b8"; ctx.font = "9px sans-serif"; ctx.textAlign = "right"; ctx.fillText(yv.toFixed(2), pad.l - 4, mapY(yv) + 3);
+  }
+  const step = pw / tids.length, bw = (step - 8) / 4;
+  tids.forEach((tid, ti) => {
+    const gx = pad.l + ti * step + 4;
+    series.forEach(([, vals, col], si) => { ctx.fillStyle = col; ctx.fillRect(gx + si * bw, mapY(vals[ti]), bw - 1, pad.t + ph - mapY(vals[ti])); });
+    ctx.save(); ctx.translate(gx + step / 2 - 4, pad.t + ph + 7); ctx.rotate(-0.40);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "9px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(CATALOG.multi_metrics.tactic_labels[tid], 0, 0); ctx.restore();
+  });
+  ctx.textAlign = "left";
+
+  const tb = document.getElementById("tbody-t7"); tb.innerHTML = "";
+  const sorted = [...bc.grand_12_leaderboard].sort((a, b) => Math.max(b.raw, b.rule, b.sem_best, b.orig_best) - Math.max(a.raw, a.rule, a.sem_best, a.orig_best));
+  sorted.forEach(row => {
+    const mc = bc.macro_by_condition[row.id];
+    const cat = bc.conditions_catalog.find(c => c.id === row.id)?.cat || "Ref";
+    const jit = mc ? `${mc.orig_global.shift_jitter_roc.toFixed(3)} / ${mc.sem_global.shift_jitter_roc.toFixed(3)} / ${mc.rule.shift_jitter_roc.toFixed(3)}` : "-";
+    const best = Math.max(row.raw, row.rule, row.sem_best, row.orig_best);
+    const win = row.orig_best === best ? '<span class="best">Orig</span>' : (row.sem_best === best ? '<span class="sem-best">Sem</span>' : 'Raw/Rule');
+    const tr = document.createElement("tr");
+    if (bc.per_condition[row.id]) tr.onclick = () => { document.getElementById("t7-cond").value = row.id; renderTab7(); };
+    tr.innerHTML = `<td><strong>${row.label}</strong></td><td>${cat}</td><td>${row.raw.toFixed(3)}</td><td>${row.rule.toFixed(3)}</td><td class="${row.sem_best===best?'sem-best':''}">${row.sem_best.toFixed(3)}</td><td class="${row.orig_best===best?'best':''}">${row.orig_best.toFixed(3)}</td><td>${jit}</td><td>${win}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// RIGHT DOCK
 async function loadPlay(rowIdx, win) {
   curPlayIdx = rowIdx;
-  const r = await fetch(`/api/play/${rowIdx}?traj_mode=${win}`);
-  if (!r.ok) return;
-  curPlay = await r.json();
-  curWin = curPlay.traj_mode;
+  const r = await fetch(`/api/play/${rowIdx}?traj_mode=${win}`); if (!r.ok) return;
+  curPlay = await r.json(); curWin = curPlay.traj_mode;
   document.getElementById("tw-arrived").classList.toggle("active", curWin === "arrived");
   document.getElementById("tw-prethrow").classList.toggle("active", curWin === "prethrow");
   document.getElementById("d-badge").textContent = `${curWin === "prethrow" ? "投球前" : "到達"} (${curPlay.duration_sec}s)`;
   document.getElementById("d-teams").textContent = `W${curPlay.week} ${curPlay.offTeam} vs ${curPlay.defTeam} (${curPlay.down}&${curPlay.yardsToGo})`;
-  const oe = document.getElementById("d-out");
-  oe.textContent = `${curPlay.passResult} | ${curPlay.yards}yd | EPA ${curPlay.epa}`;
-  oe.style.color = curPlay.isBreakdown ? "#f87171" : "#60a5fa";
-  const tb = document.getElementById("d-tactic");
-  tb.style.display = "inline-flex";
-  tb.innerHTML = `<span>攻: <strong>${curPlay.offForm}</strong> (幅${curPlay.offSpreadYd}yd)</span><span>|</span><span>守: <strong>${curPlay.defShell}</strong> (CB${curPlay.cbDepthYd}yd)</span>`;
+  const oe = document.getElementById("d-out"); oe.textContent = `${curPlay.passResult}|${curPlay.yards}yd|EPA ${curPlay.epa}`; oe.style.color = curPlay.isBreakdown ? "#f87171" : "#60a5fa";
+  const tb = document.getElementById("d-tactic"); tb.style.display = "inline-flex";
+  tb.innerHTML = `<span>攻:<strong>${curPlay.offForm}</strong>(${curPlay.offSpreadYd}yd)</span><span>|</span><span>守:<strong>${curPlay.defShell}</strong>(CB${curPlay.cbDepthYd}yd)</span>`;
   document.getElementById("d-desc").textContent = curPlay.description;
-  curFrame = 63; document.getElementById("sl-f").value = 63; updateFrameTxt();
-  drawField();
+  curFrame = 63; document.getElementById("sl-f").value = 63; updateFrameTxt(); drawField();
 }
-function setMask(m) {
-  curMask = m;
-  ["all", "noball", "out4", "def", "off"].forEach(k => document.getElementById("v-" + k).classList.toggle("active", k === m));
-  drawField();
-}
+function setMask(m) { curMask = m; ["all","noball","out4","def","off"].forEach(k => document.getElementById("v-"+k).classList.toggle("active", k===m)); drawField(); }
 function switchWin(w) { if (curPlayIdx != null) loadPlay(curPlayIdx, w); }
 function getVis() {
   if (curMask === "noball") return new Set([1,2,3,4,5,6,7,8,9,10,11,12,13]);
@@ -1185,78 +1235,37 @@ function toggleAnim() {
   const b = document.getElementById("btn-anim");
   if (animId) { clearInterval(animId); animId = null; b.textContent = "▶ 再生"; }
   else {
-    if (curFrame >= 63) curFrame = 0;
-    b.textContent = "⏸ 停止";
-    animId = setInterval(() => {
-      curFrame++;
-      if (curFrame >= 64) { curFrame = 63; clearInterval(animId); animId = null; b.textContent = "▶ 再生"; }
-      document.getElementById("sl-f").value = curFrame; updateFrameTxt(); drawField();
-    }, 50);
+    if (curFrame >= 63) curFrame = 0; b.textContent = "⏸ 停止";
+    animId = setInterval(() => { curFrame++; if (curFrame >= 64) { curFrame = 63; clearInterval(animId); animId = null; b.textContent = "▶ 再生"; } document.getElementById("sl-f").value = curFrame; updateFrameTxt(); drawField(); }, 50);
   }
 }
-
 function drawField() {
-  const cv = document.getElementById("cv-field");
-  const { ctx, w, h } = setupCanvas(cv);
-  ctx.fillStyle = "#08291a";
-  ctx.fillRect(0, 0, w, h);
+  const { ctx, w, h } = setupCanvas(document.getElementById("cv-field"));
+  ctx.fillStyle = "#08291a"; ctx.fillRect(0, 0, w, h);
   if (!curPlay) return;
-  const vis = getVis();
-  const X = curPlay.x, Y = curPlay.y;
-
+  const vis = getVis(), X = curPlay.x, Y = curPlay.y;
   let minX = -8, maxX = 24, minY = curPlay.sideline_bottom_y - 1, maxY = curPlay.sideline_top_y + 1;
-  for (let t = 0; t < 64; t++) for (let v = 0; v < 14; v++) {
-    if (!vis.has(v)) continue;
-    if (X[t][v] - 3 < minX) minX = X[t][v] - 3;
-    if (X[t][v] + 3 > maxX) maxX = X[t][v] + 3;
-  }
-  const pad = 16;
-  const sx = (w - 2 * pad) / (maxX - minX);
-  const sy = (h - 2 * pad) / (maxY - minY);
-  const scale = Math.min(sx, sy);
-  const cx0 = (w - (maxX - minX) * scale) / 2;
-  const cy0 = (h - (maxY - minY) * scale) / 2;
-  const mx = vx => cx0 + (vx - minX) * scale;
-  const my = vy => cy0 + (maxY - vy) * scale;
-
-  // Yard lines & sidelines
+  for (let t = 0; t < 64; t++) for (let v = 0; v < 14; v++) { if (!vis.has(v)) continue; if (X[t][v] - 3 < minX) minX = X[t][v] - 3; if (X[t][v] + 3 > maxX) maxX = X[t][v] + 3; }
+  const pad = 14, sc = Math.min((w - 2 * pad) / (maxX - minX), (h - 2 * pad) / (maxY - minY));
+  const ox = (w - (maxX - minX) * sc) / 2, oy = (h - (maxY - minY) * sc) / 2;
+  const mx = vx => ox + (vx - minX) * sc, my = vy => oy + (maxY - vy) * sc;
   ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1;
-  for (let yd = Math.ceil(minX / 5) * 5; yd <= maxX; yd += 5) {
-    ctx.beginPath(); ctx.moveTo(mx(yd), my(curPlay.sideline_bottom_y)); ctx.lineTo(mx(yd), my(curPlay.sideline_top_y)); ctx.stroke();
-  }
-  ctx.strokeStyle = "#38bdf8"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.moveTo(mx(0), my(curPlay.sideline_bottom_y)); ctx.lineTo(mx(0), my(curPlay.sideline_top_y)); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.5;
+  for (let yd = Math.ceil(minX / 5) * 5; yd <= maxX; yd += 5) { ctx.beginPath(); ctx.moveTo(mx(yd), my(curPlay.sideline_bottom_y)); ctx.lineTo(mx(yd), my(curPlay.sideline_top_y)); ctx.stroke(); }
+  ctx.strokeStyle = "#38bdf8"; ctx.setLineDash([4,4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mx(0), my(curPlay.sideline_bottom_y)); ctx.lineTo(mx(0), my(curPlay.sideline_top_y)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
   ctx.beginPath(); ctx.moveTo(mx(minX), my(curPlay.sideline_bottom_y)); ctx.lineTo(mx(maxX), my(curPlay.sideline_bottom_y)); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(mx(minX), my(curPlay.sideline_top_y)); ctx.lineTo(mx(maxX), my(curPlay.sideline_top_y)); ctx.stroke();
-
-  // Trajectories
   for (let v = 0; v < 14; v++) {
     if (!vis.has(v)) continue;
-    const isBall = v === 0, isOff = v >= 1 && v <= 6;
-    const col = isBall ? "#f59e0b" : (isOff ? "#ef4444" : "#3b82f6");
-    ctx.strokeStyle = col;
-    ctx.globalAlpha = isBall ? 0.9 : 0.65;
-    ctx.lineWidth = isBall ? 2.1 : 1.7;
-    if (isBall) ctx.setLineDash([3, 3]);
-    ctx.beginPath();
-    for (let t = 0; t <= curFrame; t++) {
-      if (t === 0) ctx.moveTo(mx(X[t][v]), my(Y[t][v]));
-      else ctx.lineTo(mx(X[t][v]), my(Y[t][v]));
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.globalAlpha = 1.0;
-
+    const isB = v === 0, isO = v >= 1 && v <= 6, col = isB ? "#f59e0b" : (isO ? "#ef4444" : "#3b82f6");
+    ctx.strokeStyle = col; ctx.globalAlpha = isB ? 0.9 : 0.65; ctx.lineWidth = isB ? 2 : 1.6;
+    if (isB) ctx.setLineDash([3,3]); ctx.beginPath();
+    for (let t = 0; t <= curFrame; t++) t ? ctx.lineTo(mx(X[t][v]), my(Y[t][v])) : ctx.moveTo(mx(X[t][v]), my(Y[t][v]));
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     const px = mx(X[curFrame][v]), py = my(Y[curFrame][v]);
-    ctx.fillStyle = col;
-    ctx.beginPath(); ctx.arc(px, py, isBall ? 4.8 : (v === 1 ? 6.0 : 5.0), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, isB ? 4.5 : (v === 1 ? 5.8 : 4.8), 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 0.8; ctx.stroke();
-    if (!isBall) {
-      ctx.fillStyle = "#fff"; ctx.font = "bold 8.5px sans-serif";
-      ctx.fillText(v === 1 ? "QB" : (isOff ? `O${v - 1}` : `D${v - 6}`), px + 6, py + 3);
-    }
+    if (!isB) { ctx.fillStyle = "#fff"; ctx.font = "bold 8px sans-serif"; ctx.fillText(v === 1 ? "QB" : (isO ? `O${v - 1}` : `D${v - 6}`), px + 6, py + 3); }
   }
 }
 

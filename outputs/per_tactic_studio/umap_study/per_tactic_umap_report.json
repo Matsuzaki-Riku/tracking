@@ -1,0 +1,2521 @@
+{
+  "meta": {
+    "num_tactics": 11,
+    "dataset": "/home/riku/SA_TDGFormer/data/tactic_labeled/nfl_plays_T64_noblitz_arrived_tactic_labeled.npz",
+    "knn_bug_fix": "Positive-centered Breakdown neighborhood purity: y[neigh[y==1, 1:]].mean() / y.mean()",
+    "oof_protocol": "5-Fold StratifiedKFold; UMAP.fit(F_tr) -> transform(F_te); TULCA fit strictly on (X_tr, y_tr)"
+  },
+  "tactics_order": [
+    "off_3x1_Trips",
+    "off_2x2_Balanced",
+    "off_Condensed_Bunch",
+    "def_1High_Press",
+    "def_1High_Off",
+    "def_2High_Press",
+    "def_2High_Off",
+    "match_3x1_x_1High",
+    "match_3x1_x_2High",
+    "match_2x2_x_1High",
+    "match_2x2_x_2High"
+  ],
+  "tactic_labels": {
+    "off_3x1_Trips": "3x1 Trips",
+    "off_2x2_Balanced": "2x2 Balanced",
+    "off_Condensed_Bunch": "Condensed Bunch",
+    "def_1High_Press": "1H-Press (Cov1/P3)",
+    "def_1High_Off": "1H-Off (Cov3)",
+    "def_2High_Press": "2H-Press (Cov2)",
+    "def_2High_Off": "2H-Off (Cov4/T2)",
+    "match_3x1_x_1High": "3x1 × 1-High",
+    "match_3x1_x_2High": "3x1 × 2-High",
+    "match_2x2_x_1High": "2x2 × 1-High",
+    "match_2x2_x_2High": "2x2 × 2-High"
+  },
+  "per_tactic": {
+    "off_3x1_Trips": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5806,
+          "oof_umap_rbf_roc": 0.6105,
+          "unseen_umap_fisher": 0.0307,
+          "unseen_umap_fisher_std": 0.027,
+          "unseen_bd_knn15_purity": 0.1984,
+          "unseen_bd_knn15_lift": 1.128,
+          "unseen_trustworthiness_k15": 0.8437
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6832,
+          "oof_umap_rbf_roc": 0.6748,
+          "unseen_umap_fisher": 0.1483,
+          "unseen_umap_fisher_std": 0.0779,
+          "unseen_bd_knn15_purity": 0.2533,
+          "unseen_bd_knn15_lift": 1.441,
+          "unseen_trustworthiness_k15": 0.8264
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6832,
+          "oof_umap_rbf_roc": 0.656,
+          "unseen_umap_fisher": 0.1405,
+          "unseen_umap_fisher_std": 0.0755,
+          "unseen_bd_knn15_purity": 0.2139,
+          "unseen_bd_knn15_lift": 1.216,
+          "unseen_trustworthiness_k15": 0.8296
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.611,
+          "oof_umap_rbf_roc": 0.613,
+          "unseen_umap_fisher": 0.0295,
+          "unseen_umap_fisher_std": 0.0116,
+          "unseen_bd_knn15_purity": 0.2127,
+          "unseen_bd_knn15_lift": 1.209,
+          "unseen_trustworthiness_k15": 0.8469
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6861,
+          "oof_umap_rbf_roc": 0.6781,
+          "unseen_umap_fisher": 0.1833,
+          "unseen_umap_fisher_std": 0.0248,
+          "unseen_bd_knn15_purity": 0.248,
+          "unseen_bd_knn15_lift": 1.41,
+          "unseen_trustworthiness_k15": 0.8571
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7018,
+          "oof_umap_rbf_roc": 0.6809,
+          "unseen_umap_fisher": 0.1923,
+          "unseen_umap_fisher_std": 0.0968,
+          "unseen_bd_knn15_purity": 0.2392,
+          "unseen_bd_knn15_lift": 1.36,
+          "unseen_trustworthiness_k15": 0.9497
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6166,
+          "oof_umap_rbf_roc": 0.6124,
+          "unseen_umap_fisher": 0.0279,
+          "unseen_umap_fisher_std": 0.0221,
+          "unseen_bd_knn15_purity": 0.21,
+          "unseen_bd_knn15_lift": 1.194,
+          "unseen_trustworthiness_k15": 0.8668
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7117,
+          "oof_umap_rbf_roc": 0.7087,
+          "unseen_umap_fisher": 0.22,
+          "unseen_umap_fisher_std": 0.111,
+          "unseen_bd_knn15_purity": 0.2696,
+          "unseen_bd_knn15_lift": 1.533,
+          "unseen_trustworthiness_k15": 0.8657
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.725,
+          "oof_umap_rbf_roc": 0.7178,
+          "unseen_umap_fisher": 0.317,
+          "unseen_umap_fisher_std": 0.188,
+          "unseen_bd_knn15_purity": 0.2728,
+          "unseen_bd_knn15_lift": 1.552,
+          "unseen_trustworthiness_k15": 0.9465
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6314,
+          "oof_umap_rbf_roc": 0.6457,
+          "unseen_umap_fisher": 0.0588,
+          "unseen_umap_fisher_std": 0.0279,
+          "unseen_bd_knn15_purity": 0.2156,
+          "unseen_bd_knn15_lift": 1.226,
+          "unseen_trustworthiness_k15": 0.8684
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6813,
+          "oof_umap_rbf_roc": 0.6662,
+          "unseen_umap_fisher": 0.147,
+          "unseen_umap_fisher_std": 0.0472,
+          "unseen_bd_knn15_purity": 0.2553,
+          "unseen_bd_knn15_lift": 1.452,
+          "unseen_trustworthiness_k15": 0.8755
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7062,
+          "oof_umap_rbf_roc": 0.6848,
+          "unseen_umap_fisher": 0.2162,
+          "unseen_umap_fisher_std": 0.0882,
+          "unseen_bd_knn15_purity": 0.2509,
+          "unseen_bd_knn15_lift": 1.427,
+          "unseen_trustworthiness_k15": 0.9506
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.601,
+          "oof_umap_rbf_roc": 0.6216,
+          "unseen_umap_fisher": 0.0245,
+          "unseen_umap_fisher_std": 0.0182,
+          "unseen_bd_knn15_purity": 0.2232,
+          "unseen_bd_knn15_lift": 1.269,
+          "unseen_trustworthiness_k15": 0.8632
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7138,
+          "oof_umap_rbf_roc": 0.6824,
+          "unseen_umap_fisher": 0.1854,
+          "unseen_umap_fisher_std": 0.0275,
+          "unseen_bd_knn15_purity": 0.2612,
+          "unseen_bd_knn15_lift": 1.486,
+          "unseen_trustworthiness_k15": 0.8124
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6972,
+          "oof_umap_rbf_roc": 0.6908,
+          "unseen_umap_fisher": 0.212,
+          "unseen_umap_fisher_std": 0.0715,
+          "unseen_bd_knn15_purity": 0.2556,
+          "unseen_bd_knn15_lift": 1.454,
+          "unseen_trustworthiness_k15": 0.971
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.615,
+          "oof_umap_rbf_roc": 0.6278,
+          "unseen_umap_fisher": 0.0413,
+          "unseen_umap_fisher_std": 0.0271,
+          "unseen_bd_knn15_purity": 0.2173,
+          "unseen_bd_knn15_lift": 1.236,
+          "unseen_trustworthiness_k15": 0.8546
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6957,
+          "oof_umap_rbf_roc": 0.6878,
+          "unseen_umap_fisher": 0.2279,
+          "unseen_umap_fisher_std": 0.0873,
+          "unseen_bd_knn15_purity": 0.2511,
+          "unseen_bd_knn15_lift": 1.428,
+          "unseen_trustworthiness_k15": 0.8673
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6958,
+          "oof_umap_rbf_roc": 0.6877,
+          "unseen_umap_fisher": 0.1584,
+          "unseen_umap_fisher_std": 0.0503,
+          "unseen_bd_knn15_purity": 0.2476,
+          "unseen_bd_knn15_lift": 1.408,
+          "unseen_trustworthiness_k15": 0.9474
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5656,
+          "oof_umap_rbf_roc": 0.5857,
+          "unseen_umap_fisher": 0.0223,
+          "unseen_umap_fisher_std": 0.0177,
+          "unseen_bd_knn15_purity": 0.1963,
+          "unseen_bd_knn15_lift": 1.117,
+          "unseen_trustworthiness_k15": 0.8598
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7199,
+          "oof_umap_rbf_roc": 0.717,
+          "unseen_umap_fisher": 0.2136,
+          "unseen_umap_fisher_std": 0.1028,
+          "unseen_bd_knn15_purity": 0.2776,
+          "unseen_bd_knn15_lift": 1.579,
+          "unseen_trustworthiness_k15": 0.864
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.722,
+          "oof_umap_rbf_roc": 0.7078,
+          "unseen_umap_fisher": 0.2736,
+          "unseen_umap_fisher_std": 0.1152,
+          "unseen_bd_knn15_purity": 0.2726,
+          "unseen_bd_knn15_lift": 1.55,
+          "unseen_trustworthiness_k15": 0.9503
+        }
+      }
+    },
+    "off_2x2_Balanced": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5448,
+          "oof_umap_rbf_roc": 0.5508,
+          "unseen_umap_fisher": 0.0713,
+          "unseen_umap_fisher_std": 0.0611,
+          "unseen_bd_knn15_purity": 0.1747,
+          "unseen_bd_knn15_lift": 1.14,
+          "unseen_trustworthiness_k15": 0.7907
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6826,
+          "oof_umap_rbf_roc": 0.6752,
+          "unseen_umap_fisher": 0.1307,
+          "unseen_umap_fisher_std": 0.0717,
+          "unseen_bd_knn15_purity": 0.2265,
+          "unseen_bd_knn15_lift": 1.477,
+          "unseen_trustworthiness_k15": 0.8424
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6304,
+          "oof_umap_rbf_roc": 0.6685,
+          "unseen_umap_fisher": 0.0688,
+          "unseen_umap_fisher_std": 0.0402,
+          "unseen_bd_knn15_purity": 0.2116,
+          "unseen_bd_knn15_lift": 1.38,
+          "unseen_trustworthiness_k15": 0.8462
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6251,
+          "oof_umap_rbf_roc": 0.662,
+          "unseen_umap_fisher": 0.0667,
+          "unseen_umap_fisher_std": 0.0493,
+          "unseen_bd_knn15_purity": 0.1915,
+          "unseen_bd_knn15_lift": 1.248,
+          "unseen_trustworthiness_k15": 0.8253
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6547,
+          "oof_umap_rbf_roc": 0.6271,
+          "unseen_umap_fisher": 0.1529,
+          "unseen_umap_fisher_std": 0.1182,
+          "unseen_bd_knn15_purity": 0.2134,
+          "unseen_bd_knn15_lift": 1.392,
+          "unseen_trustworthiness_k15": 0.8966
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6489,
+          "oof_umap_rbf_roc": 0.6583,
+          "unseen_umap_fisher": 0.1055,
+          "unseen_umap_fisher_std": 0.0411,
+          "unseen_bd_knn15_purity": 0.2067,
+          "unseen_bd_knn15_lift": 1.347,
+          "unseen_trustworthiness_k15": 0.9419
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5645,
+          "oof_umap_rbf_roc": 0.5463,
+          "unseen_umap_fisher": 0.0536,
+          "unseen_umap_fisher_std": 0.0394,
+          "unseen_bd_knn15_purity": 0.1669,
+          "unseen_bd_knn15_lift": 1.088,
+          "unseen_trustworthiness_k15": 0.8104
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6784,
+          "oof_umap_rbf_roc": 0.6581,
+          "unseen_umap_fisher": 0.1756,
+          "unseen_umap_fisher_std": 0.1225,
+          "unseen_bd_knn15_purity": 0.2338,
+          "unseen_bd_knn15_lift": 1.524,
+          "unseen_trustworthiness_k15": 0.8845
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6892,
+          "oof_umap_rbf_roc": 0.6916,
+          "unseen_umap_fisher": 0.2074,
+          "unseen_umap_fisher_std": 0.1079,
+          "unseen_bd_knn15_purity": 0.2364,
+          "unseen_bd_knn15_lift": 1.541,
+          "unseen_trustworthiness_k15": 0.9453
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6494,
+          "oof_umap_rbf_roc": 0.6556,
+          "unseen_umap_fisher": 0.0792,
+          "unseen_umap_fisher_std": 0.038,
+          "unseen_bd_knn15_purity": 0.1956,
+          "unseen_bd_knn15_lift": 1.275,
+          "unseen_trustworthiness_k15": 0.8496
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6241,
+          "oof_umap_rbf_roc": 0.6182,
+          "unseen_umap_fisher": 0.075,
+          "unseen_umap_fisher_std": 0.0495,
+          "unseen_bd_knn15_purity": 0.1876,
+          "unseen_bd_knn15_lift": 1.223,
+          "unseen_trustworthiness_k15": 0.9302
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6447,
+          "oof_umap_rbf_roc": 0.617,
+          "unseen_umap_fisher": 0.1132,
+          "unseen_umap_fisher_std": 0.0513,
+          "unseen_bd_knn15_purity": 0.1821,
+          "unseen_bd_knn15_lift": 1.187,
+          "unseen_trustworthiness_k15": 0.9499
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5584,
+          "oof_umap_rbf_roc": 0.6422,
+          "unseen_umap_fisher": 0.0628,
+          "unseen_umap_fisher_std": 0.0424,
+          "unseen_bd_knn15_purity": 0.1886,
+          "unseen_bd_knn15_lift": 1.23,
+          "unseen_trustworthiness_k15": 0.8571
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.635,
+          "oof_umap_rbf_roc": 0.6298,
+          "unseen_umap_fisher": 0.1462,
+          "unseen_umap_fisher_std": 0.0797,
+          "unseen_bd_knn15_purity": 0.2114,
+          "unseen_bd_knn15_lift": 1.378,
+          "unseen_trustworthiness_k15": 0.828
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6691,
+          "oof_umap_rbf_roc": 0.6422,
+          "unseen_umap_fisher": 0.1742,
+          "unseen_umap_fisher_std": 0.0921,
+          "unseen_bd_knn15_purity": 0.2163,
+          "unseen_bd_knn15_lift": 1.41,
+          "unseen_trustworthiness_k15": 0.9419
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6546,
+          "oof_umap_rbf_roc": 0.6596,
+          "unseen_umap_fisher": 0.08,
+          "unseen_umap_fisher_std": 0.0421,
+          "unseen_bd_knn15_purity": 0.2077,
+          "unseen_bd_knn15_lift": 1.354,
+          "unseen_trustworthiness_k15": 0.8219
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6419,
+          "oof_umap_rbf_roc": 0.6385,
+          "unseen_umap_fisher": 0.0875,
+          "unseen_umap_fisher_std": 0.0532,
+          "unseen_bd_knn15_purity": 0.2121,
+          "unseen_bd_knn15_lift": 1.383,
+          "unseen_trustworthiness_k15": 0.8913
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6491,
+          "oof_umap_rbf_roc": 0.6527,
+          "unseen_umap_fisher": 0.1288,
+          "unseen_umap_fisher_std": 0.0652,
+          "unseen_bd_knn15_purity": 0.2275,
+          "unseen_bd_knn15_lift": 1.483,
+          "unseen_trustworthiness_k15": 0.9426
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5506,
+          "oof_umap_rbf_roc": 0.5513,
+          "unseen_umap_fisher": 0.0495,
+          "unseen_umap_fisher_std": 0.0388,
+          "unseen_bd_knn15_purity": 0.1582,
+          "unseen_bd_knn15_lift": 1.031,
+          "unseen_trustworthiness_k15": 0.8245
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6736,
+          "oof_umap_rbf_roc": 0.6629,
+          "unseen_umap_fisher": 0.1661,
+          "unseen_umap_fisher_std": 0.1151,
+          "unseen_bd_knn15_purity": 0.2644,
+          "unseen_bd_knn15_lift": 1.724,
+          "unseen_trustworthiness_k15": 0.8853
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6873,
+          "oof_umap_rbf_roc": 0.679,
+          "unseen_umap_fisher": 0.204,
+          "unseen_umap_fisher_std": 0.1168,
+          "unseen_bd_knn15_purity": 0.2315,
+          "unseen_bd_knn15_lift": 1.509,
+          "unseen_trustworthiness_k15": 0.9404
+        }
+      }
+    },
+    "off_Condensed_Bunch": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5655,
+          "oof_umap_rbf_roc": 0.6041,
+          "unseen_umap_fisher": 0.041,
+          "unseen_umap_fisher_std": 0.0458,
+          "unseen_bd_knn15_purity": 0.241,
+          "unseen_bd_knn15_lift": 1.297,
+          "unseen_trustworthiness_k15": 0.7682
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.631,
+          "oof_umap_rbf_roc": 0.6029,
+          "unseen_umap_fisher": 0.1631,
+          "unseen_umap_fisher_std": 0.1161,
+          "unseen_bd_knn15_purity": 0.2264,
+          "unseen_bd_knn15_lift": 1.219,
+          "unseen_trustworthiness_k15": 0.7731
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6086,
+          "oof_umap_rbf_roc": 0.5976,
+          "unseen_umap_fisher": 0.1105,
+          "unseen_umap_fisher_std": 0.0921,
+          "unseen_bd_knn15_purity": 0.2101,
+          "unseen_bd_knn15_lift": 1.131,
+          "unseen_trustworthiness_k15": 0.7601
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6463,
+          "oof_umap_rbf_roc": 0.6467,
+          "unseen_umap_fisher": 0.114,
+          "unseen_umap_fisher_std": 0.0878,
+          "unseen_bd_knn15_purity": 0.2212,
+          "unseen_bd_knn15_lift": 1.191,
+          "unseen_trustworthiness_k15": 0.7877
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6058,
+          "oof_umap_rbf_roc": 0.6074,
+          "unseen_umap_fisher": 0.0959,
+          "unseen_umap_fisher_std": 0.0771,
+          "unseen_bd_knn15_purity": 0.22,
+          "unseen_bd_knn15_lift": 1.185,
+          "unseen_trustworthiness_k15": 0.8546
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.597,
+          "oof_umap_rbf_roc": 0.583,
+          "unseen_umap_fisher": 0.119,
+          "unseen_umap_fisher_std": 0.1283,
+          "unseen_bd_knn15_purity": 0.2015,
+          "unseen_bd_knn15_lift": 1.084,
+          "unseen_trustworthiness_k15": 0.9156
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5991,
+          "oof_umap_rbf_roc": 0.5682,
+          "unseen_umap_fisher": 0.06,
+          "unseen_umap_fisher_std": 0.058,
+          "unseen_bd_knn15_purity": 0.1961,
+          "unseen_bd_knn15_lift": 1.055,
+          "unseen_trustworthiness_k15": 0.7767
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.5833,
+          "oof_umap_rbf_roc": 0.5596,
+          "unseen_umap_fisher": 0.0731,
+          "unseen_umap_fisher_std": 0.0851,
+          "unseen_bd_knn15_purity": 0.218,
+          "unseen_bd_knn15_lift": 1.173,
+          "unseen_trustworthiness_k15": 0.8118
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.5907,
+          "oof_umap_rbf_roc": 0.5823,
+          "unseen_umap_fisher": 0.0737,
+          "unseen_umap_fisher_std": 0.0595,
+          "unseen_bd_knn15_purity": 0.2116,
+          "unseen_bd_knn15_lift": 1.139,
+          "unseen_trustworthiness_k15": 0.8259
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6307,
+          "oof_umap_rbf_roc": 0.5997,
+          "unseen_umap_fisher": 0.0873,
+          "unseen_umap_fisher_std": 0.0548,
+          "unseen_bd_knn15_purity": 0.2206,
+          "unseen_bd_knn15_lift": 1.187,
+          "unseen_trustworthiness_k15": 0.8179
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6125,
+          "oof_umap_rbf_roc": 0.6076,
+          "unseen_umap_fisher": 0.1136,
+          "unseen_umap_fisher_std": 0.1353,
+          "unseen_bd_knn15_purity": 0.2288,
+          "unseen_bd_knn15_lift": 1.231,
+          "unseen_trustworthiness_k15": 0.843
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6321,
+          "oof_umap_rbf_roc": 0.6039,
+          "unseen_umap_fisher": 0.0942,
+          "unseen_umap_fisher_std": 0.056,
+          "unseen_bd_knn15_purity": 0.2222,
+          "unseen_bd_knn15_lift": 1.196,
+          "unseen_trustworthiness_k15": 0.9348
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5821,
+          "oof_umap_rbf_roc": 0.4641,
+          "unseen_umap_fisher": 0.0847,
+          "unseen_umap_fisher_std": 0.0645,
+          "unseen_bd_knn15_purity": 0.1746,
+          "unseen_bd_knn15_lift": 0.94,
+          "unseen_trustworthiness_k15": 0.8119
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.5938,
+          "oof_umap_rbf_roc": 0.6039,
+          "unseen_umap_fisher": 0.0951,
+          "unseen_umap_fisher_std": 0.061,
+          "unseen_bd_knn15_purity": 0.2519,
+          "unseen_bd_knn15_lift": 1.355,
+          "unseen_trustworthiness_k15": 0.7837
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.5757,
+          "oof_umap_rbf_roc": 0.5725,
+          "unseen_umap_fisher": 0.0504,
+          "unseen_umap_fisher_std": 0.0217,
+          "unseen_bd_knn15_purity": 0.2027,
+          "unseen_bd_knn15_lift": 1.091,
+          "unseen_trustworthiness_k15": 0.843
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6223,
+          "oof_umap_rbf_roc": 0.629,
+          "unseen_umap_fisher": 0.1232,
+          "unseen_umap_fisher_std": 0.1483,
+          "unseen_bd_knn15_purity": 0.2201,
+          "unseen_bd_knn15_lift": 1.185,
+          "unseen_trustworthiness_k15": 0.7756
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6337,
+          "oof_umap_rbf_roc": 0.6137,
+          "unseen_umap_fisher": 0.1292,
+          "unseen_umap_fisher_std": 0.1106,
+          "unseen_bd_knn15_purity": 0.2291,
+          "unseen_bd_knn15_lift": 1.233,
+          "unseen_trustworthiness_k15": 0.8507
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6185,
+          "oof_umap_rbf_roc": 0.5951,
+          "unseen_umap_fisher": 0.1064,
+          "unseen_umap_fisher_std": 0.0988,
+          "unseen_bd_knn15_purity": 0.2014,
+          "unseen_bd_knn15_lift": 1.084,
+          "unseen_trustworthiness_k15": 0.8932
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6047,
+          "oof_umap_rbf_roc": 0.5488,
+          "unseen_umap_fisher": 0.0697,
+          "unseen_umap_fisher_std": 0.0628,
+          "unseen_bd_knn15_purity": 0.1959,
+          "unseen_bd_knn15_lift": 1.054,
+          "unseen_trustworthiness_k15": 0.8024
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.5839,
+          "oof_umap_rbf_roc": 0.5608,
+          "unseen_umap_fisher": 0.0673,
+          "unseen_umap_fisher_std": 0.0446,
+          "unseen_bd_knn15_purity": 0.2152,
+          "unseen_bd_knn15_lift": 1.158,
+          "unseen_trustworthiness_k15": 0.7918
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.5861,
+          "oof_umap_rbf_roc": 0.5672,
+          "unseen_umap_fisher": 0.0489,
+          "unseen_umap_fisher_std": 0.0276,
+          "unseen_bd_knn15_purity": 0.1973,
+          "unseen_bd_knn15_lift": 1.062,
+          "unseen_trustworthiness_k15": 0.7994
+        }
+      }
+    },
+    "def_1High_Press": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5804,
+          "oof_umap_rbf_roc": 0.5585,
+          "unseen_umap_fisher": 0.0347,
+          "unseen_umap_fisher_std": 0.0204,
+          "unseen_bd_knn15_purity": 0.2063,
+          "unseen_bd_knn15_lift": 1.1,
+          "unseen_trustworthiness_k15": 0.8197
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.604,
+          "oof_umap_rbf_roc": 0.605,
+          "unseen_umap_fisher": 0.0527,
+          "unseen_umap_fisher_std": 0.0314,
+          "unseen_bd_knn15_purity": 0.2158,
+          "unseen_bd_knn15_lift": 1.151,
+          "unseen_trustworthiness_k15": 0.8123
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6037,
+          "oof_umap_rbf_roc": 0.5757,
+          "unseen_umap_fisher": 0.0605,
+          "unseen_umap_fisher_std": 0.0576,
+          "unseen_bd_knn15_purity": 0.1956,
+          "unseen_bd_knn15_lift": 1.043,
+          "unseen_trustworthiness_k15": 0.8113
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6362,
+          "oof_umap_rbf_roc": 0.6543,
+          "unseen_umap_fisher": 0.0822,
+          "unseen_umap_fisher_std": 0.0323,
+          "unseen_bd_knn15_purity": 0.2379,
+          "unseen_bd_knn15_lift": 1.269,
+          "unseen_trustworthiness_k15": 0.8144
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6245,
+          "oof_umap_rbf_roc": 0.5981,
+          "unseen_umap_fisher": 0.1192,
+          "unseen_umap_fisher_std": 0.0838,
+          "unseen_bd_knn15_purity": 0.2336,
+          "unseen_bd_knn15_lift": 1.246,
+          "unseen_trustworthiness_k15": 0.8216
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6672,
+          "oof_umap_rbf_roc": 0.6433,
+          "unseen_umap_fisher": 0.1526,
+          "unseen_umap_fisher_std": 0.0851,
+          "unseen_bd_knn15_purity": 0.2327,
+          "unseen_bd_knn15_lift": 1.241,
+          "unseen_trustworthiness_k15": 0.9521
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5826,
+          "oof_umap_rbf_roc": 0.5574,
+          "unseen_umap_fisher": 0.0509,
+          "unseen_umap_fisher_std": 0.0384,
+          "unseen_bd_knn15_purity": 0.2051,
+          "unseen_bd_knn15_lift": 1.093,
+          "unseen_trustworthiness_k15": 0.8427
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6493,
+          "oof_umap_rbf_roc": 0.6365,
+          "unseen_umap_fisher": 0.1243,
+          "unseen_umap_fisher_std": 0.0716,
+          "unseen_bd_knn15_purity": 0.2542,
+          "unseen_bd_knn15_lift": 1.356,
+          "unseen_trustworthiness_k15": 0.8395
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6611,
+          "oof_umap_rbf_roc": 0.6324,
+          "unseen_umap_fisher": 0.1064,
+          "unseen_umap_fisher_std": 0.0316,
+          "unseen_bd_knn15_purity": 0.2547,
+          "unseen_bd_knn15_lift": 1.358,
+          "unseen_trustworthiness_k15": 0.9254
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6066,
+          "oof_umap_rbf_roc": 0.5935,
+          "unseen_umap_fisher": 0.0555,
+          "unseen_umap_fisher_std": 0.0357,
+          "unseen_bd_knn15_purity": 0.2043,
+          "unseen_bd_knn15_lift": 1.09,
+          "unseen_trustworthiness_k15": 0.8379
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6351,
+          "oof_umap_rbf_roc": 0.6192,
+          "unseen_umap_fisher": 0.0842,
+          "unseen_umap_fisher_std": 0.0491,
+          "unseen_bd_knn15_purity": 0.2327,
+          "unseen_bd_knn15_lift": 1.241,
+          "unseen_trustworthiness_k15": 0.8459
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.654,
+          "oof_umap_rbf_roc": 0.6027,
+          "unseen_umap_fisher": 0.1099,
+          "unseen_umap_fisher_std": 0.0649,
+          "unseen_bd_knn15_purity": 0.2235,
+          "unseen_bd_knn15_lift": 1.192,
+          "unseen_trustworthiness_k15": 0.962
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6051,
+          "oof_umap_rbf_roc": 0.5977,
+          "unseen_umap_fisher": 0.0502,
+          "unseen_umap_fisher_std": 0.0243,
+          "unseen_bd_knn15_purity": 0.2359,
+          "unseen_bd_knn15_lift": 1.258,
+          "unseen_trustworthiness_k15": 0.8635
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6493,
+          "oof_umap_rbf_roc": 0.6444,
+          "unseen_umap_fisher": 0.1626,
+          "unseen_umap_fisher_std": 0.1567,
+          "unseen_bd_knn15_purity": 0.2448,
+          "unseen_bd_knn15_lift": 1.306,
+          "unseen_trustworthiness_k15": 0.8149
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6745,
+          "oof_umap_rbf_roc": 0.657,
+          "unseen_umap_fisher": 0.1657,
+          "unseen_umap_fisher_std": 0.1264,
+          "unseen_bd_knn15_purity": 0.2461,
+          "unseen_bd_knn15_lift": 1.313,
+          "unseen_trustworthiness_k15": 0.9319
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6294,
+          "oof_umap_rbf_roc": 0.6542,
+          "unseen_umap_fisher": 0.0787,
+          "unseen_umap_fisher_std": 0.0383,
+          "unseen_bd_knn15_purity": 0.2383,
+          "unseen_bd_knn15_lift": 1.271,
+          "unseen_trustworthiness_k15": 0.8119
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6333,
+          "oof_umap_rbf_roc": 0.6302,
+          "unseen_umap_fisher": 0.106,
+          "unseen_umap_fisher_std": 0.0527,
+          "unseen_bd_knn15_purity": 0.2493,
+          "unseen_bd_knn15_lift": 1.329,
+          "unseen_trustworthiness_k15": 0.806
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6616,
+          "oof_umap_rbf_roc": 0.6399,
+          "unseen_umap_fisher": 0.1847,
+          "unseen_umap_fisher_std": 0.1082,
+          "unseen_bd_knn15_purity": 0.2395,
+          "unseen_bd_knn15_lift": 1.277,
+          "unseen_trustworthiness_k15": 0.9531
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5734,
+          "oof_umap_rbf_roc": 0.5582,
+          "unseen_umap_fisher": 0.0369,
+          "unseen_umap_fisher_std": 0.0253,
+          "unseen_bd_knn15_purity": 0.2095,
+          "unseen_bd_knn15_lift": 1.117,
+          "unseen_trustworthiness_k15": 0.8358
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.632,
+          "oof_umap_rbf_roc": 0.6301,
+          "unseen_umap_fisher": 0.0941,
+          "unseen_umap_fisher_std": 0.0462,
+          "unseen_bd_knn15_purity": 0.2319,
+          "unseen_bd_knn15_lift": 1.237,
+          "unseen_trustworthiness_k15": 0.8539
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6695,
+          "oof_umap_rbf_roc": 0.6367,
+          "unseen_umap_fisher": 0.1267,
+          "unseen_umap_fisher_std": 0.0586,
+          "unseen_bd_knn15_purity": 0.2356,
+          "unseen_bd_knn15_lift": 1.257,
+          "unseen_trustworthiness_k15": 0.9309
+        }
+      }
+    },
+    "def_1High_Off": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5549,
+          "oof_umap_rbf_roc": 0.5534,
+          "unseen_umap_fisher": 0.037,
+          "unseen_umap_fisher_std": 0.0366,
+          "unseen_bd_knn15_purity": 0.2401,
+          "unseen_bd_knn15_lift": 1.251,
+          "unseen_trustworthiness_k15": 0.7971
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6793,
+          "oof_umap_rbf_roc": 0.6589,
+          "unseen_umap_fisher": 0.153,
+          "unseen_umap_fisher_std": 0.0768,
+          "unseen_bd_knn15_purity": 0.2505,
+          "unseen_bd_knn15_lift": 1.305,
+          "unseen_trustworthiness_k15": 0.7928
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6878,
+          "oof_umap_rbf_roc": 0.6917,
+          "unseen_umap_fisher": 0.1899,
+          "unseen_umap_fisher_std": 0.0814,
+          "unseen_bd_knn15_purity": 0.2528,
+          "unseen_bd_knn15_lift": 1.317,
+          "unseen_trustworthiness_k15": 0.7767
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5484,
+          "oof_umap_rbf_roc": 0.6382,
+          "unseen_umap_fisher": 0.0244,
+          "unseen_umap_fisher_std": 0.014,
+          "unseen_bd_knn15_purity": 0.242,
+          "unseen_bd_knn15_lift": 1.26,
+          "unseen_trustworthiness_k15": 0.7876
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6804,
+          "oof_umap_rbf_roc": 0.6805,
+          "unseen_umap_fisher": 0.1465,
+          "unseen_umap_fisher_std": 0.1009,
+          "unseen_bd_knn15_purity": 0.2698,
+          "unseen_bd_knn15_lift": 1.406,
+          "unseen_trustworthiness_k15": 0.8787
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6717,
+          "oof_umap_rbf_roc": 0.6542,
+          "unseen_umap_fisher": 0.1711,
+          "unseen_umap_fisher_std": 0.0854,
+          "unseen_bd_knn15_purity": 0.2489,
+          "unseen_bd_knn15_lift": 1.297,
+          "unseen_trustworthiness_k15": 0.9381
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5422,
+          "oof_umap_rbf_roc": 0.5752,
+          "unseen_umap_fisher": 0.0408,
+          "unseen_umap_fisher_std": 0.0453,
+          "unseen_bd_knn15_purity": 0.2429,
+          "unseen_bd_knn15_lift": 1.265,
+          "unseen_trustworthiness_k15": 0.8275
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6363,
+          "oof_umap_rbf_roc": 0.6376,
+          "unseen_umap_fisher": 0.114,
+          "unseen_umap_fisher_std": 0.1016,
+          "unseen_bd_knn15_purity": 0.2525,
+          "unseen_bd_knn15_lift": 1.316,
+          "unseen_trustworthiness_k15": 0.8364
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6805,
+          "oof_umap_rbf_roc": 0.6577,
+          "unseen_umap_fisher": 0.1897,
+          "unseen_umap_fisher_std": 0.1348,
+          "unseen_bd_knn15_purity": 0.2541,
+          "unseen_bd_knn15_lift": 1.323,
+          "unseen_trustworthiness_k15": 0.886
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6428,
+          "oof_umap_rbf_roc": 0.6802,
+          "unseen_umap_fisher": 0.084,
+          "unseen_umap_fisher_std": 0.0575,
+          "unseen_bd_knn15_purity": 0.2389,
+          "unseen_bd_knn15_lift": 1.244,
+          "unseen_trustworthiness_k15": 0.8315
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6384,
+          "oof_umap_rbf_roc": 0.6551,
+          "unseen_umap_fisher": 0.1546,
+          "unseen_umap_fisher_std": 0.134,
+          "unseen_bd_knn15_purity": 0.2632,
+          "unseen_bd_knn15_lift": 1.371,
+          "unseen_trustworthiness_k15": 0.8981
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6576,
+          "oof_umap_rbf_roc": 0.6598,
+          "unseen_umap_fisher": 0.1934,
+          "unseen_umap_fisher_std": 0.208,
+          "unseen_bd_knn15_purity": 0.2387,
+          "unseen_bd_knn15_lift": 1.244,
+          "unseen_trustworthiness_k15": 0.9318
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5628,
+          "oof_umap_rbf_roc": 0.5823,
+          "unseen_umap_fisher": 0.079,
+          "unseen_umap_fisher_std": 0.0836,
+          "unseen_bd_knn15_purity": 0.227,
+          "unseen_bd_knn15_lift": 1.182,
+          "unseen_trustworthiness_k15": 0.8701
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6059,
+          "oof_umap_rbf_roc": 0.6324,
+          "unseen_umap_fisher": 0.0908,
+          "unseen_umap_fisher_std": 0.0936,
+          "unseen_bd_knn15_purity": 0.2353,
+          "unseen_bd_knn15_lift": 1.227,
+          "unseen_trustworthiness_k15": 0.7762
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.615,
+          "oof_umap_rbf_roc": 0.6152,
+          "unseen_umap_fisher": 0.102,
+          "unseen_umap_fisher_std": 0.0899,
+          "unseen_bd_knn15_purity": 0.2141,
+          "unseen_bd_knn15_lift": 1.115,
+          "unseen_trustworthiness_k15": 0.8132
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6038,
+          "oof_umap_rbf_roc": 0.6641,
+          "unseen_umap_fisher": 0.0589,
+          "unseen_umap_fisher_std": 0.0469,
+          "unseen_bd_knn15_purity": 0.2493,
+          "unseen_bd_knn15_lift": 1.299,
+          "unseen_trustworthiness_k15": 0.7855
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6908,
+          "oof_umap_rbf_roc": 0.6783,
+          "unseen_umap_fisher": 0.2258,
+          "unseen_umap_fisher_std": 0.208,
+          "unseen_bd_knn15_purity": 0.309,
+          "unseen_bd_knn15_lift": 1.61,
+          "unseen_trustworthiness_k15": 0.889
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.65,
+          "oof_umap_rbf_roc": 0.6432,
+          "unseen_umap_fisher": 0.2153,
+          "unseen_umap_fisher_std": 0.206,
+          "unseen_bd_knn15_purity": 0.2417,
+          "unseen_bd_knn15_lift": 1.259,
+          "unseen_trustworthiness_k15": 0.9333
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5516,
+          "oof_umap_rbf_roc": 0.6295,
+          "unseen_umap_fisher": 0.0469,
+          "unseen_umap_fisher_std": 0.046,
+          "unseen_bd_knn15_purity": 0.2463,
+          "unseen_bd_knn15_lift": 1.282,
+          "unseen_trustworthiness_k15": 0.8311
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6328,
+          "oof_umap_rbf_roc": 0.6445,
+          "unseen_umap_fisher": 0.2017,
+          "unseen_umap_fisher_std": 0.1188,
+          "unseen_bd_knn15_purity": 0.2504,
+          "unseen_bd_knn15_lift": 1.304,
+          "unseen_trustworthiness_k15": 0.8474
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6899,
+          "oof_umap_rbf_roc": 0.6755,
+          "unseen_umap_fisher": 0.2151,
+          "unseen_umap_fisher_std": 0.0742,
+          "unseen_bd_knn15_purity": 0.2619,
+          "unseen_bd_knn15_lift": 1.364,
+          "unseen_trustworthiness_k15": 0.9011
+        }
+      }
+    },
+    "def_2High_Press": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5886,
+          "oof_umap_rbf_roc": 0.5186,
+          "unseen_umap_fisher": 0.0752,
+          "unseen_umap_fisher_std": 0.0942,
+          "unseen_bd_knn15_purity": 0.1956,
+          "unseen_bd_knn15_lift": 1.179,
+          "unseen_trustworthiness_k15": 0.8427
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6768,
+          "oof_umap_rbf_roc": 0.6949,
+          "unseen_umap_fisher": 0.1592,
+          "unseen_umap_fisher_std": 0.1135,
+          "unseen_bd_knn15_purity": 0.253,
+          "unseen_bd_knn15_lift": 1.525,
+          "unseen_trustworthiness_k15": 0.8121
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6893,
+          "oof_umap_rbf_roc": 0.6893,
+          "unseen_umap_fisher": 0.1528,
+          "unseen_umap_fisher_std": 0.0879,
+          "unseen_bd_knn15_purity": 0.2209,
+          "unseen_bd_knn15_lift": 1.331,
+          "unseen_trustworthiness_k15": 0.8103
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.601,
+          "oof_umap_rbf_roc": 0.6262,
+          "unseen_umap_fisher": 0.0578,
+          "unseen_umap_fisher_std": 0.0496,
+          "unseen_bd_knn15_purity": 0.1834,
+          "unseen_bd_knn15_lift": 1.105,
+          "unseen_trustworthiness_k15": 0.8167
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6543,
+          "oof_umap_rbf_roc": 0.673,
+          "unseen_umap_fisher": 0.1421,
+          "unseen_umap_fisher_std": 0.0669,
+          "unseen_bd_knn15_purity": 0.2281,
+          "unseen_bd_knn15_lift": 1.376,
+          "unseen_trustworthiness_k15": 0.8683
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6786,
+          "oof_umap_rbf_roc": 0.6823,
+          "unseen_umap_fisher": 0.1933,
+          "unseen_umap_fisher_std": 0.0984,
+          "unseen_bd_knn15_purity": 0.224,
+          "unseen_bd_knn15_lift": 1.351,
+          "unseen_trustworthiness_k15": 0.9356
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5638,
+          "oof_umap_rbf_roc": 0.5482,
+          "unseen_umap_fisher": 0.0304,
+          "unseen_umap_fisher_std": 0.0131,
+          "unseen_bd_knn15_purity": 0.1789,
+          "unseen_bd_knn15_lift": 1.079,
+          "unseen_trustworthiness_k15": 0.8397
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7107,
+          "oof_umap_rbf_roc": 0.7123,
+          "unseen_umap_fisher": 0.3023,
+          "unseen_umap_fisher_std": 0.1583,
+          "unseen_bd_knn15_purity": 0.2907,
+          "unseen_bd_knn15_lift": 1.752,
+          "unseen_trustworthiness_k15": 0.8679
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7288,
+          "oof_umap_rbf_roc": 0.7277,
+          "unseen_umap_fisher": 0.3225,
+          "unseen_umap_fisher_std": 0.1689,
+          "unseen_bd_knn15_purity": 0.2766,
+          "unseen_bd_knn15_lift": 1.667,
+          "unseen_trustworthiness_k15": 0.9383
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6572,
+          "oof_umap_rbf_roc": 0.6422,
+          "unseen_umap_fisher": 0.1278,
+          "unseen_umap_fisher_std": 0.107,
+          "unseen_bd_knn15_purity": 0.199,
+          "unseen_bd_knn15_lift": 1.199,
+          "unseen_trustworthiness_k15": 0.8336
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6713,
+          "oof_umap_rbf_roc": 0.679,
+          "unseen_umap_fisher": 0.2349,
+          "unseen_umap_fisher_std": 0.1055,
+          "unseen_bd_knn15_purity": 0.2282,
+          "unseen_bd_knn15_lift": 1.376,
+          "unseen_trustworthiness_k15": 0.8804
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6834,
+          "oof_umap_rbf_roc": 0.6847,
+          "unseen_umap_fisher": 0.1854,
+          "unseen_umap_fisher_std": 0.0915,
+          "unseen_bd_knn15_purity": 0.2198,
+          "unseen_bd_knn15_lift": 1.325,
+          "unseen_trustworthiness_k15": 0.9498
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6426,
+          "oof_umap_rbf_roc": 0.5898,
+          "unseen_umap_fisher": 0.0839,
+          "unseen_umap_fisher_std": 0.0406,
+          "unseen_bd_knn15_purity": 0.181,
+          "unseen_bd_knn15_lift": 1.091,
+          "unseen_trustworthiness_k15": 0.8823
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6644,
+          "oof_umap_rbf_roc": 0.667,
+          "unseen_umap_fisher": 0.1637,
+          "unseen_umap_fisher_std": 0.1064,
+          "unseen_bd_knn15_purity": 0.2466,
+          "unseen_bd_knn15_lift": 1.486,
+          "unseen_trustworthiness_k15": 0.8076
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6716,
+          "oof_umap_rbf_roc": 0.6557,
+          "unseen_umap_fisher": 0.1802,
+          "unseen_umap_fisher_std": 0.1286,
+          "unseen_bd_knn15_purity": 0.2174,
+          "unseen_bd_knn15_lift": 1.311,
+          "unseen_trustworthiness_k15": 0.9239
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6001,
+          "oof_umap_rbf_roc": 0.6196,
+          "unseen_umap_fisher": 0.0416,
+          "unseen_umap_fisher_std": 0.026,
+          "unseen_bd_knn15_purity": 0.1808,
+          "unseen_bd_knn15_lift": 1.09,
+          "unseen_trustworthiness_k15": 0.8166
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6676,
+          "oof_umap_rbf_roc": 0.6654,
+          "unseen_umap_fisher": 0.1746,
+          "unseen_umap_fisher_std": 0.0913,
+          "unseen_bd_knn15_purity": 0.2363,
+          "unseen_bd_knn15_lift": 1.425,
+          "unseen_trustworthiness_k15": 0.8678
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6774,
+          "oof_umap_rbf_roc": 0.6822,
+          "unseen_umap_fisher": 0.1753,
+          "unseen_umap_fisher_std": 0.1001,
+          "unseen_bd_knn15_purity": 0.232,
+          "unseen_bd_knn15_lift": 1.399,
+          "unseen_trustworthiness_k15": 0.9333
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5688,
+          "oof_umap_rbf_roc": 0.5254,
+          "unseen_umap_fisher": 0.035,
+          "unseen_umap_fisher_std": 0.026,
+          "unseen_bd_knn15_purity": 0.1821,
+          "unseen_bd_knn15_lift": 1.098,
+          "unseen_trustworthiness_k15": 0.8322
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.69,
+          "oof_umap_rbf_roc": 0.703,
+          "unseen_umap_fisher": 0.2435,
+          "unseen_umap_fisher_std": 0.1208,
+          "unseen_bd_knn15_purity": 0.2799,
+          "unseen_bd_knn15_lift": 1.688,
+          "unseen_trustworthiness_k15": 0.8727
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7242,
+          "oof_umap_rbf_roc": 0.7348,
+          "unseen_umap_fisher": 0.3175,
+          "unseen_umap_fisher_std": 0.1235,
+          "unseen_bd_knn15_purity": 0.2829,
+          "unseen_bd_knn15_lift": 1.705,
+          "unseen_trustworthiness_k15": 0.9305
+        }
+      }
+    },
+    "def_2High_Off": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6717,
+          "oof_umap_rbf_roc": 0.6525,
+          "unseen_umap_fisher": 0.1128,
+          "unseen_umap_fisher_std": 0.0611,
+          "unseen_bd_knn15_purity": 0.2149,
+          "unseen_bd_knn15_lift": 1.485,
+          "unseen_trustworthiness_k15": 0.8027
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7064,
+          "oof_umap_rbf_roc": 0.7068,
+          "unseen_umap_fisher": 0.2291,
+          "unseen_umap_fisher_std": 0.0961,
+          "unseen_bd_knn15_purity": 0.28,
+          "unseen_bd_knn15_lift": 1.935,
+          "unseen_trustworthiness_k15": 0.8029
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6978,
+          "oof_umap_rbf_roc": 0.6687,
+          "unseen_umap_fisher": 0.1472,
+          "unseen_umap_fisher_std": 0.0694,
+          "unseen_bd_knn15_purity": 0.2215,
+          "unseen_bd_knn15_lift": 1.531,
+          "unseen_trustworthiness_k15": 0.8122
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6982,
+          "oof_umap_rbf_roc": 0.6976,
+          "unseen_umap_fisher": 0.1569,
+          "unseen_umap_fisher_std": 0.0531,
+          "unseen_bd_knn15_purity": 0.2345,
+          "unseen_bd_knn15_lift": 1.621,
+          "unseen_trustworthiness_k15": 0.812
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7179,
+          "oof_umap_rbf_roc": 0.7053,
+          "unseen_umap_fisher": 0.2423,
+          "unseen_umap_fisher_std": 0.1193,
+          "unseen_bd_knn15_purity": 0.2375,
+          "unseen_bd_knn15_lift": 1.641,
+          "unseen_trustworthiness_k15": 0.8625
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7343,
+          "oof_umap_rbf_roc": 0.7262,
+          "unseen_umap_fisher": 0.3236,
+          "unseen_umap_fisher_std": 0.0651,
+          "unseen_bd_knn15_purity": 0.2458,
+          "unseen_bd_knn15_lift": 1.699,
+          "unseen_trustworthiness_k15": 0.9447
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.673,
+          "oof_umap_rbf_roc": 0.6808,
+          "unseen_umap_fisher": 0.0939,
+          "unseen_umap_fisher_std": 0.0405,
+          "unseen_bd_knn15_purity": 0.2426,
+          "unseen_bd_knn15_lift": 1.677,
+          "unseen_trustworthiness_k15": 0.826
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7418,
+          "oof_umap_rbf_roc": 0.7443,
+          "unseen_umap_fisher": 0.2474,
+          "unseen_umap_fisher_std": 0.0883,
+          "unseen_bd_knn15_purity": 0.2769,
+          "unseen_bd_knn15_lift": 1.913,
+          "unseen_trustworthiness_k15": 0.8545
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7462,
+          "oof_umap_rbf_roc": 0.7426,
+          "unseen_umap_fisher": 0.3313,
+          "unseen_umap_fisher_std": 0.1431,
+          "unseen_bd_knn15_purity": 0.2717,
+          "unseen_bd_knn15_lift": 1.877,
+          "unseen_trustworthiness_k15": 0.9205
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6929,
+          "oof_umap_rbf_roc": 0.6688,
+          "unseen_umap_fisher": 0.1491,
+          "unseen_umap_fisher_std": 0.0563,
+          "unseen_bd_knn15_purity": 0.2342,
+          "unseen_bd_knn15_lift": 1.618,
+          "unseen_trustworthiness_k15": 0.855
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.691,
+          "oof_umap_rbf_roc": 0.7158,
+          "unseen_umap_fisher": 0.2051,
+          "unseen_umap_fisher_std": 0.0515,
+          "unseen_bd_knn15_purity": 0.2457,
+          "unseen_bd_knn15_lift": 1.698,
+          "unseen_trustworthiness_k15": 0.9046
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7296,
+          "oof_umap_rbf_roc": 0.711,
+          "unseen_umap_fisher": 0.3656,
+          "unseen_umap_fisher_std": 0.0829,
+          "unseen_bd_knn15_purity": 0.2569,
+          "unseen_bd_knn15_lift": 1.775,
+          "unseen_trustworthiness_k15": 0.9566
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.7013,
+          "oof_umap_rbf_roc": 0.7078,
+          "unseen_umap_fisher": 0.124,
+          "unseen_umap_fisher_std": 0.0311,
+          "unseen_bd_knn15_purity": 0.2517,
+          "unseen_bd_knn15_lift": 1.739,
+          "unseen_trustworthiness_k15": 0.8578
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7195,
+          "oof_umap_rbf_roc": 0.7467,
+          "unseen_umap_fisher": 0.3307,
+          "unseen_umap_fisher_std": 0.1024,
+          "unseen_bd_knn15_purity": 0.2902,
+          "unseen_bd_knn15_lift": 2.006,
+          "unseen_trustworthiness_k15": 0.826
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.757,
+          "oof_umap_rbf_roc": 0.7479,
+          "unseen_umap_fisher": 0.4795,
+          "unseen_umap_fisher_std": 0.1888,
+          "unseen_bd_knn15_purity": 0.2867,
+          "unseen_bd_knn15_lift": 1.981,
+          "unseen_trustworthiness_k15": 0.9467
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6956,
+          "oof_umap_rbf_roc": 0.6843,
+          "unseen_umap_fisher": 0.1616,
+          "unseen_umap_fisher_std": 0.0503,
+          "unseen_bd_knn15_purity": 0.2412,
+          "unseen_bd_knn15_lift": 1.667,
+          "unseen_trustworthiness_k15": 0.8215
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7095,
+          "oof_umap_rbf_roc": 0.7017,
+          "unseen_umap_fisher": 0.274,
+          "unseen_umap_fisher_std": 0.112,
+          "unseen_bd_knn15_purity": 0.2348,
+          "unseen_bd_knn15_lift": 1.622,
+          "unseen_trustworthiness_k15": 0.8652
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7207,
+          "oof_umap_rbf_roc": 0.6965,
+          "unseen_umap_fisher": 0.2876,
+          "unseen_umap_fisher_std": 0.1218,
+          "unseen_bd_knn15_purity": 0.2449,
+          "unseen_bd_knn15_lift": 1.692,
+          "unseen_trustworthiness_k15": 0.9419
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6513,
+          "oof_umap_rbf_roc": 0.6892,
+          "unseen_umap_fisher": 0.0944,
+          "unseen_umap_fisher_std": 0.0449,
+          "unseen_bd_knn15_purity": 0.2397,
+          "unseen_bd_knn15_lift": 1.657,
+          "unseen_trustworthiness_k15": 0.8346
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.749,
+          "oof_umap_rbf_roc": 0.7323,
+          "unseen_umap_fisher": 0.2834,
+          "unseen_umap_fisher_std": 0.0555,
+          "unseen_bd_knn15_purity": 0.2763,
+          "unseen_bd_knn15_lift": 1.91,
+          "unseen_trustworthiness_k15": 0.8495
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.742,
+          "oof_umap_rbf_roc": 0.7478,
+          "unseen_umap_fisher": 0.2879,
+          "unseen_umap_fisher_std": 0.1535,
+          "unseen_bd_knn15_purity": 0.265,
+          "unseen_bd_knn15_lift": 1.831,
+          "unseen_trustworthiness_k15": 0.9048
+        }
+      }
+    },
+    "match_3x1_x_1High": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5448,
+          "oof_umap_rbf_roc": 0.5943,
+          "unseen_umap_fisher": 0.0537,
+          "unseen_umap_fisher_std": 0.0408,
+          "unseen_bd_knn15_purity": 0.2147,
+          "unseen_bd_knn15_lift": 1.181,
+          "unseen_trustworthiness_k15": 0.8381
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6555,
+          "oof_umap_rbf_roc": 0.6652,
+          "unseen_umap_fisher": 0.1142,
+          "unseen_umap_fisher_std": 0.0695,
+          "unseen_bd_knn15_purity": 0.2443,
+          "unseen_bd_knn15_lift": 1.345,
+          "unseen_trustworthiness_k15": 0.8112
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6481,
+          "oof_umap_rbf_roc": 0.649,
+          "unseen_umap_fisher": 0.1205,
+          "unseen_umap_fisher_std": 0.0867,
+          "unseen_bd_knn15_purity": 0.2329,
+          "unseen_bd_knn15_lift": 1.282,
+          "unseen_trustworthiness_k15": 0.8184
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5468,
+          "oof_umap_rbf_roc": 0.5992,
+          "unseen_umap_fisher": 0.0371,
+          "unseen_umap_fisher_std": 0.0405,
+          "unseen_bd_knn15_purity": 0.2244,
+          "unseen_bd_knn15_lift": 1.236,
+          "unseen_trustworthiness_k15": 0.8227
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6525,
+          "oof_umap_rbf_roc": 0.6462,
+          "unseen_umap_fisher": 0.3571,
+          "unseen_umap_fisher_std": 0.285,
+          "unseen_bd_knn15_purity": 0.2373,
+          "unseen_bd_knn15_lift": 1.307,
+          "unseen_trustworthiness_k15": 0.8146
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6972,
+          "oof_umap_rbf_roc": 0.654,
+          "unseen_umap_fisher": 0.2758,
+          "unseen_umap_fisher_std": 0.1312,
+          "unseen_bd_knn15_purity": 0.2583,
+          "unseen_bd_knn15_lift": 1.422,
+          "unseen_trustworthiness_k15": 0.9557
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5164,
+          "oof_umap_rbf_roc": 0.4955,
+          "unseen_umap_fisher": 0.0675,
+          "unseen_umap_fisher_std": 0.0585,
+          "unseen_bd_knn15_purity": 0.2252,
+          "unseen_bd_knn15_lift": 1.241,
+          "unseen_trustworthiness_k15": 0.8473
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6687,
+          "oof_umap_rbf_roc": 0.6634,
+          "unseen_umap_fisher": 0.1693,
+          "unseen_umap_fisher_std": 0.1129,
+          "unseen_bd_knn15_purity": 0.2445,
+          "unseen_bd_knn15_lift": 1.347,
+          "unseen_trustworthiness_k15": 0.8455
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.698,
+          "oof_umap_rbf_roc": 0.6593,
+          "unseen_umap_fisher": 0.2736,
+          "unseen_umap_fisher_std": 0.2034,
+          "unseen_bd_knn15_purity": 0.2517,
+          "unseen_bd_knn15_lift": 1.385,
+          "unseen_trustworthiness_k15": 0.9374
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5799,
+          "oof_umap_rbf_roc": 0.65,
+          "unseen_umap_fisher": 0.0634,
+          "unseen_umap_fisher_std": 0.0333,
+          "unseen_bd_knn15_purity": 0.2234,
+          "unseen_bd_knn15_lift": 1.23,
+          "unseen_trustworthiness_k15": 0.864
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6661,
+          "oof_umap_rbf_roc": 0.6524,
+          "unseen_umap_fisher": 0.3365,
+          "unseen_umap_fisher_std": 0.277,
+          "unseen_bd_knn15_purity": 0.2553,
+          "unseen_bd_knn15_lift": 1.406,
+          "unseen_trustworthiness_k15": 0.8294
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6928,
+          "oof_umap_rbf_roc": 0.665,
+          "unseen_umap_fisher": 0.2897,
+          "unseen_umap_fisher_std": 0.2077,
+          "unseen_bd_knn15_purity": 0.2528,
+          "unseen_bd_knn15_lift": 1.391,
+          "unseen_trustworthiness_k15": 0.9601
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6059,
+          "oof_umap_rbf_roc": 0.6519,
+          "unseen_umap_fisher": 0.1012,
+          "unseen_umap_fisher_std": 0.0929,
+          "unseen_bd_knn15_purity": 0.217,
+          "unseen_bd_knn15_lift": 1.195,
+          "unseen_trustworthiness_k15": 0.875
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6567,
+          "oof_umap_rbf_roc": 0.6508,
+          "unseen_umap_fisher": 0.172,
+          "unseen_umap_fisher_std": 0.0985,
+          "unseen_bd_knn15_purity": 0.2258,
+          "unseen_bd_knn15_lift": 1.243,
+          "unseen_trustworthiness_k15": 0.8254
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6706,
+          "oof_umap_rbf_roc": 0.6435,
+          "unseen_umap_fisher": 0.1134,
+          "unseen_umap_fisher_std": 0.0601,
+          "unseen_bd_knn15_purity": 0.2502,
+          "unseen_bd_knn15_lift": 1.377,
+          "unseen_trustworthiness_k15": 0.9299
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5938,
+          "oof_umap_rbf_roc": 0.5994,
+          "unseen_umap_fisher": 0.0593,
+          "unseen_umap_fisher_std": 0.0442,
+          "unseen_bd_knn15_purity": 0.1999,
+          "unseen_bd_knn15_lift": 1.101,
+          "unseen_trustworthiness_k15": 0.8234
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6612,
+          "oof_umap_rbf_roc": 0.6612,
+          "unseen_umap_fisher": 0.2323,
+          "unseen_umap_fisher_std": 0.1929,
+          "unseen_bd_knn15_purity": 0.2451,
+          "unseen_bd_knn15_lift": 1.35,
+          "unseen_trustworthiness_k15": 0.8181
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7109,
+          "oof_umap_rbf_roc": 0.6812,
+          "unseen_umap_fisher": 0.2521,
+          "unseen_umap_fisher_std": 0.1327,
+          "unseen_bd_knn15_purity": 0.2474,
+          "unseen_bd_knn15_lift": 1.362,
+          "unseen_trustworthiness_k15": 0.9307
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.4266,
+          "oof_umap_rbf_roc": 0.5144,
+          "unseen_umap_fisher": 0.0575,
+          "unseen_umap_fisher_std": 0.0565,
+          "unseen_bd_knn15_purity": 0.1885,
+          "unseen_bd_knn15_lift": 1.038,
+          "unseen_trustworthiness_k15": 0.8426
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6703,
+          "oof_umap_rbf_roc": 0.6774,
+          "unseen_umap_fisher": 0.1744,
+          "unseen_umap_fisher_std": 0.1204,
+          "unseen_bd_knn15_purity": 0.2491,
+          "unseen_bd_knn15_lift": 1.372,
+          "unseen_trustworthiness_k15": 0.8379
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6956,
+          "oof_umap_rbf_roc": 0.6545,
+          "unseen_umap_fisher": 0.1987,
+          "unseen_umap_fisher_std": 0.154,
+          "unseen_bd_knn15_purity": 0.2496,
+          "unseen_bd_knn15_lift": 1.374,
+          "unseen_trustworthiness_k15": 0.9373
+        }
+      }
+    },
+    "match_3x1_x_2High": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6163,
+          "oof_umap_rbf_roc": 0.5959,
+          "unseen_umap_fisher": 0.0396,
+          "unseen_umap_fisher_std": 0.0227,
+          "unseen_bd_knn15_purity": 0.1947,
+          "unseen_bd_knn15_lift": 1.138,
+          "unseen_trustworthiness_k15": 0.8508
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7113,
+          "oof_umap_rbf_roc": 0.6731,
+          "unseen_umap_fisher": 0.2288,
+          "unseen_umap_fisher_std": 0.1076,
+          "unseen_bd_knn15_purity": 0.2781,
+          "unseen_bd_knn15_lift": 1.625,
+          "unseen_trustworthiness_k15": 0.8025
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6713,
+          "oof_umap_rbf_roc": 0.6675,
+          "unseen_umap_fisher": 0.1035,
+          "unseen_umap_fisher_std": 0.0587,
+          "unseen_bd_knn15_purity": 0.2162,
+          "unseen_bd_knn15_lift": 1.263,
+          "unseen_trustworthiness_k15": 0.8061
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6688,
+          "oof_umap_rbf_roc": 0.6487,
+          "unseen_umap_fisher": 0.0955,
+          "unseen_umap_fisher_std": 0.0649,
+          "unseen_bd_knn15_purity": 0.2196,
+          "unseen_bd_knn15_lift": 1.283,
+          "unseen_trustworthiness_k15": 0.8554
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6753,
+          "oof_umap_rbf_roc": 0.6523,
+          "unseen_umap_fisher": 0.1702,
+          "unseen_umap_fisher_std": 0.0692,
+          "unseen_bd_knn15_purity": 0.2537,
+          "unseen_bd_knn15_lift": 1.482,
+          "unseen_trustworthiness_k15": 0.846
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7018,
+          "oof_umap_rbf_roc": 0.6703,
+          "unseen_umap_fisher": 0.283,
+          "unseen_umap_fisher_std": 0.1653,
+          "unseen_bd_knn15_purity": 0.2342,
+          "unseen_bd_knn15_lift": 1.368,
+          "unseen_trustworthiness_k15": 0.9408
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6134,
+          "oof_umap_rbf_roc": 0.6243,
+          "unseen_umap_fisher": 0.0662,
+          "unseen_umap_fisher_std": 0.0576,
+          "unseen_bd_knn15_purity": 0.2203,
+          "unseen_bd_knn15_lift": 1.287,
+          "unseen_trustworthiness_k15": 0.8731
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6865,
+          "oof_umap_rbf_roc": 0.6895,
+          "unseen_umap_fisher": 0.2243,
+          "unseen_umap_fisher_std": 0.1255,
+          "unseen_bd_knn15_purity": 0.2806,
+          "unseen_bd_knn15_lift": 1.64,
+          "unseen_trustworthiness_k15": 0.8704
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7044,
+          "oof_umap_rbf_roc": 0.6879,
+          "unseen_umap_fisher": 0.2487,
+          "unseen_umap_fisher_std": 0.0953,
+          "unseen_bd_knn15_purity": 0.2858,
+          "unseen_bd_knn15_lift": 1.67,
+          "unseen_trustworthiness_k15": 0.9234
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6557,
+          "oof_umap_rbf_roc": 0.6439,
+          "unseen_umap_fisher": 0.1001,
+          "unseen_umap_fisher_std": 0.08,
+          "unseen_bd_knn15_purity": 0.2447,
+          "unseen_bd_knn15_lift": 1.43,
+          "unseen_trustworthiness_k15": 0.8813
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6903,
+          "oof_umap_rbf_roc": 0.6669,
+          "unseen_umap_fisher": 0.1971,
+          "unseen_umap_fisher_std": 0.0669,
+          "unseen_bd_knn15_purity": 0.2448,
+          "unseen_bd_knn15_lift": 1.431,
+          "unseen_trustworthiness_k15": 0.8704
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7012,
+          "oof_umap_rbf_roc": 0.6747,
+          "unseen_umap_fisher": 0.2146,
+          "unseen_umap_fisher_std": 0.1103,
+          "unseen_bd_knn15_purity": 0.2451,
+          "unseen_bd_knn15_lift": 1.432,
+          "unseen_trustworthiness_k15": 0.9502
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6688,
+          "oof_umap_rbf_roc": 0.6608,
+          "unseen_umap_fisher": 0.0908,
+          "unseen_umap_fisher_std": 0.0601,
+          "unseen_bd_knn15_purity": 0.2327,
+          "unseen_bd_knn15_lift": 1.36,
+          "unseen_trustworthiness_k15": 0.8644
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6994,
+          "oof_umap_rbf_roc": 0.6818,
+          "unseen_umap_fisher": 0.3044,
+          "unseen_umap_fisher_std": 0.1837,
+          "unseen_bd_knn15_purity": 0.2676,
+          "unseen_bd_knn15_lift": 1.563,
+          "unseen_trustworthiness_k15": 0.8
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.71,
+          "oof_umap_rbf_roc": 0.6926,
+          "unseen_umap_fisher": 0.3147,
+          "unseen_umap_fisher_std": 0.1745,
+          "unseen_bd_knn15_purity": 0.2674,
+          "unseen_bd_knn15_lift": 1.562,
+          "unseen_trustworthiness_k15": 0.9652
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6579,
+          "oof_umap_rbf_roc": 0.6556,
+          "unseen_umap_fisher": 0.0955,
+          "unseen_umap_fisher_std": 0.0806,
+          "unseen_bd_knn15_purity": 0.2325,
+          "unseen_bd_knn15_lift": 1.36,
+          "unseen_trustworthiness_k15": 0.8477
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6847,
+          "oof_umap_rbf_roc": 0.6628,
+          "unseen_umap_fisher": 0.2419,
+          "unseen_umap_fisher_std": 0.1762,
+          "unseen_bd_knn15_purity": 0.2476,
+          "unseen_bd_knn15_lift": 1.446,
+          "unseen_trustworthiness_k15": 0.8445
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6943,
+          "oof_umap_rbf_roc": 0.6685,
+          "unseen_umap_fisher": 0.2348,
+          "unseen_umap_fisher_std": 0.0993,
+          "unseen_bd_knn15_purity": 0.2361,
+          "unseen_bd_knn15_lift": 1.38,
+          "unseen_trustworthiness_k15": 0.943
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6328,
+          "oof_umap_rbf_roc": 0.6024,
+          "unseen_umap_fisher": 0.0883,
+          "unseen_umap_fisher_std": 0.099,
+          "unseen_bd_knn15_purity": 0.2055,
+          "unseen_bd_knn15_lift": 1.2,
+          "unseen_trustworthiness_k15": 0.8555
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6907,
+          "oof_umap_rbf_roc": 0.6997,
+          "unseen_umap_fisher": 0.2322,
+          "unseen_umap_fisher_std": 0.1203,
+          "unseen_bd_knn15_purity": 0.2744,
+          "unseen_bd_knn15_lift": 1.603,
+          "unseen_trustworthiness_k15": 0.8795
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7189,
+          "oof_umap_rbf_roc": 0.7144,
+          "unseen_umap_fisher": 0.2669,
+          "unseen_umap_fisher_std": 0.1328,
+          "unseen_bd_knn15_purity": 0.2806,
+          "unseen_bd_knn15_lift": 1.64,
+          "unseen_trustworthiness_k15": 0.9328
+        }
+      }
+    },
+    "match_2x2_x_1High": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5253,
+          "oof_umap_rbf_roc": 0.465,
+          "unseen_umap_fisher": 0.117,
+          "unseen_umap_fisher_std": 0.088,
+          "unseen_bd_knn15_purity": 0.1495,
+          "unseen_bd_knn15_lift": 0.923,
+          "unseen_trustworthiness_k15": 0.7809
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.463,
+          "oof_umap_rbf_roc": 0.484,
+          "unseen_umap_fisher": 0.0356,
+          "unseen_umap_fisher_std": 0.031,
+          "unseen_bd_knn15_purity": 0.1695,
+          "unseen_bd_knn15_lift": 1.046,
+          "unseen_trustworthiness_k15": 0.7786
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.4596,
+          "oof_umap_rbf_roc": 0.4593,
+          "unseen_umap_fisher": 0.038,
+          "unseen_umap_fisher_std": 0.0385,
+          "unseen_bd_knn15_purity": 0.14,
+          "unseen_bd_knn15_lift": 0.864,
+          "unseen_trustworthiness_k15": 0.7675
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5381,
+          "oof_umap_rbf_roc": 0.5954,
+          "unseen_umap_fisher": 0.0312,
+          "unseen_umap_fisher_std": 0.0207,
+          "unseen_bd_knn15_purity": 0.1743,
+          "unseen_bd_knn15_lift": 1.076,
+          "unseen_trustworthiness_k15": 0.8248
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.5001,
+          "oof_umap_rbf_roc": 0.526,
+          "unseen_umap_fisher": 0.0493,
+          "unseen_umap_fisher_std": 0.0502,
+          "unseen_bd_knn15_purity": 0.1762,
+          "unseen_bd_knn15_lift": 1.087,
+          "unseen_trustworthiness_k15": 0.8485
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.5184,
+          "oof_umap_rbf_roc": 0.5611,
+          "unseen_umap_fisher": 0.045,
+          "unseen_umap_fisher_std": 0.0324,
+          "unseen_bd_knn15_purity": 0.1905,
+          "unseen_bd_knn15_lift": 1.176,
+          "unseen_trustworthiness_k15": 0.8778
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5433,
+          "oof_umap_rbf_roc": 0.5269,
+          "unseen_umap_fisher": 0.083,
+          "unseen_umap_fisher_std": 0.0817,
+          "unseen_bd_knn15_purity": 0.1981,
+          "unseen_bd_knn15_lift": 1.223,
+          "unseen_trustworthiness_k15": 0.818
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.5528,
+          "oof_umap_rbf_roc": 0.5764,
+          "unseen_umap_fisher": 0.0447,
+          "unseen_umap_fisher_std": 0.0162,
+          "unseen_bd_knn15_purity": 0.2048,
+          "unseen_bd_knn15_lift": 1.264,
+          "unseen_trustworthiness_k15": 0.8106
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.55,
+          "oof_umap_rbf_roc": 0.5736,
+          "unseen_umap_fisher": 0.0201,
+          "unseen_umap_fisher_std": 0.0217,
+          "unseen_bd_knn15_purity": 0.1886,
+          "unseen_bd_knn15_lift": 1.164,
+          "unseen_trustworthiness_k15": 0.854
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6091,
+          "oof_umap_rbf_roc": 0.5452,
+          "unseen_umap_fisher": 0.1328,
+          "unseen_umap_fisher_std": 0.1408,
+          "unseen_bd_knn15_purity": 0.1629,
+          "unseen_bd_knn15_lift": 1.005,
+          "unseen_trustworthiness_k15": 0.844
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.5037,
+          "oof_umap_rbf_roc": 0.5352,
+          "unseen_umap_fisher": 0.0518,
+          "unseen_umap_fisher_std": 0.0575,
+          "unseen_bd_knn15_purity": 0.1743,
+          "unseen_bd_knn15_lift": 1.076,
+          "unseen_trustworthiness_k15": 0.8107
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.5268,
+          "oof_umap_rbf_roc": 0.4789,
+          "unseen_umap_fisher": 0.0496,
+          "unseen_umap_fisher_std": 0.0317,
+          "unseen_bd_knn15_purity": 0.1324,
+          "unseen_bd_knn15_lift": 0.817,
+          "unseen_trustworthiness_k15": 0.8238
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5676,
+          "oof_umap_rbf_roc": 0.5918,
+          "unseen_umap_fisher": 0.1276,
+          "unseen_umap_fisher_std": 0.0895,
+          "unseen_bd_knn15_purity": 0.1962,
+          "unseen_bd_knn15_lift": 1.211,
+          "unseen_trustworthiness_k15": 0.8593
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.5037,
+          "oof_umap_rbf_roc": 0.5056,
+          "unseen_umap_fisher": 0.0645,
+          "unseen_umap_fisher_std": 0.0789,
+          "unseen_bd_knn15_purity": 0.1648,
+          "unseen_bd_knn15_lift": 1.017,
+          "unseen_trustworthiness_k15": 0.782
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.5056,
+          "oof_umap_rbf_roc": 0.5067,
+          "unseen_umap_fisher": 0.0477,
+          "unseen_umap_fisher_std": 0.043,
+          "unseen_bd_knn15_purity": 0.1486,
+          "unseen_bd_knn15_lift": 0.917,
+          "unseen_trustworthiness_k15": 0.8034
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5455,
+          "oof_umap_rbf_roc": 0.5617,
+          "unseen_umap_fisher": 0.053,
+          "unseen_umap_fisher_std": 0.0602,
+          "unseen_bd_knn15_purity": 0.1762,
+          "unseen_bd_knn15_lift": 1.087,
+          "unseen_trustworthiness_k15": 0.8147
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.5169,
+          "oof_umap_rbf_roc": 0.5208,
+          "unseen_umap_fisher": 0.0267,
+          "unseen_umap_fisher_std": 0.025,
+          "unseen_bd_knn15_purity": 0.181,
+          "unseen_bd_knn15_lift": 1.117,
+          "unseen_trustworthiness_k15": 0.8509
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.5386,
+          "oof_umap_rbf_roc": 0.5618,
+          "unseen_umap_fisher": 0.0568,
+          "unseen_umap_fisher_std": 0.0726,
+          "unseen_bd_knn15_purity": 0.199,
+          "unseen_bd_knn15_lift": 1.229,
+          "unseen_trustworthiness_k15": 0.8793
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5398,
+          "oof_umap_rbf_roc": 0.544,
+          "unseen_umap_fisher": 0.0866,
+          "unseen_umap_fisher_std": 0.0592,
+          "unseen_bd_knn15_purity": 0.2019,
+          "unseen_bd_knn15_lift": 1.246,
+          "unseen_trustworthiness_k15": 0.8156
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.5499,
+          "oof_umap_rbf_roc": 0.5352,
+          "unseen_umap_fisher": 0.0244,
+          "unseen_umap_fisher_std": 0.0116,
+          "unseen_bd_knn15_purity": 0.1943,
+          "unseen_bd_knn15_lift": 1.199,
+          "unseen_trustworthiness_k15": 0.8296
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.5519,
+          "oof_umap_rbf_roc": 0.5558,
+          "unseen_umap_fisher": 0.0282,
+          "unseen_umap_fisher_std": 0.0135,
+          "unseen_bd_knn15_purity": 0.1924,
+          "unseen_bd_knn15_lift": 1.187,
+          "unseen_trustworthiness_k15": 0.8377
+        }
+      }
+    },
+    "match_2x2_x_2High": {
+      "raw": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5254,
+          "oof_umap_rbf_roc": 0.6162,
+          "unseen_umap_fisher": 0.0459,
+          "unseen_umap_fisher_std": 0.0597,
+          "unseen_bd_knn15_purity": 0.1625,
+          "unseen_bd_knn15_lift": 1.134,
+          "unseen_trustworthiness_k15": 0.7599
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7748,
+          "oof_umap_rbf_roc": 0.7073,
+          "unseen_umap_fisher": 0.4044,
+          "unseen_umap_fisher_std": 0.2357,
+          "unseen_bd_knn15_purity": 0.2748,
+          "unseen_bd_knn15_lift": 1.92,
+          "unseen_trustworthiness_k15": 0.8004
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7479,
+          "oof_umap_rbf_roc": 0.6639,
+          "unseen_umap_fisher": 0.3283,
+          "unseen_umap_fisher_std": 0.167,
+          "unseen_bd_knn15_purity": 0.2241,
+          "unseen_bd_knn15_lift": 1.564,
+          "unseen_trustworthiness_k15": 0.7985
+        }
+      },
+      "sem_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6606,
+          "oof_umap_rbf_roc": 0.6433,
+          "unseen_umap_fisher": 0.1095,
+          "unseen_umap_fisher_std": 0.0642,
+          "unseen_bd_knn15_purity": 0.18,
+          "unseen_bd_knn15_lift": 1.259,
+          "unseen_trustworthiness_k15": 0.8072
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6886,
+          "oof_umap_rbf_roc": 0.6672,
+          "unseen_umap_fisher": 0.4563,
+          "unseen_umap_fisher_std": 0.4237,
+          "unseen_bd_knn15_purity": 0.243,
+          "unseen_bd_knn15_lift": 1.699,
+          "unseen_trustworthiness_k15": 0.8709
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7519,
+          "oof_umap_rbf_roc": 0.6991,
+          "unseen_umap_fisher": 0.3417,
+          "unseen_umap_fisher_std": 0.2243,
+          "unseen_bd_knn15_purity": 0.2297,
+          "unseen_bd_knn15_lift": 1.605,
+          "unseen_trustworthiness_k15": 0.9302
+        }
+      },
+      "orig_global": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6237,
+          "oof_umap_rbf_roc": 0.6251,
+          "unseen_umap_fisher": 0.0773,
+          "unseen_umap_fisher_std": 0.0481,
+          "unseen_bd_knn15_purity": 0.1965,
+          "unseen_bd_knn15_lift": 1.371,
+          "unseen_trustworthiness_k15": 0.7676
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.7216,
+          "oof_umap_rbf_roc": 0.7497,
+          "unseen_umap_fisher": 0.4159,
+          "unseen_umap_fisher_std": 0.2173,
+          "unseen_bd_knn15_purity": 0.2855,
+          "unseen_bd_knn15_lift": 1.995,
+          "unseen_trustworthiness_k15": 0.8788
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7606,
+          "oof_umap_rbf_roc": 0.7635,
+          "unseen_umap_fisher": 0.5094,
+          "unseen_umap_fisher_std": 0.293,
+          "unseen_bd_knn15_purity": 0.2742,
+          "unseen_bd_knn15_lift": 1.914,
+          "unseen_trustworthiness_k15": 0.9182
+        }
+      },
+      "sem_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6917,
+          "oof_umap_rbf_roc": 0.6375,
+          "unseen_umap_fisher": 0.1829,
+          "unseen_umap_fisher_std": 0.0923,
+          "unseen_bd_knn15_purity": 0.193,
+          "unseen_bd_knn15_lift": 1.349,
+          "unseen_trustworthiness_k15": 0.8525
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6963,
+          "oof_umap_rbf_roc": 0.6826,
+          "unseen_umap_fisher": 0.2212,
+          "unseen_umap_fisher_std": 0.1292,
+          "unseen_bd_knn15_purity": 0.2347,
+          "unseen_bd_knn15_lift": 1.637,
+          "unseen_trustworthiness_k15": 0.8963
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7308,
+          "oof_umap_rbf_roc": 0.7038,
+          "unseen_umap_fisher": 0.3291,
+          "unseen_umap_fisher_std": 0.2458,
+          "unseen_bd_knn15_purity": 0.2384,
+          "unseen_bd_knn15_lift": 1.663,
+          "unseen_trustworthiness_k15": 0.9394
+        }
+      },
+      "orig_scratch": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.5845,
+          "oof_umap_rbf_roc": 0.6175,
+          "unseen_umap_fisher": 0.125,
+          "unseen_umap_fisher_std": 0.1777,
+          "unseen_bd_knn15_purity": 0.1726,
+          "unseen_bd_knn15_lift": 1.207,
+          "unseen_trustworthiness_k15": 0.8261
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6514,
+          "oof_umap_rbf_roc": 0.6724,
+          "unseen_umap_fisher": 0.2111,
+          "unseen_umap_fisher_std": 0.1981,
+          "unseen_bd_knn15_purity": 0.2366,
+          "unseen_bd_knn15_lift": 1.654,
+          "unseen_trustworthiness_k15": 0.8139
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.6856,
+          "oof_umap_rbf_roc": 0.6904,
+          "unseen_umap_fisher": 0.2214,
+          "unseen_umap_fisher_std": 0.208,
+          "unseen_bd_knn15_purity": 0.2137,
+          "unseen_bd_knn15_lift": 1.494,
+          "unseen_trustworthiness_k15": 0.8598
+        }
+      },
+      "sem_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6645,
+          "oof_umap_rbf_roc": 0.639,
+          "unseen_umap_fisher": 0.1157,
+          "unseen_umap_fisher_std": 0.0425,
+          "unseen_bd_knn15_purity": 0.2018,
+          "unseen_bd_knn15_lift": 1.41,
+          "unseen_trustworthiness_k15": 0.7989
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.6888,
+          "oof_umap_rbf_roc": 0.6633,
+          "unseen_umap_fisher": 0.3172,
+          "unseen_umap_fisher_std": 0.282,
+          "unseen_bd_knn15_purity": 0.2171,
+          "unseen_bd_knn15_lift": 1.517,
+          "unseen_trustworthiness_k15": 0.8707
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7463,
+          "oof_umap_rbf_roc": 0.7005,
+          "unseen_umap_fisher": 0.4706,
+          "unseen_umap_fisher_std": 0.3907,
+          "unseen_bd_knn15_purity": 0.2536,
+          "unseen_bd_knn15_lift": 1.771,
+          "unseen_trustworthiness_k15": 0.9188
+        }
+      },
+      "orig_warmstart": {
+        "pre_tulca": {
+          "oof_umap_lin_roc": 0.6099,
+          "oof_umap_rbf_roc": 0.5585,
+          "unseen_umap_fisher": 0.1572,
+          "unseen_umap_fisher_std": 0.1652,
+          "unseen_bd_knn15_purity": 0.1878,
+          "unseen_bd_knn15_lift": 1.31,
+          "unseen_trustworthiness_k15": 0.8043
+        },
+        "tulca_cosine": {
+          "oof_umap_lin_roc": 0.717,
+          "oof_umap_rbf_roc": 0.7103,
+          "unseen_umap_fisher": 0.3615,
+          "unseen_umap_fisher_std": 0.1947,
+          "unseen_bd_knn15_purity": 0.2461,
+          "unseen_bd_knn15_lift": 1.719,
+          "unseen_trustworthiness_k15": 0.8776
+        },
+        "tulca_euclidean": {
+          "oof_umap_lin_roc": 0.7318,
+          "oof_umap_rbf_roc": 0.7408,
+          "unseen_umap_fisher": 0.3462,
+          "unseen_umap_fisher_std": 0.2117,
+          "unseen_bd_knn15_purity": 0.2612,
+          "unseen_bd_knn15_lift": 1.825,
+          "unseen_trustworthiness_k15": 0.9078
+        }
+      }
+    }
+  },
+  "macro_summary": {
+    "raw": {
+      "pre_tulca": {
+        "oof_umap_lin_roc": 0.5726,
+        "oof_umap_rbf_roc": 0.5745,
+        "unseen_umap_fisher": 0.0599,
+        "unseen_umap_fisher_std": 0.0507,
+        "unseen_bd_knn15_purity": 0.1993,
+        "unseen_bd_knn15_lift": 1.1778,
+        "unseen_trustworthiness_k15": 0.8086
+      },
+      "tulca_cosine": {
+        "oof_umap_lin_roc": 0.6607,
+        "oof_umap_rbf_roc": 0.6498,
+        "unseen_umap_fisher": 0.1654,
+        "unseen_umap_fisher_std": 0.0934,
+        "unseen_bd_knn15_purity": 0.2429,
+        "unseen_bd_knn15_lift": 1.4535,
+        "unseen_trustworthiness_k15": 0.805
+      },
+      "tulca_euclidean": {
+        "oof_umap_lin_roc": 0.648,
+        "oof_umap_rbf_roc": 0.6352,
+        "unseen_umap_fisher": 0.1328,
+        "unseen_umap_fisher_std": 0.0777,
+        "unseen_bd_knn15_purity": 0.2127,
+        "unseen_bd_knn15_lift": 1.2656,
+        "unseen_trustworthiness_k15": 0.8034
+      }
+    },
+    "sem_global": {
+      "pre_tulca": {
+        "oof_umap_lin_roc": 0.6164,
+        "oof_umap_rbf_roc": 0.6386,
+        "unseen_umap_fisher": 0.0732,
+        "unseen_umap_fisher_std": 0.0444,
+        "unseen_bd_knn15_purity": 0.211,
+        "unseen_bd_knn15_lift": 1.2506,
+        "unseen_trustworthiness_k15": 0.8182
+      },
+      "tulca_cosine": {
+        "oof_umap_lin_roc": 0.6491,
+        "oof_umap_rbf_roc": 0.6419,
+        "unseen_umap_fisher": 0.1923,
+        "unseen_umap_fisher_std": 0.129,
+        "unseen_bd_knn15_purity": 0.2328,
+        "unseen_bd_knn15_lift": 1.3846,
+        "unseen_trustworthiness_k15": 0.8563
+      },
+      "tulca_euclidean": {
+        "oof_umap_lin_roc": 0.6699,
+        "oof_umap_rbf_roc": 0.6557,
+        "unseen_umap_fisher": 0.2003,
+        "unseen_umap_fisher_std": 0.1049,
+        "unseen_bd_knn15_purity": 0.2283,
+        "unseen_bd_knn15_lift": 1.3591,
+        "unseen_trustworthiness_k15": 0.9347
+      }
+    },
+    "sem_scratch": {
+      "pre_tulca": {
+        "oof_umap_lin_roc": 0.6407,
+        "oof_umap_rbf_roc": 0.6329,
+        "unseen_umap_fisher": 0.1019,
+        "unseen_umap_fisher_std": 0.0658,
+        "unseen_bd_knn15_purity": 0.212,
+        "unseen_bd_knn15_lift": 1.2594,
+        "unseen_trustworthiness_k15": 0.8487
+      },
+      "tulca_cosine": {
+        "oof_umap_lin_roc": 0.6464,
+        "oof_umap_rbf_roc": 0.6453,
+        "unseen_umap_fisher": 0.1655,
+        "unseen_umap_fisher_std": 0.1002,
+        "unseen_bd_knn15_purity": 0.2319,
+        "unseen_bd_knn15_lift": 1.3765,
+        "unseen_trustworthiness_k15": 0.8713
+      },
+      "tulca_euclidean": {
+        "oof_umap_lin_roc": 0.669,
+        "oof_umap_rbf_roc": 0.6442,
+        "unseen_umap_fisher": 0.1964,
+        "unseen_umap_fisher_std": 0.1126,
+        "unseen_bd_knn15_purity": 0.2239,
+        "unseen_bd_knn15_lift": 1.3317,
+        "unseen_trustworthiness_k15": 0.9372
+      }
+    },
+    "sem_warmstart": {
+      "pre_tulca": {
+        "oof_umap_lin_roc": 0.6257,
+        "oof_umap_rbf_roc": 0.6358,
+        "unseen_umap_fisher": 0.0826,
+        "unseen_umap_fisher_std": 0.0551,
+        "unseen_bd_knn15_purity": 0.215,
+        "unseen_bd_knn15_lift": 1.2782,
+        "unseen_trustworthiness_k15": 0.8157
+      },
+      "tulca_cosine": {
+        "oof_umap_lin_roc": 0.6567,
+        "oof_umap_rbf_roc": 0.6476,
+        "unseen_umap_fisher": 0.1857,
+        "unseen_umap_fisher_std": 0.1265,
+        "unseen_bd_knn15_purity": 0.2375,
+        "unseen_bd_knn15_lift": 1.4055,
+        "unseen_trustworthiness_k15": 0.8565
+      },
+      "tulca_euclidean": {
+        "oof_umap_lin_roc": 0.6694,
+        "oof_umap_rbf_roc": 0.6554,
+        "unseen_umap_fisher": 0.2064,
+        "unseen_umap_fisher_std": 0.1314,
+        "unseen_bd_knn15_purity": 0.2337,
+        "unseen_bd_knn15_lift": 1.3949,
+        "unseen_trustworthiness_k15": 0.9288
+      }
+    },
+    "orig_global": {
+      "pre_tulca": {
+        "oof_umap_lin_roc": 0.5853,
+        "oof_umap_rbf_roc": 0.5782,
+        "unseen_umap_fisher": 0.0592,
+        "unseen_umap_fisher_std": 0.0457,
+        "unseen_bd_knn15_purity": 0.2075,
+        "unseen_bd_knn15_lift": 1.2339,
+        "unseen_trustworthiness_k15": 0.8269
+      },
+      "tulca_cosine": {
+        "oof_umap_lin_roc": 0.6674,
+        "oof_umap_rbf_roc": 0.6669,
+        "unseen_umap_fisher": 0.1919,
+        "unseen_umap_fisher_std": 0.11,
+        "unseen_bd_knn15_purity": 0.2556,
+        "unseen_bd_knn15_lift": 1.5285,
+        "unseen_trustworthiness_k15": 0.8514
+      },
+      "tulca_euclidean": {
+        "oof_umap_lin_roc": 0.685,
+        "oof_umap_rbf_roc": 0.676,
+        "unseen_umap_fisher": 0.2363,
+        "unseen_umap_fisher_std": 0.1316,
+        "unseen_bd_knn15_purity": 0.2526,
+        "unseen_bd_knn15_lift": 1.5082,
+        "unseen_trustworthiness_k15": 0.911
+      }
+    },
+    "orig_scratch": {
+      "pre_tulca": {
+        "oof_umap_lin_roc": 0.6073,
+        "oof_umap_rbf_roc": 0.6116,
+        "unseen_umap_fisher": 0.0867,
+        "unseen_umap_fisher_std": 0.0659,
+        "unseen_bd_knn15_purity": 0.2091,
+        "unseen_bd_knn15_lift": 1.2438,
+        "unseen_trustworthiness_k15": 0.8573
+      },
+      "tulca_cosine": {
+        "oof_umap_lin_roc": 0.6448,
+        "oof_umap_rbf_roc": 0.647,
+        "unseen_umap_fisher": 0.1751,
+        "unseen_umap_fisher_std": 0.1079,
+        "unseen_bd_knn15_purity": 0.2397,
+        "unseen_bd_knn15_lift": 1.4292,
+        "unseen_trustworthiness_k15": 0.8064
+      },
+      "tulca_euclidean": {
+        "oof_umap_lin_roc": 0.6574,
+        "oof_umap_rbf_roc": 0.6468,
+        "unseen_umap_fisher": 0.1874,
+        "unseen_umap_fisher_std": 0.1095,
+        "unseen_bd_knn15_purity": 0.229,
+        "unseen_bd_knn15_lift": 1.3659,
+        "unseen_trustworthiness_k15": 0.9027
+      }
+    },
+    "orig_warmstart": {
+      "pre_tulca": {
+        "oof_umap_lin_roc": 0.5705,
+        "oof_umap_rbf_roc": 0.5734,
+        "unseen_umap_fisher": 0.0677,
+        "unseen_umap_fisher_std": 0.0583,
+        "unseen_bd_knn15_purity": 0.2011,
+        "unseen_bd_knn15_lift": 1.1955,
+        "unseen_trustworthiness_k15": 0.8308
+      },
+      "tulca_cosine": {
+        "oof_umap_lin_roc": 0.6645,
+        "oof_umap_rbf_roc": 0.6612,
+        "unseen_umap_fisher": 0.1875,
+        "unseen_umap_fisher_std": 0.0955,
+        "unseen_bd_knn15_purity": 0.2509,
+        "unseen_bd_knn15_lift": 1.4994,
+        "unseen_trustworthiness_k15": 0.8536
+      },
+      "tulca_euclidean": {
+        "oof_umap_lin_roc": 0.6836,
+        "oof_umap_rbf_roc": 0.674,
+        "unseen_umap_fisher": 0.2103,
+        "unseen_umap_fisher_std": 0.1074,
+        "unseen_bd_knn15_purity": 0.2482,
+        "unseen_bd_knn15_lift": 1.4822,
+        "unseen_trustworthiness_k15": 0.9066
+      }
+    }
+  },
+  "figures": [
+    {
+      "key": "umap_fig1",
+      "title": "UMAP 段階別アブレーション (Raw vs Pre-TULCA vs Semantic vs Original, 6戦術)",
+      "file": "outputs/per_tactic_studio/umap_study/umap_fig1_stage_ablation_6tactics.png"
+    },
+    {
+      "key": "umap_fig2",
+      "title": "全11戦術 Post-TULCA UMAP アトラス (Semantic 32d vs Original D=512)",
+      "file": "outputs/per_tactic_studio/umap_study/umap_fig2_all11_tactics_dual_arch_atlas.png"
+    },
+    {
+      "key": "umap_fig3",
+      "title": "厳密5-Fold 未知UMAP汎化ベンチマーク (RBF-ROC / kNN-15 Lift / Cosine vs Euclidean)",
+      "file": "outputs/per_tactic_studio/umap_study/umap_fig3_5fold_out_of_sample_umap_benchmark.png"
+    }
+  ],
+  "fold0_showcase": {
+    "def_2High_Off": {
+      "fold_fisher": 0.2212,
+      "fold_bd_lift": 1.404,
+      "arch_tag": "Orig scratch euc",
+      "score": 0.7479
+    }
+  }
+}
