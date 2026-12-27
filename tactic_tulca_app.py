@@ -67,6 +67,8 @@ STATE: Dict = {
     "cluster_df": None,
     "pcomp": {"metrics": {}, "clusters": {}, "bundles": {"orig": {}, "sem": {}}},
     "beyond_conditions": {},
+    "route_study": {"report": {}, "df": None, "bundles": {"orig": {}, "sem": {}}},
+    "route_disguise": {"report": {}, "df": None},
     "figure_map": {},
     "plays": {},
     "live_cache": OrderedDict(),
@@ -243,6 +245,30 @@ def startup_load() -> None:
     if bc_path.exists():
         STATE["beyond_conditions"] = json.loads(bc_path.read_text(encoding="utf-8"))
 
+    rc_csv = BASE_DIR / "data/tactic_labeled/noblitz2492_official_route_combinations.csv"
+    rc_dir = STUDIO_DIR / "route_combo_study"
+    rc_rep = rc_dir / "route_combo_report.json"
+    if rc_csv.exists():
+        STATE["route_study"]["df"] = pd.read_csv(rc_csv)
+    if rc_rep.exists():
+        STATE["route_study"]["report"] = json.loads(rc_rep.read_text(encoding="utf-8"))
+        for arch, bdir in [("orig", rc_dir / "bundles_orig"), ("sem", rc_dir / "bundles_sem")]:
+            STATE["route_study"]["bundles"][arch] = {}
+            if bdir.exists():
+                for npzf in bdir.glob("*.npz"):
+                    bz = np.load(npzf, allow_pickle=False)
+                    arrs = {k: bz[k] for k in bz.files}
+                    sum_obj = json.loads(str(arrs["summary_json"][0])) if "summary_json" in arrs else {"models": {}}
+                    STATE["route_study"]["bundles"][arch][npzf.stem] = {"summary": sum_obj, "arrays": arrs}
+
+    rd_dir = STUDIO_DIR / "route_disguise_cluster_study"
+    rd_rep = rd_dir / "route_clusters_and_disguise_report.json"
+    rd_csv = rd_dir / "noblitz2482_route_cluster_disguise.csv"
+    if rd_rep.exists():
+        STATE["route_disguise"]["report"] = json.loads(rd_rep.read_text(encoding="utf-8"))
+    if rd_csv.exists():
+        STATE["route_disguise"]["df"] = pd.read_csv(rd_csv)
+
     print(
         f"[Dual-Arch Tactic Studio] Loaded archs={list(STATE['tactics'].keys())}, "
         f"multi_metrics={bool(STATE['multi_metrics'])}, figs={len(STATE['figure_map'])} in {time.time() - t0:.2f}s!"
@@ -285,6 +311,15 @@ def get_catalog() -> dict:
             for arch in ("orig", "sem")
         },
         "beyond_conditions": STATE.get("beyond_conditions", {}),
+        "route_combo_summary": STATE.get("route_study", {}).get("report", {}),
+        "route_disguise_summary": {
+            "meta": STATE.get("route_disguise", {}).get("report", {}).get("meta", {}),
+            "disguise_labels": STATE.get("route_disguise", {}).get("report", {}).get("disguise_labels", {}),
+            "pooled_disguise_stats": STATE.get("route_disguise", {}).get("report", {}).get("pooled_disguise_stats", {}),
+            "disguise_matrix_6x4": STATE.get("route_disguise", {}).get("report", {}).get("disguise_matrix_6x4", {}),
+            "disguise_impact_by_concept": STATE.get("route_disguise", {}).get("report", {}).get("disguise_impact_by_concept", {}),
+            "disguise_detection_cv": STATE.get("route_disguise", {}).get("report", {}).get("disguise_detection_cv", {}),
+        },
         "node_names": STATE["plays"]["node_names"],
         "tactical_names": STATE["plays"]["tactical_names"],
     }
@@ -679,6 +714,89 @@ def compute_live_tactic_tulca(req: LiveTacticTulcaRequest) -> dict:
     }
 
 
+@app.get("/api/route_cohort/{cohort_id}")
+def get_route_cohort(cohort_id: str, arch: str = "orig") -> dict:
+    use_arch = arch if arch in ("orig", "sem") else "orig"
+    bmap = STATE.get("route_study", {}).get("bundles", {}).get(use_arch, {})
+    if cohort_id not in bmap:
+        raise HTTPException(status_code=404, detail=f"Unknown route cohort: {cohort_id}")
+    ent = bmap[cohort_id]
+    a = ent["arrays"]
+    p = STATE["plays"]
+    ridx = a["row_idx"].astype(int)
+    rc_df = STATE.get("route_study", {}).get("df")
+    rep = STATE.get("route_study", {}).get("report", {})
+    co_meta = next((c for c in rep.get("cohorts", []) if c["id"] == cohort_id), {"id": cohort_id, "short": cohort_id, "title_ja": cohort_id})
+    co_rep = rep.get("per_cohort", {}).get(cohort_id, {})
+    prc = co_meta.get("parent_rc", cohort_id)
+    twins = rep.get("twin_route_analysis", {}).get("top_pairs_by_family", {}).get(prc, [])
+    rd_rep = STATE.get("route_disguise", {}).get("report", {})
+    rd_df = STATE.get("route_disguise", {}).get("df")
+    cl_prof = rd_rep.get("within_route_clusters", {}).get(use_arch, {}).get(cohort_id, {})
+    dlabels = rd_rep.get("disguise_labels", {})
+    dkeys = dlabels.get("keys", ["Static_1H", "Static_2H", "Disguise_2H_to_1H", "Disguise_1H_to_2H"])
+
+    disg_prof = {}
+    extra_plays: Dict = {}
+    if rd_df is not None:
+        sub_rd = rd_df.iloc[ridx]
+        disg_4 = sub_rd["disguise_id"].to_numpy(dtype=int)
+        extra_plays = {
+            "disguise_4way": disg_4.tolist(),
+            "is_disguised": sub_rd["is_disguised"].to_numpy(dtype=int).tolist(),
+            "target_route": sub_rd["target_route"].astype(str).tolist(),
+            "vlev_throw_yd": np.round(sub_rd["vlev_throw_yd"].to_numpy(dtype=float), 1).tolist(),
+            "air_yards": np.round(sub_rd["air_yards"].to_numpy(dtype=float), 1).tolist(),
+            "time_to_throw_s": np.round(sub_rd["time_to_throw_s"].to_numpy(dtype=float), 2).tolist(),
+            "safety_rot_disp_yd": np.round(sub_rd["safety_rot_disp_yd"].to_numpy(dtype=float), 1).tolist(),
+        }
+        for k_i, dk in enumerate(dkeys):
+            m = disg_4 == k_i
+            sc = sub_rd.iloc[np.flatnonzero(m)]
+            disg_prof[dk] = {
+                "n": int(len(sc)),
+                "bd_rate": round(float(sc["is_breakdown"].mean()) if len(sc) else 0.0, 4),
+                "trap_comp_rate": round(float((sc["outcome_4way"] == 1).mean()) if len(sc) else 0.0, 4),
+                "mean_epa": round(float(sc["epa"].mean()) if len(sc) else 0.0, 3),
+            }
+    c4_arr = a["cluster_c4_euc"].astype(int).tolist() if "cluster_c4_euc" in a else ([0] * len(ridx))
+
+    coords = {}
+    for mk in ("raw", "global", "warmstart"):
+        if f"{mk}_disc_umap_euc" in a:
+            coords[mk] = {
+                "umap_euc_x": np.round(a[f"{mk}_disc_umap_euc"][:, 0], 4).tolist(),
+                "umap_euc_y": np.round(a[f"{mk}_disc_umap_euc"][:, 1], 4).tolist(),
+                "umap_x": np.round(a[f"{mk}_disc_umap"][:, 0], 4).tolist(),
+                "umap_y": np.round(a[f"{mk}_disc_umap"][:, 1], 4).tolist(),
+                "pre_umap_x": np.round(a[f"{mk}_pre_umap"][:, 0], 4).tolist(),
+                "pre_umap_y": np.round(a[f"{mk}_pre_umap"][:, 1], 4).tolist(),
+            }
+    return {
+        "arch": use_arch,
+        "cohort": co_meta,
+        "summary": ent["summary"],
+        "metrics": co_rep.get("targets", {}),
+        "oof_umap_bd": co_rep.get("oof_umap_bd", {}),
+        "cluster_profile": cl_prof,
+        "disguise_profile": disg_prof,
+        "coords": coords,
+        "twin_pairs": twins,
+        "plays": {
+            "row_idx": ridx.tolist(),
+            "y_bd": a["y_bd"].astype(int).tolist(),
+            "cluster_c4": c4_arr,
+            **extra_plays,
+            "off_team": p["off_team"][ridx].tolist(),
+            "def_team": p["def_team"][ridx].tolist(),
+            "yards": np.round(p["yards"][ridx], 1).tolist(),
+            "epa": np.round(p["epa"][ridx], 2).tolist(),
+            "pass_result": p["pass_result"][ridx].tolist(),
+            "route_combo": rc_df["route_combo_sorted"].iloc[ridx].tolist() if rc_df is not None else [],
+        },
+    }
+
+
 @app.get("/api/play/{row_idx}")
 def get_play_trajectory(row_idx: int, traj_mode: str = "arrived") -> dict:
     p = STATE["plays"]
@@ -689,6 +807,25 @@ def get_play_trajectory(row_idx: int, traj_mode: str = "arrived") -> dict:
     traj = p["traj_prethrow"][row_idx] if use_pre else p["traj_arrived"][row_idx]
     dur_sec = round(float((p["pre_lengths"][row_idx] if use_pre else p["orig_lengths"][row_idx]) * 0.1), 1)
     oy0 = float(p["origin_y0"][row_idx])
+
+    rc_df = STATE.get("route_study", {}).get("df")
+    off_routes = ["", "QB", "", "", "", "", ""]
+    rc_fam, rc_combo = "", ""
+    if rc_df is not None:
+        rr = rc_df.iloc[row_idx]
+        rc_fam = str(rr["route_family_id"])
+        rc_combo = str(rr["route_combo_sorted"])
+        off_routes = ["", "QB", str(rr["off1_route"]), str(rr["off2_route"]), str(rr["off3_route"]), str(rr["off4_route"]), str(rr["off5_route"])]
+
+    rd_df = STATE.get("route_disguise", {}).get("df")
+    rd_rep = STATE.get("route_disguise", {}).get("report", {})
+    disg_mode, disg_label_ja, targ_rt, saf_rot_yd = "", "", "", 0.0
+    if rd_df is not None:
+        dr = rd_df.iloc[row_idx]
+        disg_mode = str(dr["disguise_key"])
+        disg_label_ja = str(rd_rep.get("disguise_labels", {}).get("ja", {}).get(disg_mode, disg_mode))
+        targ_rt = str(dr["target_route"])
+        saf_rot_yd = round(float(dr["safety_rot_disp_yd"]), 1)
 
     return {
         "traj_mode": "prethrow" if use_pre else "arrived",
@@ -707,6 +844,13 @@ def get_play_trajectory(row_idx: int, traj_mode: str = "arrived") -> dict:
         "offForm": str(p["off_form"][row_idx]),
         "defShell": str(p["def_shell"][row_idx]),
         "shell2": str(p["shell_2"][row_idx]),
+        "routeFamily": rc_fam,
+        "routeCombo": rc_combo,
+        "offRoutes": off_routes,
+        "disguiseMode": disg_mode,
+        "disguiseLabelJa": disg_label_ja,
+        "targetRoute": targ_rt,
+        "safetyRotYd": saf_rot_yd,
         "offSpreadYd": round(float(p["off_spread0_yd"][row_idx]), 1),
         "cbDepthYd": round(float(p["cb_depth0_yd"][row_idx]), 1),
         "description": str(p["desc"][row_idx]),

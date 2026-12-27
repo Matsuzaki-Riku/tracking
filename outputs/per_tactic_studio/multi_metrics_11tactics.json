@@ -4530,6 +4530,46 @@
       "key": "beyond_fig4",
       "title": "[新条件11種] 到着前からの未来YAC予測 & 罠パス/偽装回転メカニズム",
       "file": "outputs/per_tactic_studio/beyond_conditions_study/beyond_fig4_future_yac_and_trap_completion_mechanisms.png"
+    },
+    {
+      "key": "route_fig1",
+      "title": "[ルート組合せ] 10コホート比較・4指標行列・6×4戦術相性マトリクス",
+      "file": "outputs/per_tactic_studio/route_combo_study/route_fig1_10cohorts_benchmark_and_matchup_matrix.png"
+    },
+    {
+      "key": "route_fig2",
+      "title": "[ルート組合せ] 公式6ルート概念 UMAP 分離アトラス",
+      "file": "outputs/per_tactic_studio/route_combo_study/route_fig2_6route_concepts_umap_atlas.png"
+    },
+    {
+      "key": "route_fig3",
+      "title": "[ルート組合せ] 同一5ルート双子ペア要因 & 概念別ドライバ",
+      "file": "outputs/per_tactic_studio/route_combo_study/route_fig3_twin_route_pairs_and_concept_drivers.png"
+    },
+    {
+      "key": "route_fig4",
+      "title": "[ルート組合せ] 同一5ルート双子 1:1 NFL フィールド比較図",
+      "file": "outputs/per_tactic_studio/route_combo_study/route_fig4_twin_route_field_comparisons.png"
+    },
+    {
+      "key": "rdisg_fig1",
+      "title": "[ルート×偽装] 公式6ルート内 C1〜C4 アトラス & ターゲット経路推移",
+      "file": "outputs/per_tactic_studio/route_disguise_cluster_study/rdisg_fig1_6concepts_c1_to_c4_atlas_and_target_selection.png"
+    },
+    {
+      "key": "rdisg_fig2",
+      "title": "[ルート×偽装] 24サブクラスタ物理指紋 & クラスタ内成否ドライバ",
+      "file": "outputs/per_tactic_studio/route_disguise_cluster_study/rdisg_fig2_physical_and_within_cluster_drivers_by_concept.png"
+    },
+    {
+      "key": "rdisg_fig3",
+      "title": "[ルート×偽装] 6ルート×4カバレッジ偽装 相性・影響度・5-Fold検証",
+      "file": "outputs/per_tactic_studio/route_disguise_cluster_study/rdisg_fig3_route_x_coverage_disguise_interaction.png"
+    },
+    {
+      "key": "rdisg_fig4",
+      "title": "[ルート×偽装] カバレッジ偽装×ルート概念 1:1 NFL フィールド代表例",
+      "file": "outputs/per_tactic_studio/route_disguise_cluster_study/rdisg_fig4_disguise_vs_route_field_archetypes.png"
     }
   ],
   "pooled_defense_4_n2492": {

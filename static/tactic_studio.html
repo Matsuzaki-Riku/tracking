@@ -171,6 +171,7 @@
     <button class="nav-tab" onclick="switchTab('tab5', this)">5. 評価指標ガイド＆図表</button>
     <button class="nav-tab" onclick="switchTab('tab6', this)">6. クラスタ特徴・成否解析</button>
     <button class="nav-tab" onclick="switchTab('tab7', this)">7. 新条件11種比較</button>
+    <button class="nav-tab" onclick="switchTab('tab8', this)">8. ルート組合せ比較</button>
   </div>
 </header>
 
@@ -470,6 +471,57 @@
         </table>
       </div>
     </section>
+
+    <!-- TAB 8: SIMILAR ROUTE COMBINATIONS + C1-C4 CLUSTERS + COVERAGE DISGUISE -->
+    <section id="tab8" class="tab-pane">
+      <div class="tactic-strip" id="t8-pills"></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:4px;">
+        <div class="row" style="flex-wrap:wrap;gap:4px;">
+          <span class="sub">モデル:</span>
+          <select id="t8-arch" onchange="renderTab8()">
+            <option value="orig" selected>Original SA-TDGFormer (D=512)</option>
+            <option value="sem">Proposed Semantic SA-TDGFormer (32d)</option>
+          </select>
+          <select id="t8-var" onchange="renderTab8()">
+            <option value="warmstart" selected>Route Warm-Start</option>
+            <option value="global">Global No-Blitz</option>
+          </select>
+          <span class="sub" style="margin-left:4px;">色分け:</span>
+          <select id="t8-color" onchange="renderTab8()">
+            <option value="cluster" selected>ルート内4クラスタ (C1〜C4)</option>
+            <option value="disguise">守備カバレッジ偽装4分類</option>
+            <option value="bd">守備崩壊 (BD vs Stop)</option>
+          </select>
+          <span class="sub" style="margin-left:4px;">偽装フィルタ:</span>
+          <select id="t8-disg-filter" onchange="renderTab8()">
+            <option value="all" selected>全プレー</option>
+            <option value="static">正直シェル維持のみ (Static)</option>
+            <option value="disguised">偽装・回転のみ (Disguised)</option>
+            <option value="2">2H→1H Robberのみ</option>
+            <option value="3">1H→2H Invertのみ</option>
+          </select>
+          <span class="sub" style="margin-left:4px;">相性表:</span>
+          <select id="t8-heat-mode" onchange="renderTab8()">
+            <option value="disguise" selected>6ルート × 4カバレッジ偽装 (EPA/崩壊%)</option>
+            <option value="shell">6ルート × 4守備シェル (崩壊%/EPA)</option>
+          </select>
+        </div>
+        <span class="sub" id="t8-note">-</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1.08fr 1.08fr 1.05fr;gap:8px;min-height:265px;flex-shrink:0;">
+        <div class="card"><div class="card-hdr"><span id="t8-lhdr">ルート固定 TULCA+UMAP (クリックで再生)</span><span class="sub" id="t8-lsub">-</span></div><div class="card-body"><canvas id="cv-t8-model" class="cv"></canvas></div></div>
+        <div class="card"><div class="card-hdr"><span>比較: Raw (x,y,s) + TULCA+UMAP</span><span class="sub" id="t8-rsub">-</span></div><div class="card-body"><canvas id="cv-t8-raw" class="cv"></canvas></div></div>
+        <div class="card"><div class="card-hdr"><span id="t8-heat-hdr">公式6ルート概念 × 4カバレッジ偽装</span><span class="sub" id="t8-heat-sub">EPA / 崩壊率%</span></div><div class="card-body"><canvas id="cv-t8-heat" class="cv"></canvas></div></div>
+      </div>
+      <div class="card" style="flex-shrink:0;">
+        <div class="card-hdr"><span id="t8-cl-hdr">選択ルート概念内 C1〜C4 サブクラスタ詳細（主ターゲット経路・偽装遭遇率・代表プレー）</span><span class="sub">ボタンで右1:1フィールド再生</span></div>
+        <div id="t8-clusters" class="cl-cards" style="padding:6px;"></div>
+      </div>
+      <div class="card" style="flex:1;min-height:135px;overflow:auto;">
+        <div class="card-hdr"><span>同一5ルート双子ペア比較（崩壊例 vs 阻止例）</span><span class="sub">ボタンクリックで公式ルートタグ付き1:1再生</span></div>
+        <div id="t8-twins" class="play-grid"></div>
+      </div>
+    </section>
   </div>
 
   <!-- RIGHT 1:1 NFL FIELD DOCK -->
@@ -512,13 +564,17 @@
 <script>
 let CATALOG = null;
 const TCACHE = { sem: {}, orig: {} };
-let curTab = "tab1", curTarget = "breakdown", curArch = "sem", curTactic = "off_3x1_Trips", curModel = "scratch", curTulcaMode = "disc", peFilter = "all", t6Cluster = 0;
+let curTab = "tab1", curTarget = "breakdown", curArch = "sem", curTactic = "off_3x1_Trips", curModel = "scratch", curTulcaMode = "disc", peFilter = "all", t6Cluster = 0, curRouteCohort = "RC3_Mesh_Cross";
+const RCACHE = { orig: {}, sem: {} };
+let hitT8L = [], hitT8R = [];
 const CL_COLORS_BD = ["#1d4ed8", "#0891b2", "#d97706", "#dc2626"];
 const CL_COLORS_PC = ["#dc2626", "#d97706", "#0891b2", "#1d4ed8"];
 let CL_COLORS = CL_COLORS_BD;
 const CL_LABELS = ["C1: 浅層罠", "C2: 遅延フラット", "C3: 中距離空白", "C4: 深層縦スタック"];
 const OUT4_COLORS = ["#64748b", "#f59e0b", "#0ea5e9", "#dc2626"];
 const OUT4_LABELS = ["不成功/INT", "罠パス成功", "好獲得", "守備崩壊"];
+const DISG_COLORS = ["#64748b", "#0284c7", "#dc2626", "#7c3aed"];
+const DISG_SHORT_LABELS = ["Static 1H", "Static 2H", "2H→1H Rob", "1H→2H Inv"];
 let hitT1L = [], hitT1R = [], hitLab = [];
 let labNodes = new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13]);
 let labData = null, labTimer = null;
@@ -594,6 +650,23 @@ async function init() {
     CATALOG.beyond_conditions.conditions_catalog.forEach(co => t7Sel.add(new Option(`${co.short} — ${co.title_ja}`, co.id)));
   }
 
+  const t8Pills = document.getElementById("t8-pills");
+  if (t8Pills && CATALOG.route_combo_summary?.cohorts) {
+    t8Pills.innerHTML = "";
+    [["concept", "公式6ルート概念"], ["exact", "隊形×ルート固定"]].forEach(([gk, gl]) => {
+      const sp = document.createElement("span"); sp.className = "grp-lbl"; sp.textContent = gl + ":"; t8Pills.appendChild(sp);
+      CATALOG.route_combo_summary.cohorts.filter(c => c.group === gk).forEach(c => {
+        const b = document.createElement("button");
+        b.className = `t-pill ${gk === "concept" ? "def" : "match"}` + (c.id === curRouteCohort ? " active" : "");
+        b.dataset.rcid = c.id; b.textContent = `${c.short} (${c.n})`;
+        b.onclick = () => { curRouteCohort = c.id; document.querySelectorAll("#t8-pills .t-pill").forEach(p => p.classList.toggle("active", p.dataset.rcid === c.id)); renderTab8(); };
+        t8Pills.appendChild(b);
+      });
+    });
+    bindScatter("cv-t8-model", () => hitT8L);
+    bindScatter("cv-t8-raw", () => hitT8R);
+  }
+
   await ensureTactic(curArch, curTactic, curTarget);
   drawTab1();
   const bdIdx = TCACHE[curArch][curTarget][curTactic].plays.y_bd.indexOf(1);
@@ -621,6 +694,7 @@ function switchTab(id, btn) {
   else if (id === "tab4") onPeChange();
   else if (id === "tab6") renderTab6();
   else if (id === "tab7") renderTab7();
+  else if (id === "tab8") renderTab8();
   else requestAnimationFrame(redraw);
 }
 
@@ -630,6 +704,7 @@ function redraw() {
   else if (curTab === "tab3") drawTab3();
   else if (curTab === "tab6") renderTab6();
   else if (curTab === "tab7") renderTab7();
+  else if (curTab === "tab8") renderTab8();
   drawField();
 }
 
@@ -638,12 +713,6 @@ async function setTarget(tgt) {
   document.getElementById("tgt-bd").classList.toggle("active", tgt === "breakdown");
   document.getElementById("tgt-pc").classList.toggle("active", tgt === "complete");
   CL_COLORS = tgt === "complete" ? CL_COLORS_PC : CL_COLORS_BD;
-  const t7Sel = document.getElementById("t7-cond");
-  if (t7Sel && CATALOG.beyond_conditions?.conditions_catalog) {
-    t7Sel.innerHTML = "";
-    CATALOG.beyond_conditions.conditions_catalog.forEach(co => t7Sel.add(new Option(`${co.short} — ${co.title_ja}`, co.id)));
-  }
-
   await ensureTactic(curArch, curTactic, curTarget);
   drawTab1();
 }
@@ -651,24 +720,12 @@ async function setArch(a) {
   curArch = a;
   document.getElementById("a-sem").classList.toggle("active", a === "sem");
   document.getElementById("a-orig").classList.toggle("active", a === "orig");
-  const t7Sel = document.getElementById("t7-cond");
-  if (t7Sel && CATALOG.beyond_conditions?.conditions_catalog) {
-    t7Sel.innerHTML = "";
-    CATALOG.beyond_conditions.conditions_catalog.forEach(co => t7Sel.add(new Option(`${co.short} — ${co.title_ja}`, co.id)));
-  }
-
   await ensureTactic(curArch, curTactic, curTarget);
   drawTab1();
 }
 async function selectTactic(tid) {
   curTactic = tid;
-  document.querySelectorAll(".t-pill").forEach(p => p.classList.toggle("active", p.dataset.tid === tid));
-  const t7Sel = document.getElementById("t7-cond");
-  if (t7Sel && CATALOG.beyond_conditions?.conditions_catalog) {
-    t7Sel.innerHTML = "";
-    CATALOG.beyond_conditions.conditions_catalog.forEach(co => t7Sel.add(new Option(`${co.short} — ${co.title_ja}`, co.id)));
-  }
-
+  document.querySelectorAll("#tactic-pills .t-pill").forEach(p => p.classList.toggle("active", p.dataset.tid === tid));
   await ensureTactic(curArch, curTactic, curTarget);
   drawTab1();
 }
@@ -688,6 +745,8 @@ function drawScatter(cv, xs, ys, ysBin, ridx, offs, defs, yds, epas, prs, c0, c1
   const cmode = opts?.colorMode || "bd";
   const c4 = opts?.cluster_c4 || null;
   const o4 = opts?.outcome_4way || null;
+  const d4 = opts?.disguise_4way || null;
+  const trt = opts?.target_route || null;
   const air = opts?.air_yards || null;
   const vlev = opts?.vlev_throw_yd || null;
   const sept = opts?.sep_throw_yd || null;
@@ -707,6 +766,7 @@ function drawScatter(cv, xs, ys, ysBin, ridx, offs, defs, yds, epas, prs, c0, c1
       px, py, row_idx: ridx[i], y: ysBin[i], off: offs[i], def: defs[i], yds: yds[i], epa: epas[i], pr: prs[i],
       cl: c4 ? c4[i] : null, air: air ? air[i] : null, vlev: vlev ? vlev[i] : null,
       sept: sept ? sept[i] : null, sepa: sepa ? sepa[i] : null, o4: o4 ? o4[i] : null,
+      d4: d4 ? d4[i] : null, trt: trt ? trt[i] : null,
     });
   };
   for (const tv of [0, 1]) {
@@ -715,6 +775,7 @@ function drawScatter(cv, xs, ys, ysBin, ridx, offs, defs, yds, epas, prs, c0, c1
       let col = tv ? "rgba(239,68,68,0.85)" : "rgba(56,189,248,0.40)";
       if (cmode === "cluster" && c4) col = CL_COLORS[c4[i]] + (tv ? "ee" : "80");
       else if (cmode === "outcome4" && o4) col = OUT4_COLORS[o4[i]] + (o4[i] === 3 ? "ee" : "a8");
+      else if (cmode === "disguise" && d4) col = DISG_COLORS[d4[i]] + (d4[i] >= 2 ? "ee" : "88");
       drawPt(i, col, tv === 1);
     }
   }
@@ -729,6 +790,8 @@ function drawScatter(cv, xs, ys, ysBin, ridx, offs, defs, yds, epas, prs, c0, c1
       ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(`C${c + 1}`, cx, cy + 3);
       ctx.textAlign = "left"; ctx.fillStyle = CL_COLORS[c]; ctx.fillText(`●C${c + 1}`, pad.l + c * 36, 12);
     }
+  } else if (cmode === "disguise" && d4) {
+    DISG_SHORT_LABELS.forEach((lbl, k) => { ctx.fillStyle = DISG_COLORS[k]; ctx.fillText(`●${lbl}`, pad.l + k * 68, 12); });
   } else if (cmode === "outcome4" && o4) {
     OUT4_LABELS.forEach((lbl, k) => { ctx.fillStyle = OUT4_COLORS[k]; ctx.fillText(`●${lbl}`, pad.l + k * 66, 12); });
   } else {
@@ -753,8 +816,9 @@ function bindScatter(cvId, getHits) {
     for (const p of getHits()) { const d = (p.px - mx) ** 2 + (p.py - my) ** 2; if (d < bd) { bd = d; best = p; } }
     if (best) {
       cv.style.cursor = "pointer";
-      const extra = best.air != null ? `<br><span style="color:#7dd3fc;">C${(best.cl??0)+1} | Air ${best.air}yd | VLev ${best.vlev>=0?'+':''}${best.vlev}yd | Sep ${best.sept}→${best.sepa}</span>` : "";
-      showTip(ev, `<strong>${best.off} vs ${best.def}</strong><br>${best.pr} | ${best.yds}yd | EPA ${best.epa}${extra}`);
+      const extra = best.air != null ? `<br><span style="color:#7dd3fc;">C${(best.cl??0)+1} | Air ${best.air}yd | VLev ${best.vlev>=0?'+':''}${best.vlev}yd${best.sept!=null ? ` | Sep ${best.sept}→${best.sepa}` : ""}</span>` : "";
+      const disgExtra = best.d4 != null ? `<br><span style="color:#e9d5ff;">偽装: ${DISG_SHORT_LABELS[best.d4]}${best.trt ? ` | Target: ${best.trt}` : ""}</span>` : "";
+      showTip(ev, `<strong>${best.off} vs ${best.def}</strong><br>${best.pr} | ${best.yds}yd | EPA ${best.epa}${extra}${disgExtra}`);
     } else { cv.style.cursor = "default"; hideTip(); }
   });
   cv.addEventListener("mouseleave", hideTip);
@@ -1205,6 +1269,142 @@ function renderTab7() {
   });
 }
 
+// TAB 8: SIMILAR ROUTE COMBINATIONS + C1-C4 CLUSTERS + COVERAGE DISGUISE
+async function renderTab8() {
+  const arch = document.getElementById("t8-arch").value;
+  const vk = document.getElementById("t8-var").value;
+  const cmode = document.getElementById("t8-color")?.value || "cluster";
+  const dfilt = document.getElementById("t8-disg-filter")?.value || "all";
+  const hmode = document.getElementById("t8-heat-mode")?.value || "disguise";
+  if (!RCACHE[arch][curRouteCohort]) {
+    RCACHE[arch][curRouteCohort] = await (await fetch(`/api/route_cohort/${curRouteCohort}?arch=${arch}`)).json();
+  }
+  const d = RCACHE[arch][curRouteCohort];
+  const pl = d.plays, mc = d.coords[vk], rc = d.coords.raw;
+  const sm = d.summary.models[vk], sr = d.summary.models.raw;
+  const bdM = d.metrics?.breakdown?.[`${arch}_${vk === "global" ? "global" : "route_warm"}`];
+  const d4All = pl.disguise_4way || [];
+  const keepIdx = [];
+  for (let i = 0; i < pl.row_idx.length; i++) {
+    const dv = d4All[i] ?? 0;
+    if (dfilt === "all" || (dfilt === "static" && (dv === 0 || dv === 1)) || (dfilt === "disguised" && (dv === 2 || dv === 3)) || (dfilt === String(dv))) {
+      keepIdx.push(i);
+    }
+  }
+  const pick = arr => arr ? keepIdx.map(i => arr[i]) : undefined;
+  const fY = pick(pl.y_bd);
+  const fOpts = {
+    colorMode: cmode,
+    cluster_c4: pick(pl.cluster_c4),
+    disguise_4way: pick(pl.disguise_4way),
+    target_route: pick(pl.target_route),
+    air_yards: pick(pl.air_yards),
+    vlev_throw_yd: pick(pl.vlev_throw_yd),
+  };
+  document.getElementById("t8-note").textContent = `${d.cohort.title_ja} (表示 ${keepIdx.length}/${d.cohort.n}, BD=${fY.reduce((a,b)=>a+b,0)}) · 5-Fold ROC=${bdM ? bdM.roc_auc.toFixed(3) : "-"}`;
+  document.getElementById("t8-lhdr").textContent = `${d.cohort.short} · ${arch === "orig" ? "Orig D512" : "Sem 32d"} ${vk}`;
+  document.getElementById("t8-lsub").textContent = `F=${sm.umap_euc.fisher_2d.toFixed(2)} / BD近傍=${sm.umap_euc.knn15_lift.toFixed(2)}x`;
+  document.getElementById("t8-rsub").textContent = `F=${sr.umap_euc.fisher_2d.toFixed(2)} / BD近傍=${sr.umap_euc.knn15_lift.toFixed(2)}x`;
+  hitT8L = drawScatter(document.getElementById("cv-t8-model"), pick(mc.umap_euc_x), pick(mc.umap_euc_y), fY, pick(pl.row_idx), pick(pl.off_team), pick(pl.def_team), pick(pl.yards), pick(pl.epa), pick(pl.pass_result), "Stop", "BD", fOpts);
+  hitT8R = drawScatter(document.getElementById("cv-t8-raw"), pick(rc.umap_euc_x), pick(rc.umap_euc_y), fY, pick(pl.row_idx), pick(pl.off_team), pick(pl.def_team), pick(pl.yards), pick(pl.epa), pick(pl.pass_result), "Stop", "BD", fOpts);
+
+  // 6x4 Heatmap: Coverage Disguise vs Defense Shell
+  const { ctx, w, h } = setupCanvas(document.getElementById("cv-t8-heat"));
+  if (hmode === "disguise" && CATALOG.route_disguise_summary?.disguise_matrix_6x4) {
+    document.getElementById("t8-heat-hdr").textContent = "公式6ルート概念 × 4カバレッジ偽装";
+    document.getElementById("t8-heat-sub").textContent = "EPA(色) / 崩壊率% / n";
+    const dm = CATALOG.route_disguise_summary.disguise_matrix_6x4;
+    const rcs = Object.keys(dm), dks = ["Static_1H", "Static_2H", "Disguise_2H_to_1H", "Disguise_1H_to_2H"];
+    const pad = { l: 92, r: 6, t: 6, b: 26 }, cw = (w - pad.l - pad.r) / 4, ch = (h - pad.t - pad.b) / rcs.length;
+    rcs.forEach((rc, i) => {
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "8.6px sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(rc.replace(/RC\d_/, "").slice(0, 14), pad.l - 4, pad.t + i * ch + ch * 0.56);
+      dks.forEach((dk, j) => {
+        const cell = dm[rc][dk];
+        const e = cell.mean_epa;
+        const norm = Math.min(1, Math.abs(e) / 0.35);
+        ctx.fillStyle = e >= 0 ? `rgba(16,185,129,${0.18 + 0.65 * norm})` : `rgba(239,68,68,${0.18 + 0.65 * norm})`;
+        ctx.fillRect(pad.l + j * cw, pad.t + i * ch, cw - 1, ch - 1);
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 8.4px sans-serif";
+        ctx.fillText(`${e>=0?'+':''}${e.toFixed(2)}`, pad.l + j * cw + cw / 2, pad.t + i * ch + ch * 0.42);
+        ctx.font = "7.2px sans-serif"; ctx.fillStyle = "#fef08a";
+        ctx.fillText(`BD${(cell.bd_rate*100).toFixed(0)}% n=${cell.n}`, pad.l + j * cw + cw / 2, pad.t + i * ch + ch * 0.78);
+      });
+    });
+    ["Stat1H", "Stat2H", "2H→1H", "1H→2H"].forEach((l, j) => { ctx.fillStyle = j>=2 ? "#e9d5ff" : "#94a3b8"; ctx.textAlign = "center"; ctx.font = "bold 8.2px sans-serif"; ctx.fillText(l, pad.l + j * cw + cw / 2, h - 8); });
+    ctx.textAlign = "left";
+  } else if (CATALOG.route_combo_summary?.matchup_matrix_6x4) {
+    document.getElementById("t8-heat-hdr").textContent = "公式6ルート概念 × 4守備シェル";
+    document.getElementById("t8-heat-sub").textContent = "崩壊率% / EPA";
+    const mm = CATALOG.route_combo_summary.matchup_matrix_6x4;
+    const rcs = Object.keys(mm), dss = ["1High_Press (Cov1/P3)", "1High_Off (Cov3)", "2High_Press (Cov2)", "2High_Off (Cov4/T2)"];
+    const pad = { l: 92, r: 6, t: 6, b: 26 }, cw = (w - pad.l - pad.r) / 4, ch = (h - pad.t - pad.b) / rcs.length;
+    rcs.forEach((rc, i) => {
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "8.6px sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(rc.replace(/RC\d_/, "").slice(0, 14), pad.l - 4, pad.t + i * ch + ch * 0.56);
+      dss.forEach((ds, j) => {
+        const cell = mm[rc][ds]; const a = Math.min(1, Math.max(0.08, (cell.bd_rate - 0.05) / 0.25));
+        ctx.fillStyle = `rgba(239,68,68,${a})`; ctx.fillRect(pad.l + j * cw, pad.t + i * ch, cw - 1, ch - 1);
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 8.5px sans-serif";
+        ctx.fillText(`${(cell.bd_rate*100).toFixed(0)}%`, pad.l + j * cw + cw / 2, pad.t + i * ch + ch * 0.44);
+        ctx.font = "7.5px sans-serif"; ctx.fillStyle = "#fef08a";
+        ctx.fillText(`${cell.mean_epa>=0?'+':''}${cell.mean_epa.toFixed(2)}`, pad.l + j * cw + cw / 2, pad.t + i * ch + ch * 0.78);
+      });
+    });
+    ["1H-P", "1H-Off", "2H-P", "2H-Off"].forEach((l, j) => { ctx.fillStyle = "#94a3b8"; ctx.textAlign = "center"; ctx.font = "8.5px sans-serif"; ctx.fillText(l, pad.l + j * cw + cw / 2, h - 8); });
+    ctx.textAlign = "left";
+  }
+
+  // Within-Route-Concept C1-C4 Sub-Cluster Cards
+  const cbox = document.getElementById("t8-clusters");
+  if (cbox) {
+    cbox.innerHTML = "";
+    const clProf = d.cluster_profile;
+    if (clProf && clProf.clusters) {
+      document.getElementById("t8-cl-hdr").textContent = `${d.cohort.short} 内 C1〜C4 サブクラスタ詳細 (${arch === "orig" ? "Orig D512" : "Sem 32d"} ${clProf.best_variant})`;
+      clProf.clusters.forEach((cl, ci) => {
+        const st = cl.stats, topRts = (st.top_target_routes || []).slice(0, 3).map(r => `${r.route}:${Math.round(r.pct*100)}%`).join(" ");
+        const topDrv = (cl.within_svf || [])[0];
+        const rs = cl.representative_plays?.success?.[0];
+        const rf = cl.representative_plays?.failure?.[0];
+        const card = document.createElement("div");
+        card.className = "cl-card";
+        card.style.borderTopColor = CL_COLORS_BD[ci];
+        card.innerHTML = `
+          <h4><span>${cl.code}: ${cl.name_ja}</span><span class="sub">n=${st.n}</span></h4>
+          <div class="cl-stat-grid">
+            <span>崩壊率: <strong style="color:#f87171;">${(st.bd_rate*100).toFixed(1)}%</strong></span>
+            <span>平均EPA: <strong style="color:${st.mean_epa>=0?'#34d399':'#fbbf24'};">${st.mean_epa>=0?'+':''}${st.mean_epa.toFixed(2)}</strong></span>
+            <span>罠パス: <strong style="color:#fbbf24;">${(st.trap_comp_rate*100).toFixed(1)}%</strong></span>
+            <span>偽装率: <strong style="color:#c4b5fd;">${(st.disguised_rate*100).toFixed(1)}%</strong></span>
+            <span style="grid-column:span 2;color:#fef08a;">主Target: <strong>${topRts}</strong></span>
+            ${topDrv ? `<span style="grid-column:span 2;color:#cbd5e1;font-size:9.3px;">成否差1位: <strong>${topDrv.label}</strong> (d=${topDrv.cohens_d>=0?'+':''}${topDrv.cohens_d.toFixed(2)})</span>` : ""}
+          </div>
+          <div class="row" style="margin-top:4px;">
+            ${rs ? `<button class="btn" style="flex:1;padding:2px 4px;font-size:9.3px;border-color:#10b981;color:#6ee7b7;" onclick="loadPlay(${rs.row_idx},'arrived')">▶ 成功 (${rs.target_route} ${rs.yards}yd)</button>` : ""}
+            ${rf ? `<button class="btn" style="flex:1;padding:2px 4px;font-size:9.3px;border-color:#f59e0b;color:#fde68a;" onclick="loadPlay(${rf.row_idx},'arrived')">▶ 罠/敗 (${rf.target_route} ${rf.yards}yd)</button>` : ""}
+          </div>
+        `;
+        cbox.appendChild(card);
+      });
+    }
+  }
+
+  // Twin-route pair cards
+  const tbox = document.getElementById("t8-twins"); tbox.innerHTML = "";
+  (d.twin_pairs || []).forEach(tp => {
+    const div = document.createElement("div"); div.className = "play-card bd";
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;"><strong>${tp.off_form} · Sim=${tp.sim.toFixed(3)}${tp.exact_combo_match ? ' [完全一致]' : ''}</strong><span style="color:#7dd3fc;">${tp.bd_combo}</span></div>
+      <div class="row" style="margin-top:4px;">
+        <button class="btn" style="flex:1;border-color:#ef4444;color:#fca5a5;font-size:9.8px;" onclick="loadPlay(${tp.bd_idx},'arrived')">▶ 崩壊: ${tp.bd_teams} (${tp.bd_res})</button>
+        <button class="btn" style="flex:1;border-color:#38bdf8;color:#7dd3fc;font-size:9.8px;" onclick="loadPlay(${tp.stop_idx},'arrived')">▶ 阻止: ${tp.stop_teams} (${tp.stop_res})</button>
+      </div>
+    `;
+    tbox.appendChild(div);
+  });
+}
+
 // RIGHT DOCK
 async function loadPlay(rowIdx, win) {
   curPlayIdx = rowIdx;
@@ -1216,7 +1416,10 @@ async function loadPlay(rowIdx, win) {
   document.getElementById("d-teams").textContent = `W${curPlay.week} ${curPlay.offTeam} vs ${curPlay.defTeam} (${curPlay.down}&${curPlay.yardsToGo})`;
   const oe = document.getElementById("d-out"); oe.textContent = `${curPlay.passResult}|${curPlay.yards}yd|EPA ${curPlay.epa}`; oe.style.color = curPlay.isBreakdown ? "#f87171" : "#60a5fa";
   const tb = document.getElementById("d-tactic"); tb.style.display = "inline-flex";
-  tb.innerHTML = `<span>攻:<strong>${curPlay.offForm}</strong>(${curPlay.offSpreadYd}yd)</span><span>|</span><span>守:<strong>${curPlay.defShell}</strong>(CB${curPlay.cbDepthYd}yd)</span>`;
+  const rcTag = curPlay.routeCombo ? `<span>|</span><span>経路:<strong>${curPlay.routeCombo}</strong></span>` : "";
+  const disgTag = curPlay.disguiseMode ? `<span>|</span><span style="color:#e9d5ff;">偽装:<strong>${curPlay.disguiseMode.replace("Disguise_","").replace("_to_","→").replace("Static_","Stat ")}</strong></span>` : "";
+  const tgtTag = curPlay.targetRoute && curPlay.targetRoute !== "NONE" ? `<span>|</span><span style="color:#fef08a;">Tgt:<strong>${curPlay.targetRoute}</strong></span>` : "";
+  tb.innerHTML = `<span>攻:<strong>${curPlay.offForm}</strong></span><span>|</span><span>守:<strong>${curPlay.defShell}</strong></span>${rcTag}${disgTag}${tgtTag}`;
   document.getElementById("d-desc").textContent = curPlay.description;
   curFrame = 63; document.getElementById("sl-f").value = 63; updateFrameTxt(); drawField();
 }
@@ -1265,7 +1468,11 @@ function drawField() {
     const px = mx(X[curFrame][v]), py = my(Y[curFrame][v]);
     ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, isB ? 4.5 : (v === 1 ? 5.8 : 4.8), 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 0.8; ctx.stroke();
-    if (!isB) { ctx.fillStyle = "#fff"; ctx.font = "bold 8px sans-serif"; ctx.fillText(v === 1 ? "QB" : (isO ? `O${v - 1}` : `D${v - 6}`), px + 6, py + 3); }
+    if (!isB) {
+      const rt = (isO && v >= 2 && curPlay.offRoutes && curPlay.offRoutes[v] && curPlay.offRoutes[v] !== "NONE") ? `:${curPlay.offRoutes[v]}` : "";
+      ctx.fillStyle = rt ? "#fef08a" : "#fff"; ctx.font = "bold 7.6px sans-serif";
+      ctx.fillText((v === 1 ? "QB" : (isO ? `O${v - 1}` : `D${v - 6}`)) + rt, px + 6, py + 3);
+    }
   }
 }
 
