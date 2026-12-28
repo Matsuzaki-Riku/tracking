@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SA-TDGFormer × 4D TULCA 論文用 Visual Analytics Studio</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg: #070d18; --surface: #0f172a; --surface2: #111c33; --border: #22304a;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --accent2: #10b981;
+    --danger: #ef4444; --warn: #f59e0b; --purple: #a78bfa; --grid: #1e293b;
+    --cv-bg: #0b1220; --field-bg: #08291a; --tip-bg: rgba(9, 15, 29, 0.96);
+    --btn-bg: #17233a; --btn-hover: #223354;
+  }
+  :root[data-theme="light"] {
+    --bg: #f1f5f9; --surface: #ffffff; --surface2: #f8fafc; --border: #cbd5e1;
+    --text: #0f172a; --muted: #475569; --accent: #0284c7; --accent2: #059669;
+    --danger: #dc2626; --warn: #d97706; --purple: #7c3aed; --grid: #e2e8f0;
+    --cv-bg: #ffffff; --field-bg: #0d3b26; --tip-bg: rgba(15, 23, 42, 0.94);
+    --btn-bg: #f1f5f9; --btn-hover: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* Topbar */
+  .topbar {
+    height: 48px; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 12px; gap: 10px; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .brand h1 { font-size: 13.5px; font-weight: 800; letter-spacing: 0.2px; }
+  .brand .pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(16,185,129,0.16); color: var(--accent2); border: 1px solid var(--accent2); }
+  .nav { display: flex; gap: 4px; overflow-x: auto; }
+  .nav-btn {
+    background: var(--btn-bg); color: var(--muted); border: 1px solid var(--border); border-radius: 6px;
+    padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.12s;
+  }
+  .nav-btn:hover { background: var(--btn-hover); color: var(--text); }
+  .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .theme-btn {
+    background: var(--btn-bg); color: var(--text); border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+
+  /* Workspace Grid */
+  .main { display: grid; grid-template-columns: 1fr 415px; flex: 1; min-height: 0; }
+  .stage { padding: 8px 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .view { display: none; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+  .view.active { display: flex; }
+
+  /* Cards & Controls */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; min-height: 0; }
+  .card-hdr {
+    display: flex; justify-content: space-between; align-items: center; padding: 5px 9px;
+    border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 700; gap: 6px; flex-shrink: 0;
+  }
+  .card-body { flex: 1; min-height: 0; position: relative; padding: 4px; }
+  .cv { width: 100%; height: 100%; display: block; }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sub { font-size: 10px; color: var(--muted); font-weight: 500; }
+  .btn, select {
+    background: var(--btn-bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px;
+    padding: 3px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { background: var(--btn-hover); }
+  .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.g.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+  .pills { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; }
+  .grp { font-size: 9.8px; color: var(--muted); font-weight: 700; margin-left: 4px; }
+  .tp {
+    padding: 3px 7px; border-radius: 999px; font-size: 10px; font-weight: 600; cursor: pointer;
+    background: var(--btn-bg); color: var(--text); border: 1px solid var(--border);
+  }
+  .tp.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tp.rc.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+  /* KPI Strip */
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; flex-shrink: 0; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; }
+  .kpi .lbl { font-size: 9.5px; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 14px; font-weight: 800; margin-top: 1px; }
+  .kpi .subv { font-size: 9px; color: var(--muted); }
+
+  /* Cluster Cards */
+  .cl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .cl-card {
+    background: var(--surface2); border: 1px solid var(--border); border-top: 3px solid var(--accent);
+    border-radius: 6px; padding: 6px 7px; display: flex; flex-direction: column; gap: 4px; font-size: 10px;
+  }
+  .cl-card h4 { display: flex; justify-content: space-between; font-size: 10.2px; }
+  .cl-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; font-size: 9.6px; color: var(--text); }
+
+  /* Twin Cards */
+  .twin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 6px; }
+  .twin-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-size: 10px; display: flex; flex-direction: column; gap: 4px; }
+
+  /* Live Lab */
+  .lab-grid { display: grid; grid-template-columns: 270px 1fr; gap: 8px; flex: 1; min-height: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .chip { padding: 2px 6px; border-radius: 4px; font-size: 9.5px; border: 1px solid var(--border); background: var(--btn-bg); color: var(--muted); cursor: pointer; font-weight: 600; }
+  .chip.on { background: rgba(56,189,248,0.18); color: var(--accent); border-color: var(--accent); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 10.2px; }
+  th, td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 9.6px; color: var(--muted); background: var(--surface2); position: sticky; top: 0; }
+  .win { color: var(--accent2); font-weight: 800; }
+
+  /* Right Persistent Dock */
+  .dock { background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+  .dock-hdr { padding: 7px 10px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 11.2px; font-weight: 800; }
+  .dock-ctrl { padding: 5px 8px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+  .dock-field { flex: 1; min-height: 210px; position: relative; background: var(--field-bg); }
+  .dock-meta { padding: 6px 8px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; font-size: 10.2px; }
+  .badge-line { display: flex; flex-wrap: wrap; gap: 4px; font-size: 9.5px; padding: 3px 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; }
+
+  /* Tooltip */
+  #tip {
+    position: fixed; display: none; pointer-events: none; z-index: 9999; max-width: 270px;
+    background: var(--tip-bg); color: #f8fafc; padding: 6px 8px; border-radius: 6px; font-size: 10px;
+    border: 1px solid #475569; line-height: 1.38; box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>SA-TDGFormer × 4D TULCA</h1>
+      <span class="pill">論文用 Studio · N=2,492</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="showView('v1', this)">1. バイアス除去 &amp; 罠パス</button>
+      <button class="nav-btn" onclick="showView('v2', this)">2. ルート × 偽装 × 時空間寄与</button>
+      <button class="nav-btn" onclick="showView('v3', this)">3. 対話的 4D TULCA ラボ</button>
+      <button class="nav-btn" onclick="showView('v4', this)">4. ベンチマーク &amp; 図表10選</button>
+    </nav>
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">☀ 論文用ライト</button>
+  </header>
+
+  <!-- MAIN SPLIT -->
+  <div class="main">
+    <main class="stage">
+
+      <!-- VIEW 1: BIAS REMOVAL & RALLY-TRAP DISCOVERY -->
+      <section id="v1" class="view active">
+        <div class="pills" id="v1-pills"></div>
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <span class="sub">表現モデル:</span>
+            <button class="btn g active" id="v1-a-orig" onclick="setV1Arch('orig')">Original (D=512)</button>
+            <button class="btn g" id="v1-a-sem" onclick="setV1Arch('sem')">Semantic (32d)</button>
+            <span class="sub" style="margin-left:4px;">学習変種:</span>
+            <select id="v1-var" onchange="renderV1()">
+              <option value="best" selected>Best自動</option>
+              <option value="scratch">Scratch (戦略個別)</option>
+              <option value="warmstart">Warm-Start (戦略適応)</option>
+              <option value="global">Global (全体基盤)</option>
+            </select>
+            <span class="sub" style="margin-left:4px;">色分け:</span>
+            <select id="v1-color" onchange="renderV1()">
+              <option value="cluster" selected>C1〜C4 レジーム (罠パス可視化)</option>
+              <option value="bd">守備崩壊 vs 通常守備</option>
+              <option value="outcome4">4分類結果 (不成功/罠/好獲得/崩壊)</option>
+            </select>
+          </div>
+          <span class="sub" id="v1-note">-</span>
+        </div>
+        <div id="v1-var-strip" class="pills" style="padding:4px 8px;gap:6px;font-size:10px;"></div>
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">5-Fold ROC-AUC</div><div class="val" id="k-roc">-</div><div class="subv" id="k-roc-s">vs Raw</div></div>
+          <div class="kpi"><div class="lbl">Lift@Top-10%</div><div class="val" id="k-lift">-</div><div class="subv">上位10%濃縮倍率</div></div>
+          <div class="kpi"><div class="lbl">MCC</div><div class="val" id="k-mcc">-</div><div class="subv">不均衡決定性能</div></div>
+          <div class="kpi"><div class="lbl">Shift / Jitter ROC</div><div class="val" id="k-sj">-</div><div class="subv">±3yd / +1yd</div></div>
+          <div class="kpi"><div class="lbl">UMAP T_15</div><div class="val" id="k-t15">-</div><div class="subv">局所忠実度</div></div>
+          <div class="kpi"><div class="lbl">max|r_proc|</div><div class="val" id="k-rproc">-</div><div class="subv">戦術過程純度</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:8px;flex:1;min-height:265px;">
+          <div class="card">
+            <div class="card-hdr"><span id="v1-lhdr">提案: 4D TULCA + Euclidean UMAP (点クリックで再生)</span><span class="sub" id="v1-lsub">-</span></div>
+            <div class="card-body"><canvas id="cv-v1-model" class="cv"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>比較: Raw Direct UMAP (左右反転バイアス)</span><span class="sub" id="v1-rsub">-</span></div>
+            <div class="card-body"><canvas id="cv-v1-raw" class="cv"></canvas></div>
+          </div>
+        </div>
+        <div class="card" style="flex-shrink:0;">
+          <div class="card-hdr"><span>C1〜C4 サブレジーム（罠パス成功パラドックス: 高パス成功率 × 負EPA）</span><span class="sub">ボタンクリックで右 1:1 フィールド再生</span></div>
+          <div id="v1-clusters" class="cl-grid" style="padding:6px;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ROUTE CONCEPT x DISGUISE x EXACT ST ATTRIBUTION -->
+      <section id="v2" class="view">
+        <div class="pills" id="v2-pills"></div>
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <button class="btn g active" id="v2-a-orig" onclick="setV2Arch('orig')">Original (D=512)</button>
+            <button class="btn g" id="v2-a-sem" onclick="setV2Arch('sem')">Semantic (32d)</button>
+            <select id="v2-var" onchange="renderV2()">
+              <option value="best" selected>変種: Best自動</option>
+              <option value="warmstart">変種: Route Warm-Start</option>
+              <option value="global">変種: Global基盤</option>
+            </select>
+            <select id="v2-color" onchange="renderV2()">
+              <option value="cluster" selected>色: ルート内 C1〜C4</option>
+              <option value="disguise">色: カバレッジ偽装4分類</option>
+              <option value="bd">色: 守備崩壊 (BD vs Stop)</option>
+            </select>
+            <select id="v2-dfilt" onchange="renderV2()">
+              <option value="all" selected>フィルタ: 全プレー</option>
+              <option value="static">正直シェル維持のみ</option>
+              <option value="disguised">偽装・回転のみ (30.7%)</option>
+              <option value="2">2H→1H Robber</option>
+              <option value="3">1H→2H Invert</option>
+            </select>
+            <select id="v2-rmode" onchange="renderV2()">
+              <option value="st" selected>右図: 役割(10)×時間(T1-16) 厳密寄与</option>
+              <option value="disg">右図: 6ルート×4偽装 相性表</option>
+            </select>
+          </div>
+          <span class="sub" id="v2-note">-</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1.18fr;gap:8px;min-height:270px;flex-shrink:0;">
+          <div class="card">
+            <div class="card-hdr"><span id="v2-lhdr">ルート概念内 UMAP (クリックで再生)</span><span class="sub" id="v2-lsub">-</span></div>
+            <div class="card-body"><canvas id="cv-v2-umap" class="cv"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span id="v2-rhdr">役割(10)×時間(T1-16) 厳密寄与マップ (ΔS=崩壊−阻止)</span><span class="sub" id="v2-rsub">破線=投球 / ★=上位3</span></div>
+            <div class="card-body"><canvas id="cv-v2-heat" class="cv"></canvas></div>
+          </div>
+        </div>
+        <div class="card" style="flex-shrink:0;">
+          <div class="card-hdr"><span id="v2-chdr">ルート概念内 C1〜C4（主ターゲット経路・罠パス率・偽装遭遇率）</span><span class="sub">1クリック代表プレー再生</span></div>
+          <div id="v2-clusters" class="cl-grid" style="padding:6px;"></div>
+        </div>
+        <div class="card" style="flex:1;min-height:110px;overflow:auto;">
+          <div class="card-hdr"><span>同一5ルート双子ペア比較（崩壊側 vs 阻止側）</span><span class="sub">N=393組 / 完全一致122組</span></div>
+          <div id="v2-twins" class="twin-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: INTERACTIVE LIVE 4D TULCA LAB -->
+      <section id="v3" class="view">
+        <div class="lab-grid">
+          <div class="card" style="overflow-y:auto;">
+            <div class="card-hdr"><span>対話的 4D TULCA 設定</span><span class="sub" id="lab-lat">-</span></div>
+            <div style="padding:8px;display:flex;flex-direction:column;gap:7px;font-size:10.5px;">
+              <div><div class="sub">戦術コホート</div><select id="lab-tactic" style="width:100%;margin-top:2px;" onchange="runLive()"></select></div>
+              <div class="row">
+                <div style="flex:1;"><div class="sub">モデル</div><select id="lab-arch" style="width:100%;margin-top:2px;" onchange="runLive()"><option value="sem" selected>Semantic (32d)</option><option value="orig">Original (D=512)</option></select></div>
+                <div style="flex:1;"><div class="sub">学習変種</div><select id="lab-var" style="width:100%;margin-top:2px;" onchange="runLive()"><option value="warmstart" selected>Warm-Start</option><option value="scratch">Scratch</option><option value="global">Global</option><option value="raw">Raw (x,y,s)</option></select></div>
+              </div>
+              <div>
+                <div class="sub">比較ラベル（再学習ゼロ切替）</div>
+                <select id="lab-target" style="width:100%;margin-top:2px;" onchange="runLive()">
+                  <option value="breakdown" selected>守備崩壊 vs 通常守備</option>
+                  <option value="productive_comp">有効捕球 vs 罠捕球 (C限定)</option>
+                  <option value="coverage_disguise">カバレッジ偽装 vs 正直維持</option>
+                  <option value="vertical_stack">投球前縦スタック (VLev &lt; 0)</option>
+                  <option value="complete">パス成否 (C vs I/INT)</option>
+                </select>
+              </div>
+              <div class="row">
+                <div style="flex:1;"><div class="sub">比較モード</div><select id="lab-mode" style="width:100%;margin-top:2px;" onchange="runLive()"><option value="disc" selected>判別 (Disc)</option><option value="cont">対照 (Cont)</option></select></div>
+                <div style="flex:1;"><div class="sub">2D射影</div><select id="lab-proj" style="width:100%;margin-top:2px;" onchange="runLive()"><option value="pca" selected>PCA (高速)</option><option value="umap">UMAP-Euc</option></select></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;"><span class="sub">時間フェーズ: <strong id="lab-tlbl">T1〜T16</strong></span><button class="btn" style="padding:1px 5px;font-size:9px;" onclick="setLabTime(1,11)">投球前のみ</button><button class="btn" style="padding:1px 5px;font-size:9px;" onclick="setLabTime(1,16)">全期間</button></div>
+                <div class="row" style="margin-top:3px;"><input type="range" id="lab-ts" min="1" max="15" value="1" style="flex:1;" oninput="onLabTime()" /><input type="range" id="lab-te" min="2" max="16" value="16" style="flex:1;" oninput="onLabTime()" /></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;"><span class="sub">選手ノード (14)</span></div>
+                <div class="row" style="margin-bottom:4px;gap:3px;">
+                  <button class="btn" style="padding:1px 5px;font-size:9px;" onclick="setLabNodes([0,1,2,3,4,5,6,7,8,9,10,11,12,13])">全14</button>
+                  <button class="btn" style="padding:1px 5px;font-size:9px;" onclick="setLabNodes([1,2,3,4,5,6,7,8,9,10,11,12,13])">球なし13</button>
+                  <button class="btn" style="padding:1px 5px;font-size:9px;" onclick="setLabNodes([7,8,9,10,11,12,13])">守備7</button>
+                  <button class="btn" style="padding:1px 5px;font-size:9px;" onclick="setLabNodes([1,2,3,4,5,6])">攻撃6</button>
+                </div>
+                <div class="chips" id="lab-chips"></div>
+              </div>
+              <button class="btn active" style="padding:6px;" onclick="runLive()">▶ 4D TULCA 再計算</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;min-height:0;">
+            <div class="card" style="flex:1.2;min-height:240px;">
+              <div class="card-hdr"><span id="lab-hdr">ライブ 4D TULCA 潜在空間</span><span class="sub" id="lab-sub">-</span></div>
+              <div class="card-body"><canvas id="cv-lab" class="cv"></canvas></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;height:185px;flex-shrink:0;">
+              <div class="card"><div class="card-hdr"><span>空間モード重み E_pos</span><span class="sub" id="lab-bfpar">-</span></div><div class="card-body"><canvas id="cv-lab-epos" class="cv"></canvas></div></div>
+              <div class="card"><div class="card-hdr"><span>時間モード重み E_time</span></div><div class="card-body"><canvas id="cv-lab-etime" class="cv"></canvas></div></div>
+              <div class="card"><div class="card-hdr"><span>戦術物理相関 (Axis 1)</span></div><div class="card-body"><canvas id="cv-lab-corr" class="cv"></canvas></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PAPER BENCHMARKS & CURATED 10 FIGURES -->
+      <section id="v4" class="view">
+        <div style="display:grid;grid-template-columns:1.38fr 0.92fr;gap:8px;height:230px;flex-shrink:0;">
+          <div class="card" style="overflow:hidden;">
+            <div class="card-hdr">
+              <div class="row" style="gap:3px;">
+                <button class="btn active" id="v4t-tac" onclick="setV4Tab('tac')">11戦術 戦略別学習比較</button>
+                <button class="btn" id="v4t-rte" onclick="setV4Tab('rte')">10ルート Global vs 適応</button>
+                <button class="btn" id="v4t-12" onclick="setV4Tab('12')">12条件横断</button>
+                <button class="btn" id="v4t-abl" onclick="setV4Tab('abl')">4階/マスク検証</button>
+              </div>
+              <div class="row" id="v4-subctrl" style="gap:3px;">
+                <select id="v4-arch" onchange="renderV4Tables()"><option value="orig" selected>Orig (D=512)</option><option value="sem">Sem (32d)</option></select>
+                <select id="v4-met" onchange="renderV4Tables()"><option value="roc_auc" selected>ROC-AUC</option><option value="jitter_roc">Jitter耐性</option><option value="lift_top10">Lift@10%</option><option value="mcc">MCC</option></select>
+              </div>
+            </div>
+            <div style="flex:1;overflow:auto;">
+              <table id="v4-tbl"></table>
+            </div>
+          </div>
+          <div class="card" style="overflow:auto;">
+            <div class="card-hdr"><span>核心ベンチマーク要約</span><span class="sub">Tier S</span></div>
+            <div id="v4-highlights" style="padding:7px;font-size:10px;line-height:1.5;display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+        <div class="card" style="flex:1;min-height:280px;">
+          <div class="card-hdr">
+            <div class="row" id="fig-btns" style="gap:3px;"></div>
+            <a id="fig-dl" class="btn active" href="#" download style="text-decoration:none;">⬇ PNG保存</a>
+          </div>
+          <div style="padding:4px 9px;border-bottom:1px solid var(--border);font-size:10.3px;display:flex;justify-content:space-between;gap:8px;background:var(--surface2);">
+            <strong id="fig-title">-</strong>
+            <span class="sub" id="fig-cap">-</span>
+          </div>
+          <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;background:var(--cv-bg);overflow:auto;">
+            <img id="fig-img" alt="Paper Figure" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;" />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PERSISTENT RIGHT 1:1 NFL FIELD & EXACT ATTRIBUTION DOCK -->
+    <aside class="dock">
+      <div class="dock-hdr">
+        <span>1:1 NFL フィールド &amp; 厳密寄与</span>
+        <span class="sub" id="d-badge">点をクリック</span>
+      </div>
+      <div class="dock-ctrl">
+        <div class="row">
+          <span class="sub">表示:</span>
+          <button class="btn active" id="vm-all" onclick="setMask('all')">全14</button>
+          <button class="btn" id="vm-noball" onclick="setMask('noball')">球なし13</button>
+          <button class="btn" id="vm-def" onclick="setMask('def')">守備7</button>
+          <button class="btn" id="vm-off" onclick="setMask('off')">攻撃6</button>
+          <button class="btn active" id="btn-hl" onclick="toggleHl()" style="margin-left:auto;">強調ON</button>
+        </div>
+      </div>
+      <div class="dock-field"><canvas id="cv-field" class="cv"></canvas></div>
+      <div class="dock-meta">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="d-teams">プレー未選択</strong>
+          <strong id="d-out">-</strong>
+        </div>
+        <div id="d-badges" class="badge-line" style="display:none;"></div>
+        <div class="row">
+          <button class="btn" id="btn-play" onclick="toggleAnim()">▶ 再生</button>
+          <input type="range" id="sl-f" min="0" max="63" value="63" style="flex:1;" oninput="onScrub()" />
+          <span class="sub" id="d-frame" style="width:62px;text-align:right;">T16 (64/64)</span>
+        </div>
+        <div id="d-desc" class="sub" style="max-height:36px;overflow-y:auto;line-height:1.3;">散布図の点またはカードボタンをクリックすると、公式ルートタグ付き 1:1 軌跡と厳密時空間寄与を表示します。</div>
+        <div style="border-top:1px solid var(--border);padding-top:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;gap:3px;">
+            <span style="font-size:9.6px;font-weight:700;">選手13 × 時間T1〜16 厳密寄与 <span id="d-st-lbl" style="color:var(--accent);"></span></span>
+            <div class="row" style="gap:2px;">
+              <button class="btn" style="padding:1px 4px;font-size:8.8px;border-color:#eab308;" onclick="jumpDec('pre_pos')">⚡投球前</button>
+              <button class="btn" style="padding:1px 4px;font-size:8.8px;border-color:#10b981;" onclick="jumpDec('all_pos')">🔥崩壊</button>
+              <button class="btn" style="padding:1px 4px;font-size:8.8px;border-color:#06b6d4;" onclick="jumpDec('pre_neg')">🛡阻止</button>
+            </div>
+          </div>
+          <div style="height:126px;position:relative;"><canvas id="cv-play-st" class="cv" style="cursor:pointer;"></canvas></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="tip"></div>
+
+<script>
+let CAT = null;
+const V1C = { orig: {}, sem: {} }, V2C = { orig: {}, sem: {} };
+let curView = "v1", v1Arch = "orig", v1Tid = "off_3x1_Trips", v2Arch = "orig", v2Rc = "RC3_Mesh_Cross", v4Tab = "tac";
+let hitV1L = [], hitV1R = [], hitV2 = [], hitLab = [];
+let labNodes = new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13]), labData = null;
+let curPlay = null, curMask = "all", curFrame = 63, animId = null, hlOn = true, selCell = null;
+
+const CL_COLS = ["#1d4ed8", "#0891b2", "#d97706", "#dc2626"];
+const OUT4_COLS = ["#64748b", "#f59e0b", "#0ea5e9", "#dc2626"];
+const OUT4_LBLS = ["不成功/INT", "罠パス成功", "好獲得", "守備崩壊"];
+const DISG_COLS = ["#64748b", "#0284c7", "#dc2626", "#7c3aed"];
+const DISG_LBLS = ["Stat 1H", "Stat 2H", "2H→1H", "1H→2H"];
+
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function isLight() { return document.documentElement.getAttribute("data-theme") === "light"; }
+function toggleTheme() {
+  const next = isLight() ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  document.getElementById("theme-btn").textContent = next === "light" ? "🌙 ダーク" : "☀ 論文用ライト";
+  redrawAll();
+}
+function setupCv(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(100, Math.floor(r.width)), h = Math.max(80, Math.floor(r.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = cssVar("--cv-bg"); ctx.fillRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function showTip(ev, html) {
+  const t = document.getElementById("tip"); t.innerHTML = html; t.style.display = "block";
+  t.style.left = Math.min(window.innerWidth - 285, ev.clientX + 12) + "px";
+  t.style.top = Math.min(window.innerHeight - 120, ev.clientY + 12) + "px";
+}
+function hideTip() { document.getElementById("tip").style.display = "none"; }
+
+function bindScatter(id, getHits) {
+  const cv = document.getElementById(id);
+  cv.addEventListener("mousemove", ev => {
+    const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    let best = null, bd = 110;
+    for (const p of getHits()) { const d = (p.px - mx) ** 2 + (p.py - my) ** 2; if (d < bd) { bd = d; best = p; } }
+    if (best) {
+      cv.style.cursor = "pointer";
+      const ex = best.air != null ? `<br>C${(best.cl??0)+1} | Air ${best.air}yd | VLev ${best.vlev>=0?'+':''}${best.vlev}yd` : "";
+      const dx = best.d4 != null ? `<br>${DISG_LBLS[best.d4]}${best.trt ? ` | Tgt:${best.trt}` : ""}` : "";
+      showTip(ev, `<strong>${best.off} vs ${best.def}</strong><br>${best.pr} | ${best.yds}yd | EPA ${best.epa}${ex}${dx}`);
+    } else { cv.style.cursor = "default"; hideTip(); }
+  });
+  cv.addEventListener("mouseleave", hideTip);
+  cv.addEventListener("click", ev => {
+    const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    let best = null, bd = 144;
+    for (const p of getHits()) { const d = (p.px - mx) ** 2 + (p.py - my) ** 2; if (d < bd) { bd = d; best = p; } }
+    if (best) loadPlay(best.row_idx);
+  });
+}
+
+function drawScatter(cv, xs, ys, yBin, ridx, offs, defs, yds, epas, prs, opts) {
+  const { ctx, w, h } = setupCv(cv);
+  const pad = { l: 26, r: 12, t: 20, b: 18 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const sx = (maxX - minX) || 1, sy = (maxY - minY) || 1;
+  const mx = v => pad.l + ((v - (minX - sx * 0.06)) / (sx * 1.12)) * pw;
+  const my = v => pad.t + ph - ((v - (minY - sy * 0.06)) / (sy * 1.12)) * ph;
+  ctx.strokeStyle = cssVar("--grid"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(mx(0), pad.t); ctx.lineTo(mx(0), pad.t + ph); ctx.moveTo(pad.l, my(0)); ctx.lineTo(pad.l + pw, my(0)); ctx.stroke();
+
+  const cm = opts?.colorMode || "bd", c4 = opts?.cluster_c4, o4 = opts?.outcome_4way, d4 = opts?.disguise_4way;
+  const hits = [];
+  for (const tv of [0, 1]) {
+    for (let i = 0; i < xs.length; i++) {
+      if (yBin[i] !== tv) continue;
+      let col = tv ? "rgba(220,38,38,0.88)" : "rgba(2,132,199,0.42)";
+      if (cm === "cluster" && c4) col = CL_COLS[c4[i]] + (tv ? "ee" : "88");
+      else if (cm === "outcome4" && o4) col = OUT4_COLS[o4[i]] + (o4[i] === 3 ? "ee" : "aa");
+      else if (cm === "disguise" && d4) col = DISG_COLS[d4[i]] + (d4[i] >= 2 ? "ee" : "88");
+      const px = mx(xs[i]), py = my(ys[i]);
+      ctx.fillStyle = col; ctx.beginPath();
+      if (tv === 1) { ctx.moveTo(px, py - 4.3); ctx.lineTo(px - 3.7, py + 3.1); ctx.lineTo(px + 3.7, py + 3.1); ctx.closePath(); }
+      else ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+      hits.push({ px, py, row_idx: ridx[i], off: offs[i], def: defs[i], yds: yds[i], epa: epas[i], pr: prs[i], cl: c4?.[i], d4: d4?.[i], trt: opts?.target_route?.[i], air: opts?.air_yards?.[i], vlev: opts?.vlev_throw_yd?.[i] });
+    }
+  }
+  ctx.font = "bold 9px sans-serif";
+  if (cm === "cluster" && c4) {
+    for (let c = 0; c < 4; c++) {
+      const idx = xs.map((_, i) => i).filter(i => c4[i] === c);
+      if (!idx.length) continue;
+      const cx = mx(idx.reduce((a, i) => a + xs[i], 0) / idx.length), cy = my(idx.reduce((a, i) => a + ys[i], 0) / idx.length);
+      ctx.fillStyle = CL_COLS[c]; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(cx - 12, cy - 8, 24, 16, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(`C${c+1}`, cx, cy + 3);
+      ctx.textAlign = "left"; ctx.fillStyle = CL_COLS[c]; ctx.fillText(`●C${c+1}`, pad.l + c * 36, 12);
+    }
+  } else if (cm === "disguise" && d4) {
+    DISG_LBLS.forEach((l, k) => { ctx.fillStyle = DISG_COLS[k]; ctx.fillText(`●${l}`, pad.l + k * 66, 12); });
+  } else if (cm === "outcome4" && o4) {
+    OUT4_LBLS.forEach((l, k) => { ctx.fillStyle = OUT4_COLS[k]; ctx.fillText(`●${l}`, pad.l + k * 68, 12); });
+  } else {
+    ctx.fillStyle = "#0284c7"; ctx.fillText(`● ${opts?.l0 || "Normal"}`, pad.l, 12);
+    ctx.fillStyle = "#dc2626"; ctx.fillText(`▲ ${opts?.l1 || "Breakdown"}`, pad.l + 96, 12);
+  }
+  return hits;
+}
+
+async function init() {
+  CAT = await (await fetch("/api/catalog")).json();
+  // View 1 tactic pills + Lab dropdown
+  const p1 = document.getElementById("v1-pills"), lsel = document.getElementById("lab-tactic");
+  [["offense", "攻"], ["defense", "守"], ["matchup", "対戦"]].forEach(([g, gl]) => {
+    const sp = document.createElement("span"); sp.className = "grp"; sp.textContent = gl + ":"; p1.appendChild(sp);
+    CAT.tactics.filter(t => t.group === g).forEach(t => {
+      const b = document.createElement("button");
+      b.className = "tp" + (t.id === v1Tid ? " active" : ""); b.dataset.tid = t.id;
+      b.textContent = `${t.short_label} (${t.n_plays})`;
+      b.onclick = () => { v1Tid = t.id; document.querySelectorAll("#v1-pills .tp").forEach(x => x.classList.toggle("active", x.dataset.tid === t.id)); renderV1(); };
+      p1.appendChild(b);
+      lsel.add(new Option(`[${gl}] ${t.short_label} (N=${t.n_plays})`, t.id));
+    });
+  });
+  // View 2 official 6 route concept pills
+  const p2 = document.getElementById("v2-pills");
+  CAT.concepts.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "tp rc" + (c.id === v2Rc ? " active" : ""); b.dataset.rc = c.id;
+    b.textContent = `${c.short} (${c.n})`;
+    b.onclick = () => { v2Rc = c.id; document.querySelectorAll("#v2-pills .tp").forEach(x => x.classList.toggle("active", x.dataset.rc === c.id)); renderV2(); };
+    p2.appendChild(b);
+  });
+
+  renderLabChips();
+  renderV4();
+  bindScatter("cv-v1-model", () => hitV1L);
+  bindScatter("cv-v1-raw", () => hitV1R);
+  bindScatter("cv-v2-umap", () => hitV2);
+  bindScatter("cv-lab", () => hitLab);
+
+  // Interactive click on 13x16 attribution map in right dock
+  document.getElementById("cv-play-st").addEventListener("click", ev => {
+    if (!curPlay?.stAttr) return;
+    const cv = ev.currentTarget, r = cv.getBoundingClientRect();
+    const pad = { l: 56, r: 4, t: 4, b: 14 }, cw = (r.width - pad.l - pad.r) / 16, ch = (r.height - pad.t - pad.b) / 13;
+    const tau = Math.floor((ev.clientX - r.left - pad.l) / cw), p = Math.floor((ev.clientY - r.top - pad.t) / ch);
+    if (tau < 0 || tau >= 16 || p < 0 || p >= 13) return;
+    const sa = curPlay.stAttr, useSem = getDockArch() === "sem";
+    selCell = { v: p + 1, p, tau, val: (useSem ? sa.s_sem : sa.s_orig)[p][tau], role: sa.role_shorts[sa.role_ids[p]] };
+    hlOn = true; document.getElementById("btn-hl").classList.add("active"); document.getElementById("btn-hl").textContent = "強調ON";
+    curFrame = Math.min(63, tau * 4 + 2); document.getElementById("sl-f").value = curFrame;
+    updFrame(); drawPlaySt(); drawField();
+  });
+
+  await renderV1();
+  const d1 = V1C[v1Arch][v1Tid];
+  const bdI = d1.plays.y_bd.indexOf(1);
+  if (bdI >= 0) loadPlay(d1.plays.row_idx[bdI]);
+  window.addEventListener("resize", redrawAll);
+}
+
+function showView(id, btn) {
+  curView = id;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active")); document.getElementById(id).classList.add("active");
+  if (id === "v1") renderV1();
+  else if (id === "v2") renderV2();
+  else if (id === "v3" && !labData) runLive();
+  else requestAnimationFrame(redrawAll);
+}
+function redrawAll() {
+  if (curView === "v1") renderV1();
+  else if (curView === "v2") renderV2();
+  else if (curView === "v3" && labData) drawLab();
+  drawPlaySt(); drawField();
+}
+function setV1Arch(a) { v1Arch = a; document.getElementById("v1-a-orig").classList.toggle("active", a==="orig"); document.getElementById("v1-a-sem").classList.toggle("active", a==="sem"); renderV1(); }
+function setV2Arch(a) { v2Arch = a; document.getElementById("v2-a-orig").classList.toggle("active", a==="orig"); document.getElementById("v2-a-sem").classList.toggle("active", a==="sem"); renderV2(); }
+function getDockArch() { return curView === "v2" ? v2Arch : (curView === "v3" ? document.getElementById("lab-arch").value : v1Arch); }
+
+// VIEW 1
+async function renderV1() {
+  if (!V1C[v1Arch][v1Tid]) V1C[v1Arch][v1Tid] = await (await fetch(`/api/tactic/${v1Tid}?arch=${v1Arch}`)).json();
+  const d = V1C[v1Arch][v1Tid], rk = d.raw_kpi || {}, rlk = d.rule_kpi || {}, pl = d.plays, cm = document.getElementById("v1-color").value;
+  const selV = document.getElementById("v1-var")?.value || "best";
+  const vk = selV === "best" ? d.best_variant : selV;
+  const vobj = d.variants[vk] || d.variants[d.best_variant];
+  const k = vobj.kpi || d.kpi;
+
+  document.getElementById("v1-note").textContent = `${d.summary.title} · 表示変種=${vk}${vk===d.best_variant?" (★Best)":""} (N=${d.summary.n_plays}, BD=${d.summary.n_breakdowns})`;
+  document.getElementById("k-roc").textContent = k.roc_auc != null ? k.roc_auc.toFixed(3) : "-";
+  document.getElementById("k-roc-s").textContent = rk.roc_auc != null ? `Raw ${rk.roc_auc.toFixed(3)} (Δ${(k.roc_auc-rk.roc_auc)>=0?'+':''}${(k.roc_auc-rk.roc_auc).toFixed(3)})${k.p_vs_raw!=null?` p=${k.p_vs_raw<0.001?'<0.001':k.p_vs_raw.toFixed(3)}`:""}` : "";
+  document.getElementById("k-lift").textContent = k.lift_top10 != null ? `${k.lift_top10.toFixed(2)}x` : "-";
+  document.getElementById("k-mcc").textContent = k.mcc != null ? k.mcc.toFixed(3) : "-";
+  document.getElementById("k-sj").textContent = k.shift_only_roc != null ? `${k.shift_only_roc.toFixed(3)} / ${k.jitter_roc?.toFixed(3) ?? "-"}` : "-";
+  document.getElementById("k-t15").textContent = k.umap_trustworthiness_k15 != null ? k.umap_trustworthiness_k15.toFixed(3) : "-";
+  document.getElementById("k-rproc").textContent = k.process_max_abs_r != null ? k.process_max_abs_r.toFixed(3) : "-";
+
+  // Per-strategy training variant comparison strip (clickable!)
+  const vs = document.getElementById("v1-var-strip");
+  if (vs) {
+    const items = [
+      ["raw", "Raw", rk.roc_auc, rk.jitter_roc, false],
+      ["rule", "Rule", rlk.roc_auc, rlk.jitter_roc, false],
+      ["global", "Global", d.variants.global.kpi?.roc_auc, d.variants.global.kpi?.jitter_roc, true],
+      ["scratch", "Scratch(個別)", d.variants.scratch.kpi?.roc_auc, d.variants.scratch.kpi?.jitter_roc, true],
+      ["warmstart", "Warm-Start(適応)", d.variants.warmstart.kpi?.roc_auc, d.variants.warmstart.kpi?.jitter_roc, true],
+    ];
+    const maxR = Math.max(...items.map(it => it[2] ?? 0));
+    vs.innerHTML = `<span class="grp" style="margin-left:0;">この戦略の学習変種比較 (${v1Arch==="orig"?"Orig D=512":"Sem 32d"}):</span>` +
+      items.map(([key, lbl, roc, jit, clickable]) => {
+        const isBest = roc != null && Math.abs(roc - maxR) < 1e-6;
+        const isSel = key === vk;
+        const style = isSel ? "background:var(--accent);color:#fff;border-color:var(--accent);" : (isBest ? "border-color:var(--accent2);color:var(--accent2);" : "");
+        const click = clickable ? `onclick="document.getElementById('v1-var').value='${key}';renderV1();"` : "";
+        return `<button class="tp" style="${style}${clickable?"":"cursor:default;opacity:0.85;"}" ${click}>${isBest?"★":""}${lbl}: <strong>${roc!=null?roc.toFixed(3):"-"}</strong> <span style="font-size:8.8px;opacity:0.85;">(Jit ${jit!=null?jit.toFixed(3):"-"})</span></button>`;
+      }).join("");
+  }
+
+  document.getElementById("v1-lhdr").textContent = `${d.summary.short_label} · ${v1Arch==="orig"?"Original D=512":"Semantic 32d"} [${vk}]`;
+  document.getElementById("v1-lsub").textContent = `F=${vobj.fisher.toFixed(2)} / BD近傍=${vobj.knn15_lift.toFixed(2)}x`;
+  document.getElementById("v1-rsub").textContent = `Raw直接 F=${d.raw_2d.pre_fisher.toFixed(3)} (左右反転混在)`;
+
+  const opts = { colorMode: cm, cluster_c4: pl.cluster_c4, outcome_4way: pl.outcome_4way, air_yards: pl.air_yards, vlev_throw_yd: pl.vlev_throw_yd };
+  hitV1L = drawScatter(document.getElementById("cv-v1-model"), vobj.umap_euc_x, vobj.umap_euc_y, pl.y_bd, pl.row_idx, pl.off_team, pl.def_team, pl.yards, pl.epa, pl.pass_result, opts);
+  hitV1R = drawScatter(document.getElementById("cv-v1-raw"), d.raw_2d.pre_umap_x, d.raw_2d.pre_umap_y, pl.y_bd, pl.row_idx, pl.off_team, pl.def_team, pl.yards, pl.epa, pl.pass_result, { colorMode: "bd", air_yards: pl.air_yards, vlev_throw_yd: pl.vlev_throw_yd });
+
+  const box = document.getElementById("v1-clusters"); box.innerHTML = "";
+  (d.cluster_profile?.clusters || []).forEach((cl, ci) => {
+    const s = cl.stats, rs = cl.representative_plays?.success?.[0], rf = cl.representative_plays?.failure?.[0];
+    const div = document.createElement("div"); div.className = "cl-card"; div.style.borderTopColor = CL_COLS[ci];
+    div.innerHTML = `
+      <h4><span>${cl.code}: ${cl.name_ja}</span><span class="sub">n=${s.n}</span></h4>
+      <div class="cl-kv">
+        <span>崩壊率: <strong style="color:var(--danger);">${(s.bd_rate*100).toFixed(1)}%</strong></span>
+        <span>EPA: <strong style="color:${s.mean_epa>=0?'var(--accent2)':'var(--warn)'};">${s.mean_epa>=0?'+':''}${s.mean_epa.toFixed(2)}</strong></span>
+        <span>成功率: <strong>${(s.comp_rate*100).toFixed(1)}%</strong></span>
+        <span>罠パス: <strong style="color:var(--warn);">${(s.trap_comp_rate*100).toFixed(1)}%</strong></span>
+        <span>AirYd: <strong>${s.means.air_yards.toFixed(1)}</strong></span>
+        <span>VLev: <strong>${s.means.vlev_throw_yd>=0?'+':''}${s.means.vlev_throw_yd.toFixed(1)}yd</strong></span>
+      </div>
+      <div class="row" style="margin-top:2px;">
+        ${rs ? `<button class="btn" style="flex:1;padding:2px 4px;font-size:9px;border-color:#10b981;" onclick="loadPlay(${rs.row_idx})">▶ 崩壊 (${rs.yards}yd)</button>` : ""}
+        ${rf ? `<button class="btn" style="flex:1;padding:2px 4px;font-size:9px;border-color:#f59e0b;" onclick="loadPlay(${rf.row_idx})">▶ 罠/敗 (${rf.yards}yd)</button>` : ""}
+      </div>`;
+    box.appendChild(div);
+  });
+}
+
+// VIEW 2
+async function renderV2() {
+  if (!V2C[v2Arch][v2Rc]) V2C[v2Arch][v2Rc] = await (await fetch(`/api/route/${v2Rc}?arch=${v2Arch}`)).json();
+  const d = V2C[v2Arch][v2Rc], pl = d.plays, cm = document.getElementById("v2-color").value;
+  const df = document.getElementById("v2-dfilt").value, rm = document.getElementById("v2-rmode").value;
+  const keep = [];
+  for (let i = 0; i < pl.row_idx.length; i++) {
+    const dv = pl.disguise_4way[i];
+    if (df === "all" || (df === "static" && (dv === 0 || dv === 1)) || (df === "disguised" && (dv === 2 || dv === 3)) || df === String(dv)) keep.push(i);
+  }
+  const pk = arr => keep.map(i => arr[i]);
+  const selV2 = document.getElementById("v2-var")?.value || "best";
+  const vk2 = selV2 === "best" ? d.best_variant : selV2;
+  const rv = d.variants?.[vk2] || d.model_2d;
+  const modRoc = rv.roc_auc != null ? rv.roc_auc : d.metrics_bd.model;
+  document.getElementById("v2-note").textContent = `${d.cohort.title_ja} (表示 ${keep.length}/${d.cohort.n}) · ROC: ${vk2}=${modRoc.toFixed(3)} / Glob=${d.variants.global.roc_auc.toFixed(3)} / Warm=${d.variants.warmstart.roc_auc.toFixed(3)} / Rule=${d.metrics_bd.rule.toFixed(3)}`;
+  document.getElementById("v2-lhdr").textContent = `${d.cohort.short} · ${v2Arch==="orig"?"Orig D=512":"Sem 32d"} [${vk2}]`;
+  document.getElementById("v2-lsub").textContent = `F=${rv.fisher.toFixed(2)} / BD近傍=${rv.knn15_lift.toFixed(2)}x`;
+  hitV2 = drawScatter(document.getElementById("cv-v2-umap"), pk(rv.x), pk(rv.y), pk(pl.y_bd), pk(pl.row_idx), pk(pl.off_team), pk(pl.def_team), pk(pl.yards), pk(pl.epa), pk(pl.pass_result), { colorMode: cm, cluster_c4: pk(pl.cluster_c4), disguise_4way: pk(pl.disguise_4way), target_route: pk(pl.target_route), air_yards: pk(pl.air_yards), vlev_throw_yd: pk(pl.vlev_throw_yd) });
+
+  // Right Heatmap
+  const { ctx, w, h } = setupCv(document.getElementById("cv-v2-heat"));
+  if (rm === "st") {
+    const srt = d.st_role_time, rsh = CAT.role_labels.short, mat = srt.role_time_delta_disc;
+    const h1 = srt.top_hotspots_prethrow?.[0];
+    document.getElementById("v2-rhdr").textContent = `${d.cohort.short} 役割(10)×時間(T1-16) 厳密寄与 (ΔS=崩壊−阻止)`;
+    document.getElementById("v2-rsub").textContent = h1 ? `投球前1位: ${h1.role_short}@T${h1.tau+1} (ROC13=${srt.cv_13_full_roc.toFixed(3)})` : "";
+    const vmax = Math.max(0.06, ...mat.flatMap(r => r.map(v => Math.abs(v))));
+    const pad = { l: 96, r: 8, t: 14, b: 22 }, cw = (w - pad.l - pad.r) / 16, ch = (h - pad.t - pad.b) / 10;
+    for (let r = 0; r < 10; r++) {
+      ctx.fillStyle = r < 5 ? (isLight()?"#b91c1c":"#fca5a5") : (isLight()?"#1d4ed8":"#93c5fd");
+      ctx.font = "8.4px sans-serif"; ctx.textAlign = "right"; ctx.fillText(rsh[r], pad.l - 5, pad.t + r * ch + ch * 0.65);
+      for (let t = 0; t < 16; t++) {
+        const v = mat[r][t], a = Math.min(1, Math.abs(v) / vmax);
+        ctx.fillStyle = v >= 0 ? `rgba(220,38,38,${0.08 + 0.85 * a})` : `rgba(37,99,235,${0.08 + 0.85 * a})`;
+        ctx.fillRect(pad.l + t * cw, pad.t + r * ch, cw - 0.5, ch - 0.5);
+      }
+    }
+    ctx.strokeStyle = cssVar("--text"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pad.l, pad.t + 5 * ch); ctx.lineTo(w - pad.r, pad.t + 5 * ch); ctx.stroke();
+    const tx = pad.l + (srt.median_tau_thr + 0.5) * cw;
+    ctx.strokeStyle = "#06b6d4"; ctx.setLineDash([4,3]); ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(tx, pad.t); ctx.lineTo(tx, h - pad.b); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#06b6d4"; ctx.font = "bold 7.6px sans-serif"; ctx.textAlign = "center"; ctx.fillText(`Throw~T${srt.median_tau_thr+1}`, tx, pad.t - 3);
+    (srt.top_hotspots_abs || []).slice(0, 3).forEach(hs => {
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8; ctx.strokeRect(pad.l + hs.tau * cw, pad.t + hs.role_id * ch, cw, ch);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 8px sans-serif"; ctx.fillText("★", pad.l + (hs.tau + 0.5) * cw, pad.t + (hs.role_id + 0.68) * ch);
+    });
+    for (let t = 0; t < 16; t += 2) { ctx.fillStyle = cssVar("--muted"); ctx.font = "7.6px sans-serif"; ctx.fillText(`T${t+1}`, pad.l + (t + 0.5) * cw, h - 7); }
+    ctx.textAlign = "left";
+  } else {
+    document.getElementById("v2-rhdr").textContent = "公式6ルート概念 × 4カバレッジ偽装 相性表";
+    document.getElementById("v2-rsub").textContent = "EPA(色) / 崩壊率% / n";
+    const dm = CAT.disguise_matrix_6x4, rcs = Object.keys(dm), dks = CAT.disguise_labels.keys;
+    const pad = { l: 108, r: 8, t: 8, b: 26 }, cw = (w - pad.l - pad.r) / 4, ch = (h - pad.t - pad.b) / 6;
+    rcs.forEach((rc, i) => {
+      ctx.fillStyle = cssVar("--text"); ctx.font = "8.8px sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(rc.replace(/RC\d_/, "").slice(0, 15), pad.l - 5, pad.t + i * ch + ch * 0.58);
+      dks.forEach((dk, j) => {
+        const c = dm[rc][dk], e = c.mean_epa, norm = Math.min(1, Math.abs(e) / 0.35);
+        ctx.fillStyle = e >= 0 ? `rgba(16,185,129,${0.22 + 0.68 * norm})` : `rgba(220,38,38,${0.22 + 0.68 * norm})`;
+        ctx.fillRect(pad.l + j * cw, pad.t + i * ch, cw - 1, ch - 1);
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 9px sans-serif";
+        ctx.fillText(`EPA ${e>=0?'+':''}${e.toFixed(2)}`, pad.l + j * cw + cw / 2, pad.t + i * ch + ch * 0.44);
+        ctx.font = "7.6px sans-serif"; ctx.fillStyle = "#fef08a";
+        ctx.fillText(`BD ${(c.bd_rate*100).toFixed(1)}% (n=${c.n})`, pad.l + j * cw + cw / 2, pad.t + i * ch + ch * 0.78);
+      });
+    });
+    ["Static 1H", "Static 2H", "2H→1H Rob", "1H→2H Inv"].forEach((l, j) => { ctx.fillStyle = j>=2 ? cssVar("--purple") : cssVar("--muted"); ctx.textAlign = "center"; ctx.font = "bold 8.5px sans-serif"; ctx.fillText(l, pad.l + j * cw + cw / 2, h - 8); });
+    ctx.textAlign = "left";
+  }
+
+  // Within-Route C1-C4 Cards
+  const cbox = document.getElementById("v2-clusters"); cbox.innerHTML = "";
+  document.getElementById("v2-chdr").textContent = `${d.cohort.short} 内 C1〜C4 サブクラスタ（主ターゲット経路・罠パス率・偽装遭遇率）`;
+  d.cluster_profile.clusters.forEach((cl, ci) => {
+    const s = cl.stats, tr = (s.top_target_routes || []).slice(0, 3).map(r => `${r.route}:${Math.round(r.pct*100)}%`).join(" ");
+    const rs = cl.representative_plays?.success?.[0], rf = cl.representative_plays?.failure?.[0];
+    const div = document.createElement("div"); div.className = "cl-card"; div.style.borderTopColor = CL_COLS[ci];
+    div.innerHTML = `
+      <h4><span>${cl.code}: ${cl.name_ja}</span><span class="sub">n=${s.n}</span></h4>
+      <div class="cl-kv">
+        <span>崩壊: <strong style="color:var(--danger);">${(s.bd_rate*100).toFixed(1)}%</strong></span>
+        <span>EPA: <strong style="color:${s.mean_epa>=0?'var(--accent2)':'var(--warn)'};">${s.mean_epa>=0?'+':''}${s.mean_epa.toFixed(2)}</strong></span>
+        <span>罠パス: <strong style="color:var(--warn);">${(s.trap_comp_rate*100).toFixed(1)}%</strong></span>
+        <span>偽装率: <strong style="color:var(--purple);">${(s.disguised_rate*100).toFixed(1)}%</strong></span>
+        <span style="grid-column:span 2;color:var(--accent);">Target: <strong>${tr}</strong></span>
+      </div>
+      <div class="row" style="margin-top:2px;">
+        ${rs ? `<button class="btn" style="flex:1;padding:2px 4px;font-size:9px;border-color:#10b981;" onclick="loadPlay(${rs.row_idx})">▶ 成功 (${rs.target_route})</button>` : ""}
+        ${rf ? `<button class="btn" style="flex:1;padding:2px 4px;font-size:9px;border-color:#f59e0b;" onclick="loadPlay(${rf.row_idx})">▶ 罠/敗 (${rf.target_route})</button>` : ""}
+      </div>`;
+    cbox.appendChild(div);
+  });
+
+  // Twin-Route Pairs
+  const tbox = document.getElementById("v2-twins"); tbox.innerHTML = "";
+  d.twin_pairs.forEach(tp => {
+    const div = document.createElement("div"); div.className = "twin-card";
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;"><strong>${tp.off_form} · Sim=${tp.sim.toFixed(3)}${tp.exact_combo_match?' [完全一致]':''}</strong><span style="color:var(--accent);font-size:9.3px;">${tp.bd_combo}</span></div>
+      <div class="row">
+        <button class="btn" style="flex:1;font-size:9.2px;border-color:#dc2626;" onclick="loadPlay(${tp.bd_idx})">▶ 崩壊: ${tp.bd_teams} (${tp.bd_res})</button>
+        <button class="btn" style="flex:1;font-size:9.2px;border-color:#0284c7;" onclick="loadPlay(${tp.stop_idx})">▶ 阻止: ${tp.stop_teams} (${tp.stop_res})</button>
+      </div>`;
+    tbox.appendChild(div);
+  });
+}
+
+// VIEW 3: LIVE 4D TULCA LAB
+function renderLabChips() {
+  const box = document.getElementById("lab-chips"); box.innerHTML = "";
+  CAT.node_names.forEach((nm, i) => {
+    const sp = document.createElement("span"); sp.className = "chip" + (labNodes.has(i) ? " on" : "");
+    sp.textContent = nm.replace("Off_","O").replace("Def_","D");
+    sp.onclick = () => { if (labNodes.has(i) && labNodes.size > 2) labNodes.delete(i); else labNodes.add(i); renderLabChips(); runLive(); };
+    box.appendChild(sp);
+  });
+}
+function setLabNodes(arr) { labNodes = new Set(arr); renderLabChips(); runLive(); }
+function setLabTime(s, e) { document.getElementById("lab-ts").value = s; document.getElementById("lab-te").value = e; onLabTime(); }
+function onLabTime() {
+  let s = +document.getElementById("lab-ts").value, e = +document.getElementById("lab-te").value;
+  if (e <= s) { e = Math.min(16, s + 1); document.getElementById("lab-te").value = e; }
+  document.getElementById("lab-tlbl").textContent = `T${s}〜T${e}`;
+  runLive();
+}
+async function runLive() {
+  const body = {
+    tactic_id: document.getElementById("lab-tactic").value,
+    arch: document.getElementById("lab-arch").value,
+    model_variant: document.getElementById("lab-var").value,
+    target_mode: document.getElementById("lab-target").value,
+    pos_indices: Array.from(labNodes),
+    time_start: +document.getElementById("lab-ts").value,
+    time_end: +document.getElementById("lab-te").value,
+    mode: document.getElementById("lab-mode").value,
+    proj_method: document.getElementById("lab-proj").value,
+  };
+  const r = await fetch("/api/live_tulca", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) { const er = await r.json(); alert(er.detail || "エラー"); return; }
+  labData = await r.json(); drawLab();
+}
+function drawBars(cv, labels, vals, col) {
+  const { ctx, w, h } = setupCv(cv);
+  const pad = { l: 26, r: 8, t: 12, b: 32 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxV = Math.max(0.15, ...vals);
+  const bw = pw / labels.length;
+  vals.forEach((v, i) => {
+    const bh = (v / maxV) * ph, x = pad.l + i * bw + 1, y = pad.t + ph - bh;
+    ctx.fillStyle = col; ctx.fillRect(x, y, Math.max(2, bw - 2), bh);
+    if (labels.length <= 16) {
+      ctx.save(); ctx.translate(x + bw / 2, pad.t + ph + 4); ctx.rotate(-0.5);
+      ctx.fillStyle = cssVar("--muted"); ctx.font = "7.5px sans-serif"; ctx.textAlign = "right"; ctx.fillText(labels[i], 0, 0); ctx.restore();
+    }
+  });
+  ctx.fillStyle = cssVar("--muted"); ctx.font = "7.5px sans-serif"; ctx.textAlign = "right";
+  ctx.fillText(maxV.toFixed(2), pad.l - 3, pad.t + 6); ctx.fillText("0", pad.l - 3, pad.t + ph); ctx.textAlign = "left";
+}
+function drawLab() {
+  const d = labData;
+  document.getElementById("lab-lat").textContent = `${d.latency_ms}ms`;
+  document.getElementById("lab-sub").textContent = `N=${d.n_plays} (正例=${d.n_pos}) | F=${d.fisher_2d.toFixed(3)} | ROC=${d.roc_auc.toFixed(3)} | PR=${d.pr_auc.toFixed(3)}`;
+  document.getElementById("lab-bfpar").textContent = `BFPAR=${((1 - d.e_pos[0]) * 100).toFixed(1)}%`;
+  hitLab = drawScatter(document.getElementById("cv-lab"), d.x, d.y, d.y_bin, d.row_idx, d.off_team, d.def_team, d.yards, d.epa, d.pass_result, { colorMode: "bd", l0: d.c0_label, l1: d.c1_label });
+  drawBars(document.getElementById("cv-lab-epos"), CAT.node_names.map(s => s.replace("Off_","O").replace("Def_","D")), d.e_pos, "#10b981");
+  drawBars(document.getElementById("cv-lab-etime"), Array.from({length:16}, (_, i) => `T${i+1}`), d.e_time, "#0284c7");
+
+  const { ctx, w, h } = setupCv(document.getElementById("cv-lab-corr"));
+  const pad = { l: 92, r: 34, t: 10, b: 10 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const rows = d.physical_correlations, rh = ph / rows.length, mx = v => pad.l + ((v + 1) / 2) * pw;
+  ctx.strokeStyle = cssVar("--grid"); ctx.beginPath(); ctx.moveTo(mx(0), pad.t); ctx.lineTo(mx(0), h - pad.b); ctx.stroke();
+  rows.forEach((it, i) => {
+    const y = pad.t + i * rh, x0 = mx(0), xv = mx(it.r);
+    ctx.fillStyle = it.r >= 0 ? "#ef4444" : "#0284c7";
+    ctx.fillRect(Math.min(x0, xv), y + rh * 0.22, Math.abs(xv - x0), Math.max(4, rh * 0.56));
+    ctx.fillStyle = cssVar("--text"); ctx.font = "8px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(it.name.replace("nearest_opp_","opp_").replace("pass_lane_","lane_"), pad.l - 4, y + rh * 0.65);
+    ctx.fillStyle = cssVar("--muted"); ctx.textAlign = "left"; ctx.fillText((it.r>=0?'+':'')+it.r.toFixed(2), pad.l + pw + 3, y + rh * 0.65);
+  });
+}
+
+// VIEW 4: BENCHMARKS, PER-STRATEGY TABLES & 10 CURATED FIGURES
+function setV4Tab(t) {
+  v4Tab = t;
+  ["tac","rte","12","abl"].forEach(k => document.getElementById("v4t-"+k)?.classList.toggle("active", k===t));
+  document.getElementById("v4-subctrl").style.display = t === "tac" ? "flex" : "none";
+  renderV4Tables();
+}
+function jumpToV1(tid, arch) {
+  v1Tid = tid; v1Arch = arch;
+  document.getElementById("v1-a-orig").classList.toggle("active", arch==="orig");
+  document.getElementById("v1-a-sem").classList.toggle("active", arch==="sem");
+  document.querySelectorAll("#v1-pills .tp").forEach(x => x.classList.toggle("active", x.dataset.tid === tid));
+  showView("v1", document.querySelectorAll(".nav-btn")[0]);
+}
+function renderV4Tables() {
+  const tbl = document.getElementById("v4-tbl");
+  if (v4Tab === "tac") {
+    const a = document.getElementById("v4-arch").value, m = document.getElementById("v4-met").value;
+    const fmt = v => v == null ? "-" : (m === "lift_top10" ? `${v.toFixed(2)}x` : v.toFixed(3));
+    let html = `<thead><tr><th>戦術 (N)</th><th>Raw</th><th>Rule</th><th>Global</th><th>Scratch(個別)</th><th>Warm-Start(適応)</th><th>Best</th></tr></thead><tbody>`;
+    CAT.per_tactic_variants.forEach(t => {
+      const ms = t.models, vr = ms.raw[m], vru = ms.rule[m], vg = ms[`${a}_global`][m], vs = ms[`${a}_scratch`][m], vw = ms[`${a}_warmstart`][m];
+      const best = Math.max(...[vr, vru, vg, vs, vw].filter(x => x != null));
+      const bLbl = vg===best?"Glob":(vs===best?"Scra":(vw===best?"Warm":(vru===best?"Rule":"Raw")));
+      html += `<tr style="cursor:pointer;" onclick="jumpToV1('${t.id}','${a}')"><td><strong>${t.short_label}</strong> <span class="sub">(${t.n_plays})</span></td><td class="${vr===best?'win':''}">${fmt(vr)}</td><td class="${vru===best?'win':''}">${fmt(vru)}</td><td class="${vg===best?'win':''}">${fmt(vg)}</td><td class="${vs===best?'win':''}">${fmt(vs)}</td><td class="${vw===best?'win':''}">${fmt(vw)}</td><td class="win">${bLbl}</td></tr>`;
+    });
+    tbl.innerHTML = html + `</tbody>`;
+  } else if (v4Tab === "rte") {
+    let html = `<thead><tr><th>ルートコホート (N)</th><th>Raw</th><th>Rule</th><th>Sem Glob</th><th>Sem Warm</th><th>Orig Glob</th><th>Orig Warm</th></tr></thead><tbody>`;
+    CAT.per_route_variants.forEach(c => {
+      const ms = c.models, vs = ["raw","rule","sem_global","sem_route_warm","orig_global","orig_route_warm"].map(k => ms[k].roc_auc);
+      const best = Math.max(...vs);
+      html += `<tr><td><strong>${c.short}</strong> <span class="sub">(${c.n})</span></td>` + vs.map(v => `<td class="${v===best?'win':''}">${v.toFixed(3)}</td>`).join("") + `</tr>`;
+    });
+    tbl.innerHTML = html + `</tbody>`;
+  } else if (v4Tab === "12") {
+    let html = `<thead><tr><th>条件</th><th>Raw</th><th>Rule</th><th>Sem Best</th><th>Orig Best</th></tr></thead><tbody>`;
+    [...CAT.grand_12_leaderboard].sort((a,b)=>Math.max(b.raw,b.rule,b.sem_best,b.orig_best)-Math.max(a.raw,a.rule,a.sem_best,a.orig_best)).forEach(r => {
+      const best = Math.max(r.raw, r.rule, r.sem_best, r.orig_best);
+      html += `<tr><td>${r.label}</td><td>${r.raw.toFixed(3)}</td><td>${r.rule.toFixed(3)}</td><td class="${r.sem_best===best?'win':''}">${r.sem_best.toFixed(3)}</td><td class="${r.orig_best===best?'win':''}">${r.orig_best.toFixed(3)}</td></tr>`;
+    });
+    tbl.innerHTML = html + `</tbody>`;
+  } else {
+    let html = `<thead><tr><th>設定</th><th>Raw Fisher</th><th>Sem Fisher</th><th>Sem ROC</th></tr></thead><tbody>`;
+    CAT.ablation_rows.forEach(r => {
+      html += `<tr><td>${r.label}</td><td>${r.raw_f?.toFixed(3)??'-'}</td><td class="win">${r.sem_f?.toFixed(3)??'-'}</td><td>${r.sem_roc?.toFixed(3)??'-'}</td></tr>`;
+    });
+    tbl.innerHTML = html + `</tbody>`;
+  }
+}
+function renderV4() {
+  renderV4Tables();
+  const rm = CAT.route_macro_10, d2a = CAT.task_d2_pooled.robber_2h_to_1h, d2b = CAT.task_d2_pooled.invert_1h_to_2h;
+  document.getElementById("v4-highlights").innerHTML = `
+    <div><strong>10ルート固定平均ROC:</strong> Sem <span class="win">${rm.sem_best}</span> / Orig <span class="win">${rm.orig_best}</span> &gt; Raw ${rm.raw} &gt; Rule ${rm.rule}</div>
+    <div><strong>偽装方向 2H→1H Robber:</strong> Orig <span class="win">${d2a.orig_global.roc_auc.toFixed(3)}</span> (Jitter ${d2a.orig_global.shift_jitter_roc.toFixed(3)}) vs Rule ${d2a.rule.roc_auc.toFixed(3)} (${d2a.rule.shift_jitter_roc.toFixed(3)})</div>
+    <div><strong>偽装方向 1H→2H Invert:</strong> Orig <span class="win">${d2b.orig_global.roc_auc.toFixed(3)}</span> (Jitter ${d2b.orig_global.shift_jitter_roc.toFixed(3)}) vs Rule ${d2b.rule.roc_auc.toFixed(3)} (${d2b.rule.shift_jitter_roc.toFixed(3)})</div>
+    <div><strong>寄与マップ保存誤差:</strong> Orig <code>${CAT.meta.conservation_err_orig.toExponential(2)}</code> / Sem <code>${CAT.meta.conservation_err_sem.toExponential(2)}</code></div>
+    <div><strong>対象母集団:</strong> No-Blitz <code>N=${CAT.meta.n_plays}</code> / 公式ルート <code>${CAT.meta.n_route_tagged}</code> / 偽装率 <code>${(CAT.meta.disguise_rate*100).toFixed(1)}%</code></div>
+    <div class="sub">※ 11戦術の行をクリックすると View 1 で該当戦術を開きます。</div>
+  `;
+  const fb = document.getElementById("fig-btns"); fb.innerHTML = "";
+  CAT.paper_figures.forEach((fg, i) => {
+    const b = document.createElement("button"); b.className = "btn" + (i === 0 ? " active" : "");
+    b.textContent = fg.num; b.onclick = () => selectFig(fg, b); fb.appendChild(b);
+  });
+  selectFig(CAT.paper_figures[0], fb.firstChild);
+}
+function selectFig(fg, btn) {
+  document.querySelectorAll("#fig-btns .btn").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+  document.getElementById("fig-title").textContent = `${fg.num} [${fg.section}] ${fg.title}`;
+  document.getElementById("fig-cap").textContent = fg.caption;
+  const url = `/api/figure/${fg.key}`;
+  document.getElementById("fig-img").src = url;
+  document.getElementById("fig-dl").href = url;
+  document.getElementById("fig-dl").download = `${fg.key}.png`;
+}
+
+// RIGHT PERSISTENT 1:1 NFL FIELD & EXACT ATTRIBUTION DOCK
+async function loadPlay(rowIdx) {
+  const r = await fetch(`/api/play/${rowIdx}`); if (!r.ok) return;
+  curPlay = await r.json();
+  document.getElementById("d-badge").textContent = `Play #${rowIdx} (${curPlay.durationSec}s)`;
+  document.getElementById("d-teams").textContent = `W${curPlay.week} ${curPlay.offTeam} vs ${curPlay.defTeam} (${curPlay.down}&${curPlay.yardsToGo})`;
+  const outEl = document.getElementById("d-out");
+  outEl.textContent = `${curPlay.passResult} | ${curPlay.yards}yd | EPA ${curPlay.epa>=0?'+':''}${curPlay.epa}`;
+  outEl.style.color = curPlay.isBreakdown ? "var(--danger)" : "var(--accent)";
+  const bg = document.getElementById("d-badges"); bg.style.display = "flex";
+  bg.innerHTML = `<span>攻:<strong>${curPlay.offForm}</strong></span><span>|</span><span>守:<strong>${curPlay.defShell}</strong></span><span>|</span><span style="color:var(--purple);">偽装:<strong>${curPlay.disguiseMode.replace("Disguise_","").replace("_to_","→").replace("Static_","Stat ")}</strong></span><span>|</span><span style="color:var(--warn);">Tgt:<strong>${curPlay.targetRoute}</strong></span>`;
+  document.getElementById("d-desc").textContent = curPlay.description;
+  const dk = getDockArch() === "sem" ? curPlay.stAttr.decisive_sem : curPlay.stAttr.decisive_orig;
+  selCell = curPlay.isBreakdown ? dk.pre_pos : dk.pre_neg;
+  curFrame = 63; document.getElementById("sl-f").value = 63; updFrame(); drawPlaySt(); drawField();
+}
+function setMask(m) { curMask = m; ["all","noball","def","off"].forEach(k => document.getElementById("vm-"+k).classList.toggle("active", k===m)); drawField(); }
+function toggleHl() { hlOn = !hlOn; const b = document.getElementById("btn-hl"); b.classList.toggle("active", hlOn); b.textContent = hlOn ? "強調ON" : "強調OFF"; drawPlaySt(); drawField(); }
+function jumpDec(kind) {
+  if (!curPlay?.stAttr) return;
+  const dk = getDockArch() === "sem" ? curPlay.stAttr.decisive_sem : curPlay.stAttr.decisive_orig;
+  selCell = dk[kind]; hlOn = true; document.getElementById("btn-hl").classList.add("active"); document.getElementById("btn-hl").textContent = "強調ON";
+  curFrame = Math.min(63, selCell.tau * 4 + 2); document.getElementById("sl-f").value = curFrame; updFrame(); drawPlaySt(); drawField();
+}
+function onScrub() { curFrame = +document.getElementById("sl-f").value; updFrame(); drawPlaySt(); drawField(); }
+function updFrame() { document.getElementById("d-frame").textContent = `T${Math.min(16, Math.floor(curFrame/4)+1)} (${curFrame+1}/64)`; }
+function toggleAnim() {
+  const b = document.getElementById("btn-play");
+  if (animId) { clearInterval(animId); animId = null; b.textContent = "▶ 再生"; }
+  else {
+    if (curFrame >= 63) curFrame = 0; b.textContent = "⏸ 停止";
+    animId = setInterval(() => { curFrame++; if (curFrame >= 64) { curFrame = 63; clearInterval(animId); animId = null; b.textContent = "▶ 再生"; } document.getElementById("sl-f").value = curFrame; updFrame(); drawPlaySt(); drawField(); }, 48);
+  }
+}
+function drawPlaySt() {
+  const { ctx, w, h } = setupCv(document.getElementById("cv-play-st"));
+  if (!curPlay?.stAttr) { ctx.fillStyle = cssVar("--muted"); ctx.font = "9px sans-serif"; ctx.fillText("プレー未選択", 10, h/2); return; }
+  const sa = curPlay.stAttr, mat = getDockArch() === "sem" ? sa.s_sem : sa.s_orig;
+  const vmax = Math.max(0.10, ...mat.flatMap(r => r.map(v => Math.abs(v))));
+  const pad = { l: 56, r: 4, t: 4, b: 14 }, cw = (w - pad.l - pad.r) / 16, ch = (h - pad.t - pad.b) / 13;
+  for (let p = 0; p < 13; p++) {
+    const v = p + 1, isO = v <= 6;
+    const rt = (v >= 2 && v <= 6 && curPlay.offRoutes[v] && curPlay.offRoutes[v] !== "NONE") ? `:${curPlay.offRoutes[v].slice(0,4)}` : "";
+    ctx.fillStyle = isO ? (isLight()?"#b91c1c":"#fca5a5") : (isLight()?"#1d4ed8":"#93c5fd");
+    ctx.font = "6.8px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText((v===1?"QB":(isO?`O${v-1}`:`D${v-6}`))+rt, pad.l - 3, pad.t + p * ch + ch * 0.78);
+    for (let t = 0; t < 16; t++) {
+      const val = mat[p][t], a = Math.min(1, Math.abs(val) / vmax);
+      ctx.fillStyle = val >= 0 ? `rgba(220,38,38,${0.08 + 0.86 * a})` : `rgba(37,99,235,${0.08 + 0.86 * a})`;
+      ctx.fillRect(pad.l + t * cw, pad.t + p * ch, cw - 0.4, ch - 0.4);
+    }
+  }
+  const tx = pad.l + (sa.tau_thr + 0.5) * cw;
+  ctx.strokeStyle = "#06b6d4"; ctx.setLineDash([2,2]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tx, pad.t); ctx.lineTo(tx, h - pad.b); ctx.stroke(); ctx.setLineDash([]);
+  const fx = pad.l + (curFrame / 4) * cw;
+  ctx.strokeStyle = isLight() ? "rgba(15,23,42,0.55)" : "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.0; ctx.beginPath(); ctx.moveTo(fx, pad.t); ctx.lineTo(fx, h - pad.b); ctx.stroke();
+  if (selCell) {
+    ctx.strokeStyle = selCell.val >= 0 ? "#facc15" : "#22d3ee"; ctx.lineWidth = 1.8;
+    ctx.strokeRect(pad.l + selCell.tau * cw, pad.t + (selCell.v - 1) * ch, cw, ch);
+    document.getElementById("d-st-lbl").textContent = `${selCell.v===1?'QB':(selCell.v<=6?`O${selCell.v-1}`:`D${selCell.v-6}`)}@T${selCell.tau+1} (${selCell.val>=0?'+':''}${selCell.val.toFixed(2)})`;
+  }
+  for (let t = 0; t < 16; t += 3) { ctx.fillStyle = cssVar("--muted"); ctx.font = "6.8px sans-serif"; ctx.textAlign = "center"; ctx.fillText(`T${t+1}`, pad.l + (t + 0.5) * cw, h - 3); }
+  ctx.textAlign = "left";
+}
+function drawField() {
+  const cv = document.getElementById("cv-field"), r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(100, Math.floor(r.width)), h = Math.max(100, Math.floor(r.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = cssVar("--field-bg"); ctx.fillRect(0, 0, w, h);
+  if (!curPlay) return;
+  const vis = curMask==="noball"?new Set([1,2,3,4,5,6,7,8,9,10,11,12,13]):(curMask==="def"?new Set([7,8,9,10,11,12,13]):(curMask==="off"?new Set([1,2,3,4,5,6]):new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13])));
+  const X = curPlay.x, Y = curPlay.y;
+  let minX = -8, maxX = Math.max(22, curPlay.yardsToGo + 6), minY = curPlay.sidelineBottomY - 1, maxY = curPlay.sidelineTopY + 1;
+  for (let t = 0; t < 64; t++) for (let v = 0; v < 14; v++) { if (!vis.has(v)) continue; if (X[t][v] - 3 < minX) minX = X[t][v] - 3; if (X[t][v] + 3 > maxX) maxX = X[t][v] + 3; }
+  const pad = 12, sc = Math.min((w - 2 * pad) / (maxX - minX), (h - 2 * pad) / (maxY - minY));
+  const ox = (w - (maxX - minX) * sc) / 2, oy = (h - (maxY - minY) * sc) / 2;
+  const mx = vx => ox + (vx - minX) * sc, my = vy => oy + (maxY - vy) * sc;
+  ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1;
+  for (let yd = Math.ceil(minX/5)*5; yd <= maxX; yd += 5) { ctx.beginPath(); ctx.moveTo(mx(yd), my(curPlay.sidelineBottomY)); ctx.lineTo(mx(yd), my(curPlay.sidelineTopY)); ctx.stroke(); }
+  ctx.strokeStyle = "#38bdf8"; ctx.setLineDash([4,4]); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(mx(0), my(curPlay.sidelineBottomY)); ctx.lineTo(mx(0), my(curPlay.sidelineTopY)); ctx.stroke();
+  ctx.strokeStyle = "#facc15"; ctx.beginPath(); ctx.moveTo(mx(curPlay.yardsToGo), my(curPlay.sidelineBottomY)); ctx.lineTo(mx(curPlay.yardsToGo), my(curPlay.sidelineTopY)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.beginPath(); ctx.moveTo(mx(minX), my(curPlay.sidelineBottomY)); ctx.lineTo(mx(maxX), my(curPlay.sidelineBottomY)); ctx.moveTo(mx(minX), my(curPlay.sidelineTopY)); ctx.lineTo(mx(maxX), my(curPlay.sidelineTopY)); ctx.stroke();
+
+  for (let v = 0; v < 14; v++) {
+    if (!vis.has(v)) continue;
+    const isB = v === 0, isO = v >= 1 && v <= 6, col = isB ? "#f59e0b" : (isO ? "#ef4444" : "#3b82f6");
+    ctx.strokeStyle = col; ctx.globalAlpha = isB ? 0.9 : 0.65; ctx.lineWidth = isB ? 2 : 1.6;
+    if (isB) ctx.setLineDash([3,3]); ctx.beginPath();
+    for (let t = 0; t <= curFrame; t++) t ? ctx.lineTo(mx(X[t][v]), my(Y[t][v])) : ctx.moveTo(mx(X[t][v]), my(Y[t][v]));
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    const px = mx(X[curFrame][v]), py = my(Y[curFrame][v]);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, isB ? 4.4 : (v===1?5.6:4.6), 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 0.8; ctx.stroke();
+    if (!isB) {
+      const rt = (isO && v >= 2 && curPlay.offRoutes[v] && curPlay.offRoutes[v] !== "NONE") ? `:${curPlay.offRoutes[v]}` : "";
+      ctx.fillStyle = rt ? "#fef08a" : "#fff"; ctx.font = "bold 7.4px sans-serif";
+      ctx.fillText((v===1?"QB":(isO?`O${v-1}`:`D${v-6}`))+rt, px + 6, py + 3);
+    }
+  }
+  if (hlOn && curPlay.stAttr && selCell && vis.has(selCell.v)) {
+    const hv = selCell.v, ht = selCell.tau, f0 = Math.max(0, ht * 4), f1 = Math.min(63, ht * 4 + 3), fm = Math.floor((f0 + f1) / 2);
+    const hc = selCell.val >= 0 ? "#facc15" : "#22d3ee";
+    ctx.save(); ctx.strokeStyle = hc; ctx.globalAlpha = 0.36; ctx.lineWidth = 9; ctx.lineCap = "round";
+    ctx.beginPath(); for (let t = f0; t <= f1; t++) t===f0 ? ctx.moveTo(mx(X[t][hv]), my(Y[t][hv])) : ctx.lineTo(mx(X[t][hv]), my(Y[t][hv])); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineWidth = 3.2; ctx.stroke();
+    const gx = mx(X[fm][hv]), gy = my(Y[fm][hv]);
+    ctx.strokeStyle = hc; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gx, gy, 10, 0, Math.PI * 2); ctx.stroke();
+    const tag = `${hv===1?"QB":(hv<=6?`O${hv-1}`:`D${hv-6}`)}@T${ht+1} ${selCell.val>=0?'+':''}${selCell.val.toFixed(2)}`;
+    ctx.font = "bold 8.5px sans-serif"; const tw = ctx.measureText(tag).width + 8;
+    ctx.fillStyle = hc; ctx.beginPath(); ctx.roundRect(gx + 10, gy - 16, tw, 14, 3); ctx.fill();
+    ctx.fillStyle = "#0f172a"; ctx.fillText(tag, gx + 14, gy - 6); ctx.restore();
+  }
+}
+
+init();
+</script>
+</body>
+</html>

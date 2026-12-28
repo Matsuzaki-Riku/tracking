@@ -1,0 +1,92 @@
+{
+  "cohort": "3x1_Trips_ONLY",
+  "n_plays": 1143,
+  "n_breakdown": 201,
+  "breakdown_rate_pct": 17.59,
+  "trips_left_count": 497,
+  "trips_right_mirrored_count": 646,
+  "median_throw_frame": 44.0,
+  "median_throw_phase": 11.0,
+  "training_logs": {
+    "Sem32d_OrigOrient": {
+      "best_loss": 0.5758201479911804,
+      "elapsed_s": 129.84461116790771
+    },
+    "Sem32d_TripsCanon": {
+      "best_loss": 0.5615507364273071,
+      "elapsed_s": 123.87207126617432
+    },
+    "OrigD512_OrigOrient": {
+      "best_loss": 1.3450759384367201,
+      "elapsed_s": 274.203250169754
+    },
+    "OrigD512_TripsCanon": {
+      "best_loss": 1.294764796892802,
+      "elapsed_s": 262.4603340625763
+    }
+  },
+  "mirror_ablation": {
+    "Raw_OrigOrient_UMAP2D_SideAUC": 0.9964,
+    "Raw_TripsCanon_UMAP2D_SideAUC": 0.51672,
+    "Sem32d_OrigOrient_UMAP2D_SideAUC": 0.99759,
+    "Sem32d_TripsCanon_UMAP2D_SideAUC": 0.5127,
+    "Raw_OrigOrient_MeanPool_SideAUC": 0.9924,
+    "Raw_TripsCanon_MeanPool_SideAUC": 0.56703,
+    "Raw_OrigOrient_UMAP2D_SideFisher": 80.85471,
+    "Raw_TripsCanon_UMAP2D_SideFisher": 0.00484,
+    "Sem32d_TripsCanon_UMAP2D_SideFisher": 0.00212
+  },
+  "post_tulca_umap_metrics": {
+    "OrigD512_TripsCanon": {
+      "bd_fisher": 0.0218,
+      "side_auc": 0.504
+    },
+    "Sem32d_TripsCanon": {
+      "bd_fisher": 0.1245,
+      "side_auc": 0.5406
+    }
+  },
+  "attribution_13x16_summary": {
+    "Sem32d_TripsCanon": {
+      "roc_auc": 0.681,
+      "pr_auc": 0.2875,
+      "max_conservation_err": 2.7755575615628914e-15,
+      "player_abs_share_pct": {
+        "QB": 13.73,
+        "Solo_X": 5.49,
+        "RB_Back": 18.86,
+        "Trips_3_In": 7.47,
+        "Trips_2_Mid": 4.13,
+        "Trips_1_Out": 3.5,
+        "Def1_SoloCB": 7.75,
+        "Def2_WeakLBS": 4.86,
+        "Def3_Mid1": 7.04,
+        "Def4_Mid2": 12.99,
+        "Def5_TripsApex": 5.73,
+        "Def6_TripsSlotS": 2.87,
+        "Def7_TripsOutCB": 5.57
+      }
+    },
+    "OrigD512_TripsCanon": {
+      "roc_auc": 0.5153,
+      "pr_auc": 0.1958,
+      "max_conservation_err": 3.907985046680551e-14,
+      "player_abs_share_pct": {
+        "QB": 1.59,
+        "Solo_X": 7.6,
+        "RB_Back": 2.31,
+        "Trips_3_In": 14.32,
+        "Trips_2_Mid": 11.37,
+        "Trips_1_Out": 3.82,
+        "Def1_SoloCB": 11.99,
+        "Def2_WeakLBS": 7.6,
+        "Def3_Mid1": 3.64,
+        "Def4_Mid2": 14.33,
+        "Def5_TripsApex": 11.4,
+        "Def6_TripsSlotS": 4.97,
+        "Def7_TripsOutCB": 5.05
+      }
+    }
+  },
+  "total_elapsed_s": 1247.8
+}

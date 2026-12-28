@@ -1,0 +1,66 @@
+group_type,route_family_id,defense_key,n_plays,bd_rate_pct,comp_rate_pct,trap_comp_pct,mean_epa,trips_strong_tgt_pct,solo_x_tgt_pct,trips_strong_epa,solo_x_epa,mean_air_yards,mean_sep_throw_yd
+Route_x_Shell,RC1_CurlFlat_Hitch,1High_Press (Cov1/P3),48,8.33,70.83,27.08,0.0794,47.92,35.42,-0.0252,0.248,11.11,3.43
+Route_x_Shell,RC1_CurlFlat_Hitch,1High_Off (Cov3),19,5.26,68.42,42.11,-0.0127,47.37,31.58,0.1699,-0.0877,7.71,5.18
+Route_x_Shell,RC1_CurlFlat_Hitch,2High_Press (Cov2),60,10.0,71.67,25.0,0.11,63.33,20.0,0.1555,0.0625,9.08,4.55
+Route_x_Shell,RC1_CurlFlat_Hitch,2High_Off (Cov4/T2),59,6.78,72.88,30.51,-0.2188,61.02,20.34,-0.3917,0.6836,7.76,5.86
+Route_x_Disguise,RC1_CurlFlat_Hitch,Static_1H,70,8.57,65.71,24.29,0.1256,50.0,34.29,0.0372,0.3389,10.34,4.2
+Route_x_Disguise,RC1_CurlFlat_Hitch,Static_2H,55,5.45,83.64,36.36,-0.0772,60.0,18.18,-0.1175,0.2947,8.04,5.36
+Route_x_Disguise,RC1_CurlFlat_Hitch,Disguise_2H_to_1H,39,7.69,64.1,28.21,-0.0966,64.1,23.08,-0.0941,0.1638,9.4,4.45
+Route_x_Disguise,RC1_CurlFlat_Hitch,Disguise_1H_to_2H,22,13.64,72.73,27.27,-0.1602,59.09,18.18,-0.178,0.0224,6.8,5.39
+Route_Overall,RC1_CurlFlat_Hitch,ALL,186,8.06,71.51,29.03,-0.0147,56.99,25.27,-0.0683,0.269,9.04,4.74
+Route_x_Shell,RC2_FourVerts_PostGo,1High_Press (Cov1/P3),16,37.5,68.75,12.5,0.447,43.75,31.25,0.9123,0.3144,15.8,3.74
+Route_x_Shell,RC2_FourVerts_PostGo,1High_Off (Cov3),14,21.43,64.29,14.29,0.0821,21.43,42.86,-0.814,0.4282,14.25,5.62
+Route_x_Shell,RC2_FourVerts_PostGo,2High_Press (Cov2),48,25.0,64.58,18.75,0.3297,54.17,12.5,0.2654,1.114,16.26,5.27
+Route_x_Shell,RC2_FourVerts_PostGo,2High_Off (Cov4/T2),43,18.6,69.77,30.23,-0.2893,32.56,9.3,-0.4484,1.1172,9.69,7.52
+Route_x_Disguise,RC2_FourVerts_PostGo,Static_1H,35,28.57,62.86,20.0,0.2844,48.57,25.71,0.5796,0.1703,16.58,4.83
+Route_x_Disguise,RC2_FourVerts_PostGo,Static_2H,42,26.19,69.05,16.67,0.4217,38.1,9.52,0.3945,2.1582,15.15,6.27
+Route_x_Disguise,RC2_FourVerts_PostGo,Disguise_2H_to_1H,28,17.86,71.43,32.14,-0.2681,39.29,14.29,-0.616,0.631,9.23,6.46
+Route_x_Disguise,RC2_FourVerts_PostGo,Disguise_1H_to_2H,16,18.75,62.5,18.75,-0.5295,37.5,25.0,-0.804,0.6511,10.88,6.34
+Route_Overall,RC2_FourVerts_PostGo,ALL,121,23.97,66.94,21.49,0.0966,41.32,17.36,0.0913,0.7283,13.63,5.91
+Route_x_Shell,RC3_Mesh_Cross,1High_Press (Cov1/P3),103,22.33,61.17,19.42,0.2003,57.28,27.18,0.2189,0.3196,14.64,3.75
+Route_x_Shell,RC3_Mesh_Cross,1High_Off (Cov3),48,14.58,70.83,20.83,0.136,45.83,35.42,0.6898,-0.377,8.92,5.15
+Route_x_Shell,RC3_Mesh_Cross,2High_Press (Cov2),71,26.76,64.79,15.49,0.2665,39.44,35.21,0.9102,-0.1338,12.3,5.03
+Route_x_Shell,RC3_Mesh_Cross,2High_Off (Cov4/T2),57,24.56,78.95,26.32,0.256,45.61,28.07,0.5131,-0.0229,10.85,6.24
+Route_x_Disguise,RC3_Mesh_Cross,Static_1H,135,25.93,65.19,17.78,0.2507,55.56,29.63,0.4706,-0.0566,13.61,4.18
+Route_x_Disguise,RC3_Mesh_Cross,Static_2H,49,14.29,67.35,22.45,-0.215,36.73,30.61,-0.1801,-0.1793,8.03,6.73
+Route_x_Disguise,RC3_Mesh_Cross,Disguise_2H_to_1H,55,21.82,65.45,21.82,0.3263,49.09,32.73,0.5434,0.1544,12.68,4.06
+Route_x_Disguise,RC3_Mesh_Cross,Disguise_1H_to_2H,40,22.5,77.5,22.5,0.4856,37.5,32.5,1.3457,0.0771,12.47,5.71
+Route_Overall,RC3_Mesh_Cross,ALL,279,22.58,67.38,20.07,0.2175,48.39,30.82,0.4957,-0.0136,12.28,4.82
+Route_x_Shell,RC4_Flood_Sail_Out,1High_Press (Cov1/P3),49,20.41,63.27,18.37,0.3373,61.22,28.57,0.0815,0.6149,12.61,3.66
+Route_x_Shell,RC4_Flood_Sail_Out,1High_Off (Cov3),26,15.38,53.85,11.54,-0.1743,42.31,42.31,0.093,-0.2342,11.51,4.2
+Route_x_Shell,RC4_Flood_Sail_Out,2High_Press (Cov2),45,17.78,71.11,31.11,0.0693,68.89,4.44,0.1216,-0.5321,9.08,4.73
+Route_x_Shell,RC4_Flood_Sail_Out,2High_Off (Cov4/T2),62,19.35,70.97,33.87,-0.2108,45.16,14.52,-0.0622,0.5697,9.59,6.98
+Route_x_Disguise,RC4_Flood_Sail_Out,Static_1H,80,17.5,63.75,23.75,0.0032,53.75,32.5,0.0824,0.1941,11.66,4.46
+Route_x_Disguise,RC4_Flood_Sail_Out,Static_2H,36,8.33,75.0,36.11,0.0198,47.22,5.56,-0.0684,2.445,8.31,5.62
+Route_x_Disguise,RC4_Flood_Sail_Out,Disguise_2H_to_1H,42,23.81,69.05,28.57,0.0076,57.14,7.14,0.136,0.8728,9.62,6.32
+Route_x_Disguise,RC4_Flood_Sail_Out,Disguise_1H_to_2H,24,29.17,58.33,12.5,0.0315,66.67,20.83,-0.0093,-0.4918,11.82,4.56
+Route_Overall,RC4_Flood_Sail_Out,ALL,182,18.68,66.48,25.82,0.0112,54.95,19.78,0.055,0.2804,10.55,5.13
+Route_x_Shell,RC5_Dagger_Dig_In,1High_Press (Cov1/P3),28,32.14,75.0,21.43,0.1618,50.0,35.71,0.1141,1.2147,12.09,2.93
+Route_x_Shell,RC5_Dagger_Dig_In,1High_Off (Cov3),21,4.76,66.67,23.81,-0.2352,52.38,9.52,-0.3163,1.0714,9.75,6.75
+Route_x_Shell,RC5_Dagger_Dig_In,2High_Press (Cov2),46,17.39,71.74,26.09,-0.1009,58.7,23.91,-0.1221,-0.243,9.13,4.11
+Route_x_Shell,RC5_Dagger_Dig_In,2High_Off (Cov4/T2),37,21.62,70.27,18.92,0.3326,45.95,32.43,0.3709,0.4412,11.28,4.77
+Route_x_Disguise,RC5_Dagger_Dig_In,Static_1H,53,22.64,62.26,11.32,0.0856,54.72,30.19,0.0725,0.8885,13.39,3.93
+Route_x_Disguise,RC5_Dagger_Dig_In,Static_2H,38,18.42,86.84,34.21,0.0292,57.89,15.79,-0.1432,0.1498,7.7,4.98
+Route_x_Disguise,RC5_Dagger_Dig_In,Disguise_2H_to_1H,28,10.71,57.14,21.43,-0.1467,46.43,32.14,-0.0811,-0.2491,10.09,4.32
+Route_x_Disguise,RC5_Dagger_Dig_In,Disguise_1H_to_2H,13,30.77,92.31,38.46,0.4399,38.46,30.77,0.646,1.0097,7.37,5.45
+Route_Overall,RC5_Dagger_Dig_In,ALL,132,19.7,71.21,22.73,0.055,52.27,26.52,0.0163,0.4832,10.46,4.46
+Route_x_Shell,RC6_Slant_Flat_Quick,1High_Press (Cov1/P3),95,16.84,70.53,23.16,0.1658,42.11,35.79,0.1959,0.1695,7.17,3.89
+Route_x_Shell,RC6_Slant_Flat_Quick,1High_Off (Cov3),42,19.05,83.33,21.43,0.1531,33.33,42.86,0.1861,0.7712,5.96,4.78
+Route_x_Shell,RC6_Slant_Flat_Quick,2High_Press (Cov2),61,8.2,68.85,34.43,-0.2233,49.18,13.11,-0.3458,0.207,4.35,5.37
+Route_x_Shell,RC6_Slant_Flat_Quick,2High_Off (Cov4/T2),42,9.52,73.81,38.1,-0.077,52.38,14.29,0.2486,-0.3442,4.35,6.97
+Route_x_Disguise,RC6_Slant_Flat_Quick,Static_1H,142,16.9,72.54,26.06,0.1352,38.73,37.32,0.2384,0.3335,6.82,4.4
+Route_x_Disguise,RC6_Slant_Flat_Quick,Static_2H,41,12.2,87.8,41.46,0.0207,48.78,9.76,0.2479,0.0918,3.59,6.14
+Route_x_Disguise,RC6_Slant_Flat_Quick,Disguise_2H_to_1H,36,11.11,72.22,25.0,0.004,55.56,13.89,-0.0017,0.1332,4.14,5.47
+Route_x_Disguise,RC6_Slant_Flat_Quick,Disguise_1H_to_2H,21,0.0,47.62,23.81,-0.708,52.38,19.05,-1.1362,0.1314,5.44,5.58
+Route_Overall,RC6_Slant_Flat_Quick,ALL,240,13.75,72.92,28.33,0.0222,44.17,27.5,0.0523,0.2915,5.75,4.96
+Shell_Overall,ALL,1High_Press (Cov1/P3),340,20.0,66.76,21.18,0.1961,50.88,31.76,0.1769,0.382,11.57,3.66
+Shell_Overall,ALL,1High_Off (Cov3),172,14.53,70.35,22.09,0.0342,41.28,34.88,0.2383,0.1514,8.98,5.19
+Shell_Overall,ALL,2High_Press (Cov2),331,17.52,68.58,24.77,0.0792,54.38,19.34,0.1577,0.0314,9.94,4.87
+Shell_Overall,ALL,2High_Off (Cov4/T2),300,16.67,73.0,30.0,-0.0492,47.67,19.67,0.0209,0.3502,8.96,6.42
+Disguise_Overall,ALL,Static_1H,516,19.57,66.47,21.32,0.145,49.22,32.56,0.2567,0.2639,11.16,4.3
+Disguise_Overall,ALL,Static_2H,261,13.79,78.16,31.03,0.0215,48.28,15.71,-0.0013,0.367,8.47,5.87
+Disguise_Overall,ALL,Disguise_2H_to_1H,230,16.52,66.96,26.09,0.0197,52.61,20.87,0.0845,0.1629,9.45,5.12
+Disguise_Overall,ALL,Disguise_1H_to_2H,136,19.12,68.38,22.79,-0.0071,48.53,25.0,0.055,0.1706,9.68,5.48
+TargetSide_Overall,ALL,Trips_Strong,567,22.05,66.84,20.28,0.1392,100.0,0.0,0.1392,,12.55,3.93
+TargetSide_Overall,ALL,Backside_SoloX,291,19.93,68.73,15.46,0.2509,0.0,100.0,,0.2509,13.54,3.44
+TargetSide_Overall,ALL,Backfield,285,6.32,75.44,42.81,-0.2383,0.0,0.0,,,1.41,8.58
