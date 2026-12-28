@@ -30,9 +30,10 @@ from typing import Dict, List, Optional, Tuple
 
 warnings.filterwarnings("ignore")
 
-BASE_DIR = Path("/home/riku/SA_TDGFormer")
-if str(BASE_DIR) not in sys.path:
-    sys.path.insert(0, str(BASE_DIR))
+OUT_ROOT = Path(__file__).resolve().parent
+LIB_DIR = OUT_ROOT / "lib"
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
 
 import numpy as np
 import pandas as pd
@@ -45,24 +46,23 @@ from sklearn.metrics import average_precision_score, balanced_accuracy_score, ro
 from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
-from same_tactic_deep_retrain_study import (
-    extract_4d,
-    get_device,
-    prepare_graph_tensors,
-    set_seed,
-    train_ssl_model,
-)
-from same_tactic_orig_satdgformer_study import (
+from trips_ssl_trainers import (
     extract_orig_4d_and_flat,
+    extract_sem_4d,
+    get_device,
+    make_orig_model,
+    make_sem_model,
+    prepare_graph_tensors_full14,
+    set_seed,
     train_orig_ssl,
+    train_sem_ssl,
 )
-from train_per_tactic_tulca_studio import (
+from tulca_utils import (
     fit_tulca_weighted,
     orient_and_norm_2d,
     standardize_mode0_stats,
 )
 
-OUT_ROOT = BASE_DIR / "3by1"
 DATA_DIR = OUT_ROOT / "data"
 CKPT_DIR = OUT_ROOT / "checkpoints"
 RES_DIR = OUT_ROOT / "results"
@@ -215,14 +215,13 @@ def train_or_load_orig(
     retrain: bool = False,
     device: Optional[torch.device] = None,
 ):
-    from same_tactic_orig_satdgformer_study import make_orig_model
     if device is None:
         device = get_device()
     if ckpt_path.exists() and not retrain:
         print(f"  [LOAD] {ckpt_path.name}")
         model = make_orig_model(device)
         st = torch.load(ckpt_path, map_location=device, weights_only=True)
-        model.load_state_dict(st)
+        model.load_state_dict(st, strict=True)
         model.eval()
         return model, None, 0.0
     print(f"  [TRAIN] {tag} ({epochs} epochs, N={len(x_all)})...")
@@ -251,19 +250,18 @@ def train_or_load_sem(
     retrain: bool = False,
     device: Optional[torch.device] = None,
 ):
-    from same_tactic_deep_retrain_study import make_model
     if device is None:
         device = get_device()
     if ckpt_path.exists() and not retrain:
         print(f"  [LOAD] {ckpt_path.name}")
-        model = make_model(bundle, device)
+        model = make_sem_model(bundle, device)
         st = torch.load(ckpt_path, map_location=device, weights_only=True)
-        model.load_state_dict(st)
+        model.load_state_dict(st, strict=True)
         model.eval()
         return model, None, 0.0
     print(f"  [TRAIN] {tag} ({epochs} epochs, N={len(bundle['x_rel'])})...")
     idxs = np.arange(len(bundle["x_rel"]), dtype=int)
-    model, best_loss, elapsed = train_ssl_model(
+    model, best_loss, elapsed = train_sem_ssl(
         tag=tag,
         bundle=bundle,
         idxs=idxs,
@@ -327,15 +325,64 @@ def compute_exact_st_attribution_cv(
     }
 
 
+def run_smoke_train(device: torch.device) -> None:
+    """Verify 100% standalone checkpoint strict-load + 1-epoch training of both SSL architectures."""
+    print("=== SMOKE TEST: Standalone 3by1/lib/ Training & Strict Checkpoint Check ===")
+    bundle_c = prepare_graph_tensors_full14(TRIPS_CANON_NPZ, t_sem=16)
+    x_c = np.load(TRIPS_CANON_NPZ)["data"].astype(np.float32)
+
+    for ck in ("sem_satdgformer_3x1_orig_orient.pt", "sem_satdgformer_3x1_trips_left.pt"):
+        p = CKPT_DIR / ck
+        if p.exists():
+            m = make_sem_model(bundle_c, device)
+            m.load_state_dict(torch.load(p, map_location=device, weights_only=True), strict=True)
+            print(f"  [STRICT LOAD OK] {ck}")
+            del m
+
+    for ck in ("orig_satdgformer_3x1_orig_orient.pt", "orig_satdgformer_3x1_trips_left.pt"):
+        p = CKPT_DIR / ck
+        if p.exists():
+            m = make_orig_model(device)
+            m.load_state_dict(torch.load(p, map_location=device, weights_only=True), strict=True)
+            print(f"  [STRICT LOAD OK] {ck}")
+            del m
+
+    sub_idx = np.arange(min(256, len(x_c)), dtype=int)
+    m_sem, l_sem, t_sem = train_sem_ssl(
+        tag="SMOKE_Sem32d", bundle=bundle_c, idxs=sub_idx,
+        epochs=1, lr=1e-3, batch_size=128, min_best_epoch=0, seed=42,
+    )
+    f_sem = extract_sem_4d(m_sem, bundle_c["x_rel"][:32], bundle_c["e_sem"][:32], device)
+    assert np.isfinite(l_sem) and f_sem.shape == (32, 14, 16, 32), f"Bad sem output: {l_sem}, {f_sem.shape}"
+    print(f"  [1-EPOCH TRAIN OK] Sem32d: loss={l_sem:.4f}, out_shape={f_sem.shape}, {t_sem:.1f}s")
+    del m_sem
+
+    m_orig, l_orig, t_orig = train_orig_ssl(
+        tag="SMOKE_OrigD512", x_all=x_c, idxs=sub_idx,
+        epochs=1, lr=1e-3, batch_size=128, min_best_epoch=0, seed=42,
+    )
+    f_orig, h_flat = extract_orig_4d_and_flat(m_orig, x_c[:32], device)
+    assert np.isfinite(l_orig) and f_orig.shape == (32, 14, 16, 512) and h_flat.shape == (32, 512)
+    print(f"  [1-EPOCH TRAIN OK] OrigD512: loss={l_orig:.4f}, out_shape={f_orig.shape}, {t_orig:.1f}s")
+    del m_orig
+    torch.cuda.empty_cache()
+    print("=== SMOKE TEST PASSED ===")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--retrain", action="store_true")
+    parser.add_argument("--smoke-train", action="store_true", help="Run 1-epoch standalone training & strict checkpoint check")
     args = parser.parse_args()
 
     t_start = time.time()
     set_seed(42)
     device = get_device()
-    print(f"Device: {device} | Retrain: {args.retrain}")
+    print(f"Device: {device} | Retrain: {args.retrain} | Smoke: {args.smoke_train}")
+
+    if args.smoke_train:
+        run_smoke_train(device)
+        return
 
     df = pd.read_csv(META_CSV)
     N = len(df)
@@ -371,10 +418,10 @@ def main() -> None:
     x_raw_shift_64 = np.load(TRIPS_SHIFT_NPZ)["data"].astype(np.float32)
     x_raw_sj_64 = np.load(TRIPS_SJ_NPZ)["data"].astype(np.float32)
 
-    bundle_orig = prepare_graph_tensors(ORIG_ORIENT_NPZ, variant="full_14", t_sem=16)
-    bundle_canon = prepare_graph_tensors(TRIPS_CANON_NPZ, variant="full_14", t_sem=16)
-    bundle_shift = prepare_graph_tensors(TRIPS_SHIFT_NPZ, variant="full_14", t_sem=16)
-    bundle_sj = prepare_graph_tensors(TRIPS_SJ_NPZ, variant="full_14", t_sem=16)
+    bundle_orig = prepare_graph_tensors_full14(ORIG_ORIENT_NPZ, t_sem=16)
+    bundle_canon = prepare_graph_tensors_full14(TRIPS_CANON_NPZ, t_sem=16)
+    bundle_shift = prepare_graph_tensors_full14(TRIPS_SHIFT_NPZ, t_sem=16)
+    bundle_sj = prepare_graph_tensors_full14(TRIPS_SJ_NPZ, t_sem=16)
 
     # Train or load 4 strictly 3x1_Trips-only SSL encoders
     print("\n[2/6] Training / loading fresh 3x1_Trips-ONLY SSL models...")
@@ -386,7 +433,7 @@ def main() -> None:
         retrain=args.retrain, device=device,
     )
     train_logs["Sem32d_OrigOrient"] = {"best_loss": bl, "elapsed_s": el}
-    X_sem_orig = extract_4d(m_sem_orig, bundle_orig["x_rel"], bundle_orig["e_sem"], device)
+    X_sem_orig = extract_sem_4d(m_sem_orig, bundle_orig["x_rel"], bundle_orig["e_sem"], device)
     del m_sem_orig
 
     m_sem_canon, bl, el = train_or_load_sem(
@@ -395,9 +442,9 @@ def main() -> None:
         retrain=args.retrain, device=device,
     )
     train_logs["Sem32d_TripsCanon"] = {"best_loss": bl, "elapsed_s": el}
-    X_sem_canon = extract_4d(m_sem_canon, bundle_canon["x_rel"], bundle_canon["e_sem"], device)
-    X_sem_shift = extract_4d(m_sem_canon, bundle_shift["x_rel"], bundle_shift["e_sem"], device)
-    X_sem_sj = extract_4d(m_sem_canon, bundle_sj["x_rel"], bundle_sj["e_sem"], device)
+    X_sem_canon = extract_sem_4d(m_sem_canon, bundle_canon["x_rel"], bundle_canon["e_sem"], device)
+    X_sem_shift = extract_sem_4d(m_sem_canon, bundle_shift["x_rel"], bundle_shift["e_sem"], device)
+    X_sem_sj = extract_sem_4d(m_sem_canon, bundle_sj["x_rel"], bundle_sj["e_sem"], device)
     del m_sem_canon
 
     m_orig_orig, bl, el = train_or_load_orig(

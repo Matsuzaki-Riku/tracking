@@ -22,8 +22,7 @@ from matplotlib.colors import TwoSlopeNorm
 import numpy as np
 import pandas as pd
 
-BASE_DIR = Path("/home/riku/SA_TDGFormer")
-OUT_ROOT = BASE_DIR / "3by1"
+OUT_ROOT = Path(__file__).resolve().parent
 DATA_DIR = OUT_ROOT / "data"
 RES_DIR = OUT_ROOT / "results"
 FIG_DIR = OUT_ROOT / "figures"

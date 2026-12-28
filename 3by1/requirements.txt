@@ -1,0 +1,12 @@
+# Dependencies for standalone `3by1/` training, analysis, and plotting
+# Note: install PyTorch matching your CUDA runtime if needed.
+torch>=2.1
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.4
+umap-learn>=0.5.5
+tensorly>=0.8
+tulca>=0.1.0
+matplotlib>=3.8
+seaborn>=0.13

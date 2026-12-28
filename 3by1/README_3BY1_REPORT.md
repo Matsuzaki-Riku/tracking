@@ -8,10 +8,21 @@
 
 ```text
 /home/riku/SA_TDGFormer/3by1/
-├── 01_build_3x1_dataset.py               # 3x1_Trips抽出・Trips-Left鏡像正準化・NPZ/CSV出力
+├── 01_build_3x1_dataset.py               # 3x1_Trips抽出・Trips-Left鏡像正準化・NPZ/CSV出力 (--from-3x1-only対応)
 ├── 02_train_and_analyze_3x1.py           # 3x1専用SSL学習・Mirror Ablation・5タスクCV・UMAP/C1-C4・13x16寄与解析
 ├── 03_plot_3x1_figures.py                # 論文品質4図 (fig1..fig4) 出力
+├── run_all_3by1.sh                       # ワンコマンド実行スクリプト (01 -> 02 -> 03)
+├── requirements.txt                      # 必要Pythonパッケージ一覧
 ├── README_3BY1_REPORT.md                 # 本レポート
+├── lib/                                  # 親フォルダ非依存の学習・グラフ・TULCAライブラリ一式
+│   ├── __init__.py
+│   ├── sample.py                         # MLPHead / symmetric_info_nce / motion target
+│   ├── models.py                         # Original SA-TDGFormer (Gnet/Tnet/SSL) & 隣接行列
+│   ├── augmentations.py                  # Skeleton weak/strong 拡張・チューブマスク
+│   ├── tactical_graph.py                 # 8ch戦術ノード特徴量 & 4ch動的距離エッジ生成
+│   ├── semantic_satdgformer.py           # DynamicDistanceGCNLayer / EdgeBiasedTnet / 拡張
+│   ├── trips_ssl_trainers.py             # ConfigurableSemanticSSL & 両モデルの学習/抽出/graph builder
+│   └── tulca_utils.py                    # Mode-0標準化・重み付きTULCA学習・2D正規化
 ├── data/
 │   ├── dataset_manifest.json             # N=1,143統計サマリ・3x1専用正規化定数
 │   ├── trips3x1_plays_metadata.csv       # 1,143行 × 98列 (戦術・Disguise・正準ルート・物理指標・勝敗)
@@ -111,12 +122,26 @@
 
 ---
 
-## 4. 再実行方法
+## 4. スタンドアロン実行・再学習方法
+
+この `3by1/` フォルダを**別ディレクトリや別マシンへそのままコピー**しても、親フォルダ `SA_TDGFormer/` なしで学習・解析・作図まで完結します。
 
 ```bash
-cd /home/riku/SA_TDGFormer
-.venv/bin/python 3by1/01_build_3x1_dataset.py
-.venv/bin/python 3by1/02_train_and_analyze_3x1.py          # 既存ckpt再利用 (高速)
-# .venv/bin/python 3by1/02_train_and_analyze_3x1.py --retrain  # ゼロから再学習
-.venv/bin/python 3by1/03_plot_3x1_figures.py
+cd 3by1/
+
+# (初回のみ・別環境へ移した場合)
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 既存チェックポイント再利用で一括実行
+./run_all_3by1.sh
+
+# ゼロから 3x1_Trips 専用 SSL 4 モデルを再学習して全解析を再実行
+./run_all_3by1.sh --retrain
+
+# 個別実行
+python 01_build_3x1_dataset.py --from-3x1-only   # 親フォルダなしで派生NPZ/CSV再構築
+python 02_train_and_analyze_3x1.py --smoke-train # 4ckpt strict読込 + 両SSL 1エポック検証
+python 02_train_and_analyze_3x1.py --retrain     # フル学習 + 全5タスクCV + UMAP + 13x16寄与
+python 03_plot_3x1_figures.py                    # 論文品質4図生成
 ```

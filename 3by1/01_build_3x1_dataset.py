@@ -31,6 +31,7 @@ Core Domain Innovation — Trips-Side Canonicalization (`Trips -> +y Left`):
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from typing import Dict, List
@@ -38,15 +39,15 @@ from typing import Dict, List
 import numpy as np
 import pandas as pd
 
-BASE_DIR = Path("/home/riku/SA_TDGFormer")
-OUT_ROOT = BASE_DIR / "3by1"
+OUT_ROOT = Path(__file__).resolve().parent
+PARENT_ROOT = OUT_ROOT.parent
 DATA_DIR = OUT_ROOT / "data"
 CKPT_DIR = OUT_ROOT / "checkpoints"
 RES_DIR = OUT_ROOT / "results"
 FIG_DIR = OUT_ROOT / "figures"
 
-SRC_NPZ = BASE_DIR / "data/tactic_labeled/nfl_plays_T64_noblitz_arrived_tactic_labeled.npz"
-SRC_CSV = BASE_DIR / "outputs/per_tactic_studio/route_disguise_cluster_study/noblitz2482_route_cluster_disguise.csv"
+SRC_NPZ = PARENT_ROOT / "data/tactic_labeled/nfl_plays_T64_noblitz_arrived_tactic_labeled.npz"
+SRC_CSV = PARENT_ROOT / "outputs/per_tactic_studio/route_disguise_cluster_study/noblitz2482_route_cluster_disguise.csv"
 
 NODE_ROLES_TRIPS_CANON: List[str] = [
     "Ball",
@@ -125,21 +126,53 @@ def save_npz(
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--from-3x1-only",
+        action="store_true",
+        help="Rebuild derived NPZs/CSVs strictly from local 3by1/data/ (no parent directory required).",
+    )
+    parser.add_argument("--dry-run", action="store_true", help="Verify source files and exit without writing.")
+    args = parser.parse_args()
+
     for d in (DATA_DIR, CKPT_DIR, RES_DIR, FIG_DIR):
         d.mkdir(parents=True, exist_ok=True)
 
-    print("Loading source dataset...")
-    z_obj = np.load(SRC_NPZ, allow_pickle=True)
-    src_z = {k: z_obj[k] for k in z_obj.files}
-    df_all = pd.read_csv(SRC_CSV)
+    use_local = args.from_3x1_only or not (SRC_NPZ.exists() and SRC_CSV.exists())
+    if use_local:
+        local_npz = DATA_DIR / "trips3x1_T64_original_orient.npz"
+        local_meta = DATA_DIR / "trips3x1_plays_metadata.csv"
+        assert local_npz.exists() and local_meta.exists(), (
+            f"Standalone rebuild requires {local_npz.name} and {local_meta.name} inside 3by1/data/."
+        )
+        print("Mode: STANDALONE (rebuilding strictly from local 3by1/data/ without parent files)")
+        z_obj = np.load(local_npz, allow_pickle=True)
+        src_z = {k: z_obj[k] for k in z_obj.files}
+        df_local = pd.read_csv(local_meta)
+        mask = np.ones(len(df_local), dtype=bool)
+        assert len(src_z["game_ids"]) == len(df_local), "Local NPZ/CSV length mismatch!"
+        if args.dry_run:
+            print(f"DRY-RUN OK: standalone sources valid (N={len(df_local)})")
+            return
+        df_all = df_local
+        n_trips = int(len(df_local))
+        print(f"Loaded local 3x1_Trips dataset: N = {n_trips}")
+    else:
+        if args.dry_run:
+            print(f"DRY-RUN OK: parent master sources found ({SRC_NPZ.name}, {SRC_CSV.name})")
+            return
+        print("Mode: EXTRACT from parent master dataset")
+        z_obj = np.load(SRC_NPZ, allow_pickle=True)
+        src_z = {k: z_obj[k] for k in z_obj.files}
+        df_all = pd.read_csv(SRC_CSV)
 
-    assert np.array_equal(src_z["game_ids"], df_all["gameId"].values), "game_ids mismatch!"
-    assert np.array_equal(src_z["play_ids"], df_all["playId"].values), "play_ids mismatch!"
+        assert np.array_equal(src_z["game_ids"], df_all["gameId"].values), "game_ids mismatch!"
+        assert np.array_equal(src_z["play_ids"], df_all["playId"].values), "play_ids mismatch!"
 
-    mask = src_z["off_form"] == "3x1_Trips"
-    n_trips = int(mask.sum())
-    assert n_trips == 1143, f"Expected 1143 3x1_Trips plays, got {n_trips}"
-    print(f"Filtered strictly to 3x1_Trips: N = {n_trips}")
+        mask = src_z["off_form"] == "3x1_Trips"
+        n_trips = int(mask.sum())
+        assert n_trips == 1143, f"Expected 1143 3x1_Trips plays, got {n_trips}"
+        print(f"Filtered strictly to 3x1_Trips: N = {n_trips}")
 
     # Reconstruct real-yard (x, y) and real speed from source normalization
     raw_sub = src_z["data"][mask].astype(np.float32)  # (N, 3, 64, 14)
@@ -245,6 +278,8 @@ def main() -> None:
 
     # Also save 3x1_Trips-only metadata CSV with Trips-canonicalized route/target columns
     df_3x1 = df_all.loc[mask].copy().reset_index(drop=True)
+    if "trips_idx" in df_3x1.columns:
+        df_3x1 = df_3x1.drop(columns=["trips_idx"])
     df_3x1.insert(0, "trips_idx", np.arange(n_trips, dtype=int))
     df_3x1["trips_side"] = np.where(flip, "Right", "Left")
     df_3x1["was_mirrored"] = flip.astype(int)
