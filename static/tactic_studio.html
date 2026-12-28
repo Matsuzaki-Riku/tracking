@@ -500,9 +500,10 @@
             <option value="2">2H→1H Robberのみ</option>
             <option value="3">1H→2H Invertのみ</option>
           </select>
-          <span class="sub" style="margin-left:4px;">相性表:</span>
+          <span class="sub" style="margin-left:4px;">右ヒートマップ:</span>
           <select id="t8-heat-mode" onchange="renderTab8()">
-            <option value="disguise" selected>6ルート × 4カバレッジ偽装 (EPA/崩壊%)</option>
+            <option value="st_role_time" selected>役割(10)×時間(T1-16) 成否寄与マップ [NEW]</option>
+            <option value="disguise">6ルート × 4カバレッジ偽装 (EPA/崩壊%)</option>
             <option value="shell">6ルート × 4守備シェル (崩壊%/EPA)</option>
           </select>
         </div>
@@ -554,7 +555,19 @@
         <input type="range" id="sl-f" min="0" max="63" value="63" style="flex:1;" oninput="onScrub()" />
         <span id="d-frame" class="sub" style="width:66px;text-align:right;">T16 (64/64)</span>
       </div>
-      <div id="d-desc" style="color:#cbd5e1;font-size:10.5px;max-height:46px;overflow-y:auto;line-height:1.35;">点またはプレーカードをクリックすると、1:1等方スケールで軌跡を再生します。</div>
+      <div id="d-desc" style="color:#cbd5e1;font-size:10.5px;max-height:38px;overflow-y:auto;line-height:1.3;">点またはプレーカードをクリックすると、1:1等方スケールで軌跡を再生します。</div>
+      <div style="border-top:1px solid #334155;padding-top:5px;margin-top:3px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;gap:3px;flex-wrap:wrap;">
+          <span style="font-size:9.8px;font-weight:700;color:#fef08a;">選手13×時間T1〜16 成否寄与 <span id="st-hl-lbl" style="color:#7dd3fc;font-weight:400;"></span></span>
+          <div class="row" style="gap:3px;">
+            <button class="btn" style="padding:1px 5px;font-size:9px;border-color:#facc15;color:#fef08a;" onclick="jumpDecisive('pre_pos')">⚡投球前</button>
+            <button class="btn" style="padding:1px 5px;font-size:9px;border-color:#10b981;color:#6ee7b7;" onclick="jumpDecisive('all_pos')">🔥崩壊</button>
+            <button class="btn" style="padding:1px 5px;font-size:9px;border-color:#22d3ee;color:#a5f3fc;" onclick="jumpDecisive('pre_neg')">🛡阻止</button>
+            <button class="btn active" id="btn-st-hl" style="padding:1px 5px;font-size:9px;" onclick="toggleStHl()">強調ON</button>
+          </div>
+        </div>
+        <div style="height:122px;width:100%;position:relative;"><canvas id="cv-play-st" class="cv"></canvas></div>
+      </div>
     </div>
   </aside>
 </div>
@@ -579,6 +592,7 @@ let hitT1L = [], hitT1R = [], hitLab = [];
 let labNodes = new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13]);
 let labData = null, labTimer = null;
 let curPlay = null, curPlayIdx = null, curWin = "arrived", curMask = "all", curFrame = 63, animId = null;
+let stHighlightOn = true, selStCell = null;
 
 function setupCanvas(cv) {
   const rect = cv.getBoundingClientRect();
@@ -1308,9 +1322,41 @@ async function renderTab8() {
   hitT8L = drawScatter(document.getElementById("cv-t8-model"), pick(mc.umap_euc_x), pick(mc.umap_euc_y), fY, pick(pl.row_idx), pick(pl.off_team), pick(pl.def_team), pick(pl.yards), pick(pl.epa), pick(pl.pass_result), "Stop", "BD", fOpts);
   hitT8R = drawScatter(document.getElementById("cv-t8-raw"), pick(rc.umap_euc_x), pick(rc.umap_euc_y), fY, pick(pl.row_idx), pick(pl.off_team), pick(pl.def_team), pick(pl.yards), pick(pl.epa), pick(pl.pass_result), "Stop", "BD", fOpts);
 
-  // 6x4 Heatmap: Coverage Disguise vs Defense Shell
+  // 6x4 / 10x16 Heatmap: Role x Time Attribution vs Coverage Disguise vs Defense Shell
   const { ctx, w, h } = setupCanvas(document.getElementById("cv-t8-heat"));
-  if (hmode === "disguise" && CATALOG.route_disguise_summary?.disguise_matrix_6x4) {
+  if (hmode === "st_role_time" && d.st_role_time?.role_time_delta_disc) {
+    const srt = d.st_role_time;
+    const rShorts = CATALOG.st_attribution_summary?.role_labels?.short || ["QB","Target*","DeepClr","Interm","Flat","TgtDB","Saf S1","Rot S2","InHelp","OutHelp"];
+    const h1 = srt.top_hotspots_prethrow?.[0];
+    document.getElementById("t8-heat-hdr").textContent = `${d.cohort.short} 役割×時間寄与 (ΔS=崩壊−阻止)`;
+    document.getElementById("t8-heat-sub").textContent = h1 ? `投球前1位: ${h1.role_short}@T${h1.tau+1}` : "13選手厳密分解";
+    const mat = srt.role_time_delta_disc;
+    const vmax = Math.max(0.06, ...mat.flatMap(r => r.map(v => Math.abs(v))));
+    const pad = { l: 84, r: 6, t: 10, b: 22 }, cw = (w - pad.l - pad.r) / 16, ch = (h - pad.t - pad.b) / 10;
+    for (let r = 0; r < 10; r++) {
+      ctx.fillStyle = r < 5 ? "#fca5a5" : "#93c5fd"; ctx.font = "8.0px sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(rShorts[r].slice(0, 13), pad.l - 4, pad.t + r * ch + ch * 0.65);
+      for (let t = 0; t < 16; t++) {
+        const v = mat[r][t], a = Math.min(1, Math.abs(v) / vmax);
+        ctx.fillStyle = v >= 0 ? `rgba(220,38,38,${0.10 + 0.85 * a})` : `rgba(37,99,235,${0.10 + 0.85 * a})`;
+        ctx.fillRect(pad.l + t * cw, pad.t + r * ch, cw - 0.5, ch - 0.5);
+      }
+    }
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t + 5 * ch); ctx.lineTo(w - pad.r, pad.t + 5 * ch); ctx.stroke();
+    const tx = pad.l + (srt.median_tau_thr + 0.5) * cw;
+    ctx.strokeStyle = "#22d3ee"; ctx.setLineDash([3,3]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(tx, pad.t); ctx.lineTo(tx, h - pad.b); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#22d3ee"; ctx.font = "bold 7.2px sans-serif"; ctx.textAlign = "center"; ctx.fillText(`Thr T${srt.median_tau_thr+1}`, tx, pad.t - 2);
+    (srt.top_hotspots_abs || []).slice(0, 3).forEach(hs => {
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
+      ctx.strokeRect(pad.l + hs.tau * cw, pad.t + hs.role_id * ch, cw, ch);
+      ctx.fillStyle = "#fef08a"; ctx.font = "bold 7.5px sans-serif";
+      ctx.fillText("★", pad.l + (hs.tau + 0.5) * cw, pad.t + (hs.role_id + 0.68) * ch);
+    });
+    for (let t = 0; t < 16; t += 3) { ctx.fillStyle = "#94a3b8"; ctx.font = "7.5px sans-serif"; ctx.fillText(`T${t+1}`, pad.l + (t + 0.5) * cw, h - 7); }
+    ctx.textAlign = "left";
+  } else if (hmode === "disguise" && CATALOG.route_disguise_summary?.disguise_matrix_6x4) {
     document.getElementById("t8-heat-hdr").textContent = "公式6ルート概念 × 4カバレッジ偽装";
     document.getElementById("t8-heat-sub").textContent = "EPA(色) / 崩壊率% / n";
     const dm = CATALOG.route_disguise_summary.disguise_matrix_6x4;
@@ -1421,7 +1467,66 @@ async function loadPlay(rowIdx, win) {
   const tgtTag = curPlay.targetRoute && curPlay.targetRoute !== "NONE" ? `<span>|</span><span style="color:#fef08a;">Tgt:<strong>${curPlay.targetRoute}</strong></span>` : "";
   tb.innerHTML = `<span>攻:<strong>${curPlay.offForm}</strong></span><span>|</span><span>守:<strong>${curPlay.defShell}</strong></span>${rcTag}${disgTag}${tgtTag}`;
   document.getElementById("d-desc").textContent = curPlay.description;
-  curFrame = 63; document.getElementById("sl-f").value = 63; updateFrameTxt(); drawField();
+  selStCell = null;
+  if (curPlay.stAttr) {
+    const dk = getCurStArch() === "sem" ? curPlay.stAttr.decisive_sem : curPlay.stAttr.decisive_orig;
+    selStCell = curPlay.isBreakdown ? dk.pre_pos : dk.pre_neg;
+  }
+  curFrame = 63; document.getElementById("sl-f").value = 63; updateFrameTxt(); drawPlayStMap(); drawField();
+}
+function getCurStArch() {
+  return (curTab === "tab8" ? document.getElementById("t8-arch")?.value : curArch) || "orig";
+}
+function toggleStHl() {
+  stHighlightOn = !stHighlightOn;
+  const b = document.getElementById("btn-st-hl");
+  b.classList.toggle("active", stHighlightOn); b.textContent = stHighlightOn ? "強調ON" : "強調OFF";
+  drawPlayStMap(); drawField();
+}
+function jumpDecisive(kind) {
+  if (!curPlay?.stAttr) return;
+  const dk = getCurStArch() === "sem" ? curPlay.stAttr.decisive_sem : curPlay.stAttr.decisive_orig;
+  const cell = dk[kind]; if (!cell) return;
+  selStCell = cell; stHighlightOn = true;
+  const b = document.getElementById("btn-st-hl"); b.classList.add("active"); b.textContent = "強調ON";
+  curFrame = Math.min(63, cell.tau * 4 + 2);
+  document.getElementById("sl-f").value = curFrame;
+  updateFrameTxt(); drawPlayStMap(); drawField();
+}
+function drawPlayStMap() {
+  const cv = document.getElementById("cv-play-st"); if (!cv) return;
+  const { ctx, w, h } = setupCanvas(cv);
+  ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, w, h);
+  if (!curPlay?.stAttr) { ctx.fillStyle = "#64748b"; ctx.font = "9px sans-serif"; ctx.fillText("プレー選択で寄与マップを表示", 10, h/2); return; }
+  const sa = curPlay.stAttr, useSem = getCurStArch() === "sem";
+  const mat = useSem ? sa.s_sem : sa.s_orig;
+  const vmax = Math.max(0.10, ...mat.flatMap(r => r.map(v => Math.abs(v))));
+  const pad = { l: 58, r: 4, t: 4, b: 14 }, cw = (w - pad.l - pad.r) / 16, ch = (h - pad.t - pad.b) / 13;
+  for (let p = 0; p < 13; p++) {
+    const v = p + 1, isO = v <= 6;
+    const rt = (v >= 2 && v <= 6 && curPlay.offRoutes?.[v] && curPlay.offRoutes[v] !== "NONE") ? `:${curPlay.offRoutes[v].slice(0,4)}` : "";
+    ctx.fillStyle = isO ? "#fca5a5" : "#93c5fd"; ctx.font = "6.8px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText((v === 1 ? "QB" : (isO ? `O${v-1}` : `D${v-6}`)) + rt, pad.l - 3, pad.t + p * ch + ch * 0.78);
+    for (let t = 0; t < 16; t++) {
+      const val = mat[p][t], a = Math.min(1, Math.abs(val) / vmax);
+      ctx.fillStyle = val >= 0 ? `rgba(220,38,38,${0.10 + 0.86 * a})` : `rgba(37,99,235,${0.10 + 0.86 * a})`;
+      ctx.fillRect(pad.l + t * cw, pad.t + p * ch, cw - 0.4, ch - 0.4);
+    }
+  }
+  const tx = pad.l + (sa.tau_thr + 0.5) * cw;
+  ctx.strokeStyle = "#22d3ee"; ctx.setLineDash([2,2]); ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(tx, pad.t); ctx.lineTo(tx, h - pad.b); ctx.stroke(); ctx.setLineDash([]);
+  // Current frame vertical cursor
+  const fx = pad.l + (curFrame / 4) * cw;
+  ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.0;
+  ctx.beginPath(); ctx.moveTo(fx, pad.t); ctx.lineTo(fx, h - pad.b); ctx.stroke();
+  if (selStCell) {
+    ctx.strokeStyle = selStCell.val >= 0 ? "#facc15" : "#22d3ee"; ctx.lineWidth = 1.8;
+    ctx.strokeRect(pad.l + selStCell.tau * cw, pad.t + (selStCell.v - 1) * ch, cw, ch);
+    document.getElementById("st-hl-lbl").textContent = `| ${selStCell.v===1?'QB':(selStCell.v<=6?`O${selStCell.v-1}`:`D${selStCell.v-6}`)} @T${selStCell.tau+1} (${selStCell.val>=0?'+':''}${selStCell.val.toFixed(2)})`;
+  } else document.getElementById("st-hl-lbl").textContent = "";
+  for (let t = 0; t < 16; t += 3) { ctx.fillStyle = "#94a3b8"; ctx.font = "6.8px sans-serif"; ctx.textAlign = "center"; ctx.fillText(`T${t+1}`, pad.l + (t + 0.5) * cw, h - 3); }
+  ctx.textAlign = "left";
 }
 function setMask(m) { curMask = m; ["all","noball","out4","def","off"].forEach(k => document.getElementById("v-"+k).classList.toggle("active", k===m)); drawField(); }
 function switchWin(w) { if (curPlayIdx != null) loadPlay(curPlayIdx, w); }
@@ -1432,14 +1537,14 @@ function getVis() {
   if (curMask === "off") return new Set([1,2,3,4,5,6]);
   return new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13]);
 }
-function onScrub() { curFrame = parseInt(document.getElementById("sl-f").value, 10); updateFrameTxt(); drawField(); }
+function onScrub() { curFrame = parseInt(document.getElementById("sl-f").value, 10); updateFrameTxt(); drawPlayStMap(); drawField(); }
 function updateFrameTxt() { document.getElementById("d-frame").textContent = `T${Math.min(16, Math.floor(curFrame / 4) + 1)} (${curFrame + 1}/64)`; }
 function toggleAnim() {
   const b = document.getElementById("btn-anim");
   if (animId) { clearInterval(animId); animId = null; b.textContent = "▶ 再生"; }
   else {
     if (curFrame >= 63) curFrame = 0; b.textContent = "⏸ 停止";
-    animId = setInterval(() => { curFrame++; if (curFrame >= 64) { curFrame = 63; clearInterval(animId); animId = null; b.textContent = "▶ 再生"; } document.getElementById("sl-f").value = curFrame; updateFrameTxt(); drawField(); }, 50);
+    animId = setInterval(() => { curFrame++; if (curFrame >= 64) { curFrame = 63; clearInterval(animId); animId = null; b.textContent = "▶ 再生"; } document.getElementById("sl-f").value = curFrame; updateFrameTxt(); drawPlayStMap(); drawField(); }, 50);
   }
 }
 function drawField() {
@@ -1474,7 +1579,47 @@ function drawField() {
       ctx.fillText((v === 1 ? "QB" : (isO ? `O${v - 1}` : `D${v - 6}`)) + rt, px + 6, py + 3);
     }
   }
+  // Spatio-Temporal Attribution Highlight Overlay (Glowing decisive trajectory segment!)
+  if (stHighlightOn && curPlay.stAttr && selStCell && vis.has(selStCell.v)) {
+    const hv = selStCell.v, ht = selStCell.tau;
+    const f0 = Math.max(0, ht * 4), f1 = Math.min(63, ht * 4 + 3), fm = Math.floor((f0 + f1) / 2);
+    const hc = selStCell.val >= 0 ? "#facc15" : "#22d3ee";
+    ctx.save();
+    ctx.strokeStyle = hc; ctx.globalAlpha = 0.36; ctx.lineWidth = 9.0; ctx.lineCap = "round";
+    ctx.beginPath(); for (let t = f0; t <= f1; t++) t === f0 ? ctx.moveTo(mx(X[t][hv]), my(Y[t][hv])) : ctx.lineTo(mx(X[t][hv]), my(Y[t][hv])); ctx.stroke();
+    ctx.globalAlpha = 1.0; ctx.lineWidth = 3.2; ctx.stroke();
+    const gx = mx(X[fm][hv]), gy = my(Y[fm][hv]);
+    ctx.strokeStyle = hc; ctx.lineWidth = 2.0; ctx.beginPath(); ctx.arc(gx, gy, 10.5, 0, Math.PI * 2); ctx.stroke();
+    const nm = hv === 1 ? "QB" : (hv <= 6 ? `O${hv-1}` : `D${hv-6}`);
+    const tag = `${nm}@T${ht+1} ${selStCell.val>=0?'+':''}${selStCell.val.toFixed(2)}`;
+    ctx.font = "bold 8.5px sans-serif";
+    const tw = ctx.measureText(tag).width + 8;
+    ctx.fillStyle = hc; ctx.beginPath(); ctx.roundRect(gx + 10, gy - 16, tw, 14, 3); ctx.fill();
+    ctx.fillStyle = "#0f172a"; ctx.fillText(tag, gx + 14, gy - 6);
+    ctx.restore();
+  }
 }
+
+// Click handler for interactive 13x16 player-time attribution map in Right Dock
+setTimeout(() => {
+  const cv = document.getElementById("cv-play-st");
+  if (!cv) return;
+  cv.style.cursor = "pointer";
+  cv.addEventListener("click", ev => {
+    if (!curPlay?.stAttr) return;
+    const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    const pad = { l: 58, r: 4, t: 4, b: 14 }, cw = (r.width - pad.l - pad.r) / 16, ch = (r.height - pad.t - pad.b) / 13;
+    const tau = Math.floor((x - pad.l) / cw), p = Math.floor((y - pad.t) / ch);
+    if (tau < 0 || tau >= 16 || p < 0 || p >= 13) return;
+    const sa = curPlay.stAttr, useSem = getCurStArch() === "sem";
+    const val = (useSem ? sa.s_sem : sa.s_orig)[p][tau];
+    selStCell = { v: p + 1, p, tau, val, role: sa.role_shorts[sa.role_ids[p]] };
+    stHighlightOn = true;
+    const b = document.getElementById("btn-st-hl"); b.classList.add("active"); b.textContent = "強調ON";
+    curFrame = Math.min(63, tau * 4 + 2); document.getElementById("sl-f").value = curFrame;
+    updateFrameTxt(); drawPlayStMap(); drawField();
+  });
+}, 0);
 
 init();
 </script>

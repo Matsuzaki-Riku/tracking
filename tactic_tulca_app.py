@@ -69,6 +69,7 @@ STATE: Dict = {
     "beyond_conditions": {},
     "route_study": {"report": {}, "df": None, "bundles": {"orig": {}, "sem": {}}},
     "route_disguise": {"report": {}, "df": None},
+    "st_attr": {"report": {}, "arrays": None},
     "figure_map": {},
     "plays": {},
     "live_cache": OrderedDict(),
@@ -269,6 +270,15 @@ def startup_load() -> None:
     if rd_csv.exists():
         STATE["route_disguise"]["df"] = pd.read_csv(rd_csv)
 
+    sa_dir = STUDIO_DIR / "spatiotemporal_attribution_study"
+    sa_rep = sa_dir / "route_spatiotemporal_attribution_report.json"
+    sa_npz = sa_dir / "play_st_attribution_2492.npz"
+    if sa_rep.exists():
+        STATE["st_attr"]["report"] = json.loads(sa_rep.read_text(encoding="utf-8"))
+    if sa_npz.exists():
+        with np.load(sa_npz, allow_pickle=False) as bz:
+            STATE["st_attr"]["arrays"] = {k: bz[k] for k in bz.files}
+
     print(
         f"[Dual-Arch Tactic Studio] Loaded archs={list(STATE['tactics'].keys())}, "
         f"multi_metrics={bool(STATE['multi_metrics'])}, figs={len(STATE['figure_map'])} in {time.time() - t0:.2f}s!"
@@ -319,6 +329,11 @@ def get_catalog() -> dict:
             "disguise_matrix_6x4": STATE.get("route_disguise", {}).get("report", {}).get("disguise_matrix_6x4", {}),
             "disguise_impact_by_concept": STATE.get("route_disguise", {}).get("report", {}).get("disguise_impact_by_concept", {}),
             "disguise_detection_cv": STATE.get("route_disguise", {}).get("report", {}).get("disguise_detection_cv", {}),
+        },
+        "st_attribution_summary": {
+            "meta": STATE.get("st_attr", {}).get("report", {}).get("meta", {}),
+            "role_labels": STATE.get("st_attr", {}).get("report", {}).get("role_labels", {}),
+            "phase_groups": STATE.get("st_attr", {}).get("report", {}).get("phase_groups", []),
         },
         "node_names": STATE["plays"]["node_names"],
         "tactical_names": STATE["plays"]["tactical_names"],
@@ -780,6 +795,7 @@ def get_route_cohort(cohort_id: str, arch: str = "orig") -> dict:
         "oof_umap_bd": co_rep.get("oof_umap_bd", {}),
         "cluster_profile": cl_prof,
         "disguise_profile": disg_prof,
+        "st_role_time": STATE.get("st_attr", {}).get("report", {}).get("per_concept", {}).get(use_arch, {}).get(prc, {}),
         "coords": coords,
         "twin_pairs": twins,
         "plays": {
@@ -827,6 +843,45 @@ def get_play_trajectory(row_idx: int, traj_mode: str = "arrived") -> dict:
         targ_rt = str(dr["target_route"])
         saf_rot_yd = round(float(dr["safety_rot_disp_yd"]), 1)
 
+    sa_arrs = STATE.get("st_attr", {}).get("arrays")
+    sa_rep = STATE.get("st_attr", {}).get("report", {})
+    st_attr_payload = None
+    if sa_arrs is not None and row_idx < sa_arrs["S_orig"].shape[0]:
+        s_o = sa_arrs["S_orig"][row_idx].astype(np.float32)
+        s_s = sa_arrs["S_sem"][row_idx].astype(np.float32)
+        tau_thr = int(sa_arrs["tau_thr"][row_idx])
+        r_ids = sa_arrs["role_id"][row_idx].astype(int).tolist()
+        t_thr_idx = int(rd_df.iloc[row_idx]["t_throw_idx"]) if rd_df is not None else min(63, tau_thr * 4 + 2)
+        role_shorts = sa_rep.get("role_labels", {}).get("short", [f"R{i}" for i in range(10)])
+
+        def _decisive(mat: np.ndarray) -> dict:
+            pre = mat[:, : tau_thr + 1]
+            p_pp, t_pp = np.unravel_index(np.argmax(pre), pre.shape)
+            p_po, t_po = np.unravel_index(np.argmax(mat), mat.shape)
+            p_np, t_np = np.unravel_index(np.argmin(pre), pre.shape)
+            p_no, t_no = np.unravel_index(np.argmin(mat), mat.shape)
+            def _e(p_i, t_i):
+                return {"v": int(p_i) + 1, "p": int(p_i), "tau": int(t_i), "val": round(float(mat[p_i, t_i]), 3), "role": role_shorts[r_ids[int(p_i)]]}
+            return {
+                "pre_pos": _e(p_pp, t_pp),
+                "all_pos": _e(p_po, t_po),
+                "pre_neg": _e(p_np, t_np),
+                "all_neg": _e(p_no, t_no),
+            }
+
+        st_attr_payload = {
+            "s_orig": np.round(s_o, 3).tolist(),
+            "s_sem": np.round(s_s, 3).tolist(),
+            "tau_thr": tau_thr,
+            "t_throw_idx": t_thr_idx,
+            "role_ids": r_ids,
+            "role_shorts": role_shorts,
+            "oof_logit_orig": round(float(sa_arrs["oof_logit_orig"][row_idx]), 3),
+            "oof_logit_sem": round(float(sa_arrs["oof_logit_sem"][row_idx]), 3),
+            "decisive_orig": _decisive(s_o),
+            "decisive_sem": _decisive(s_s),
+        }
+
     return {
         "traj_mode": "prethrow" if use_pre else "arrived",
         "duration_sec": dur_sec,
@@ -851,6 +906,7 @@ def get_play_trajectory(row_idx: int, traj_mode: str = "arrived") -> dict:
         "disguiseLabelJa": disg_label_ja,
         "targetRoute": targ_rt,
         "safetyRotYd": saf_rot_yd,
+        "stAttr": st_attr_payload,
         "offSpreadYd": round(float(p["off_spread0_yd"][row_idx]), 1),
         "cbDepthYd": round(float(p["cb_depth0_yd"][row_idx]), 1),
         "description": str(p["desc"][row_idx]),

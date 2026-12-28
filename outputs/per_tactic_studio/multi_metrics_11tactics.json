@@ -4570,6 +4570,26 @@
       "key": "rdisg_fig4",
       "title": "[ルート×偽装] カバレッジ偽装×ルート概念 1:1 NFL フィールド代表例",
       "file": "outputs/per_tactic_studio/route_disguise_cluster_study/rdisg_fig4_disguise_vs_route_field_archetypes.png"
+    },
+    {
+      "key": "st_attr_fig1",
+      "title": "[時空間寄与] 公式6ルート概念別 役割(10)×時間(T1-16) 寄与マップ",
+      "file": "outputs/per_tactic_studio/spatiotemporal_attribution_study/st_attr_fig1_6concepts_role_time_heatmaps.png"
+    },
+    {
+      "key": "st_attr_fig2",
+      "title": "[時空間寄与] 役割・フェーズ別寄与率 & ボール除外/投球前5-Fold検証",
+      "file": "outputs/per_tactic_studio/spatiotemporal_attribution_study/st_attr_fig2_role_phase_shares_and_causal_cv.png"
+    },
+    {
+      "key": "st_attr_fig3",
+      "title": "[時空間寄与] 決定的な選手・瞬間の 1:1 NFL フィールド軌跡ハイライト",
+      "file": "outputs/per_tactic_studio/spatiotemporal_attribution_study/st_attr_fig3_decisive_player_moment_field_highlights.png"
+    },
+    {
+      "key": "st_attr_fig4",
+      "title": "[時空間寄与] 同一5ルート双子ペア 反実仮想ターニングポイント比較",
+      "file": "outputs/per_tactic_studio/spatiotemporal_attribution_study/st_attr_fig4_twin_route_counterfactual_turning_points.png"
     }
   ],
   "pooled_defense_4_n2492": {
