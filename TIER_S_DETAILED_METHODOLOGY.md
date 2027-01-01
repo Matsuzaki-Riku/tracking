@@ -9,5 +9,5 @@
 4. `Original SA-TDGFormer (Direct D=512)` vs `Semantic SA-TDGFormer (32d)` の完全アーキテクチャ対比
 5. 3項統合 SSL 損失（InfoNCE + 非対称 EMA 蒸留 + MMP / 0.8s先Δ予測）・データ拡張・Tube/Block マスク（`0.80 / 0.75`）・4学習パラダイム（`Global`, `Scratch`, `Warm-Start`, `Route Warm-Start`）の全ハイパーパラメータ表
 6. トレース比例正則化付き `4D TULCA`（`γ_b = 0.30 * size / max(V, T_s, D)`）と空間・時間モード重み抽出
-7. `Post-TULCA Euclidean UMAP`・`C1〜C4` Ward クラスタリング・双子ルートペア設計（`N=393`, 完全一致 `122`）
+7. `Post-TULCA Euclidean UMAP`（可視化専用・非線形クラスタリング不使用）・双子ルートペア設計（`N=393`, 完全一致 `122`）
 8. リークゼロ 5-Fold Stratified CV・摂動耐性試験（`Shift ±3yd` / `Shift+Jitter`）・6主要評価指標
